@@ -139,3 +139,9 @@ html body #block-besoin-2 .rad-titre-relais {
   color: #ffffff !important;
   box-shadow: none;
 }
+
+/* Flèches automatiques entre structures voisines (rad-fleches.js) */
+#block-besoin-2 .rad-section > svg.rad-fleches { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+#block-besoin-2 .rad-section .b5-col-stack.rad-avant-fleche,
+#block-besoin-2 .rad-section .rad-hopital.rad-avant-fleche { padding-right: 26px !important; }
+#block-besoin-2 .rad-section > .rad-row > .sch-card.rad-avant-fleche { width: calc(100% - 24px) !important; justify-self: start; }
