@@ -16285,5 +16285,5 @@ body.mode-synthetic-view #block-besoin-4 {
   border-color: #334155 !important;
 }
 
-/* Structures (fond gris clair) / dispositifs (fond blanc) — listes dans dispositifs.js */
-html body .sch-card.carte-structure.carte-structure { background: #e2e8f0 !important; }
+/* Dispositifs (fond gris) / structures (fond blanc) — liste dans dispositifs.js */
+html body .sch-card.carte-dispositif.carte-dispositif { background: #cbd5e1 !important; }

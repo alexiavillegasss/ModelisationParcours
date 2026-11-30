@@ -1,7 +1,6 @@
 // ========================================================
-// STRUCTURES en fond gris clair ; DISPOSITIFS (et professionnels) en fond blanc
-// Toute case est grise SAUF si son identifiant (data-id) est dans DISPOSITIFS,
-// PROFESSIONNELS ou DEJA_COLOREES. Pour remettre une case en blanc : l'ajouter à DISPOSITIFS.
+// DISPOSITIFS en fond gris ; STRUCTURES (et professionnels) en fond blanc
+// Pour passer une case en gris : ajouter son identifiant (data-id) dans DISPOSITIFS.
 // Si plusieurs cases partagent le même identifiant, on peut viser une seule case
 // en écrivant « identifiant::texte de la case ».
 // ========================================================
@@ -47,8 +46,8 @@
   function appliquer() {
     document.querySelectorAll('.block-besoin .sch-card').forEach(c => {
       const dispositif = correspond(c, DISPOSITIFS);
-      c.classList.toggle('carte-dispositif', dispositif);
-      c.classList.toggle('carte-structure', !dispositif && !correspond(c, PROFESSIONNELS) && !correspond(c, DEJA_COLOREES));
+      c.classList.toggle('carte-dispositif', dispositif && !correspond(c, DEJA_COLOREES));
+      c.classList.remove('carte-structure');
     });
   }
 
