@@ -9,7 +9,7 @@
 
   const DISPOSITIFS = [
     // Accès à l'offre de la filière gériatrique
-    'adnp', 'urgences-igu::IGU', 'sas83-osnp', 'hotline-geriatrique',
+    'adnp', 'urgences-igu::IGU', 'sas83-osnp::SAS83', 'sas83-osnp::OSNP', 'hotline-geriatrique',
     'emg-intra', 'empsa', 'emsp', 'lisp', 'oncogeriatrie', 'handiconsult83',
     // Sortie d'hospitalisation
     'prado-cpam', 'ma-prime-adapt', 'teleassistance',
