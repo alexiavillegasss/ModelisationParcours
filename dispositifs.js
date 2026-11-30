@@ -1,6 +1,7 @@
 // ========================================================
-// DISPOSITIFS en fond gris clair (les structures restent en fond blanc)
-// Pour passer une case en gris : ajouter son identifiant (data-id) dans DISPOSITIFS.
+// STRUCTURES en fond gris clair ; DISPOSITIFS (et professionnels) en fond blanc
+// Toute case est grise SAUF si son identifiant (data-id) est dans DISPOSITIFS,
+// PROFESSIONNELS ou DEJA_COLOREES. Pour remettre une case en blanc : l'ajouter à DISPOSITIFS.
 // Si plusieurs cases partagent le même identifiant, on peut viser une seule case
 // en écrivant « identifiant::texte de la case ».
 // ========================================================
@@ -9,7 +10,7 @@
 
   const DISPOSITIFS = [
     // Accès à l'offre de la filière gériatrique
-    'adnp', 'urgences-igu::Urgences', 'sas83-osnp::SAS83', 'sas83-osnp::OSNP', 'hotline-geriatrique',
+    'adnp', 'urgences-igu::IGU', 'sas83-osnp::SAS83', 'sas83-osnp::OSNP', 'hotline-geriatrique',
     'emg-intra', 'empsa', 'emsp', 'lisp', 'oncogeriatrie', 'handiconsult83',
     // Sortie d'hospitalisation
     'prado-cpam', 'ma-prime-adapt', 'teleassistance',
@@ -27,14 +28,27 @@
     'habitat-inclusif', 'ehpad-pasa'
   ];
 
+  // Personnes / professionnels (ni structure ni dispositif) : fond blanc
+  const PROFESSIONNELS = [
+    'sas83-osnp::Médecin régulateur', 'pro-liberaux', 'ergotherapeutes-liberaux', 'neuro-liberaux',
+    'idel-prestataires', 'protection-juridique::Médecins spécialistes', 'protection-juridique::MJPM individuel',
+    'protection-juridique::Juge des tutelles', 'service-social-hosp::Cadre de santé ou AS', 'service-social-hosp::AS de l'
+  ];
+  // Cases qui ont déjà leur propre couleur (aides et prestations) : on n'y touche pas
+  const DEJA_COLOREES = ['pap-aides', 'service-social-apa::APA', 'aide-alimentaire', 'promosoins', 'lhss', 'lam'];
+
   const norm = t => t.replace(/[•\s]+/g, ' ').trim();
 
+  const correspond = (c, liste) => liste.some(regle => {
+    const [id, texte] = regle.split('::');
+    return c.dataset.id === id && (!texte || norm(c.innerText || c.textContent).startsWith(texte));
+  });
+
   function appliquer() {
-    DISPOSITIFS.forEach(regle => {
-      const [id, texte] = regle.split('::');
-      document.querySelectorAll(`.block-besoin .sch-card[data-id="${id}"]`).forEach(c => {
-        if (!texte || norm(c.innerText || c.textContent).startsWith(texte)) c.classList.add('carte-dispositif');
-      });
+    document.querySelectorAll('.block-besoin .sch-card').forEach(c => {
+      const dispositif = correspond(c, DISPOSITIFS);
+      c.classList.toggle('carte-dispositif', dispositif);
+      c.classList.toggle('carte-structure', !dispositif && !correspond(c, PROFESSIONNELS) && !correspond(c, DEJA_COLOREES));
     });
   }
 
