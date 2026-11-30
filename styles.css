@@ -16284,3 +16284,6 @@ body.mode-synthetic-view #block-besoin-4 {
   color: #ffffff !important;
   border-color: #334155 !important;
 }
+
+/* Structures (fond gris) / dispositifs (fond blanc) */
+html body .sch-card.carte-structure.carte-structure { background: #e2e8f0 !important; }

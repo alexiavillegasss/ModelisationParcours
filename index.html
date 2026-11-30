@@ -48,7 +48,7 @@
 
 
 
-  <link rel="stylesheet" href="styles.css?v=20261126_1240">
+  <link rel="stylesheet" href="styles.css?v=20261130_1125">
   <!-- Habillage aux couleurs du DAC (retirer cette ligne pour revenir à l'ancien visuel) -->
   <link rel="stylesheet" href="theme-dac.css?v=20261124_1700">
   <!-- Écran « Orienter par besoin » -->
@@ -2669,15 +2669,25 @@
                   </div>
                 </div>
 
-                <!-- 6. Hospitalisation Non programmées -->
+                <!-- 6. Hospitalisation Non programmées : 3 besoins -->
+                <!-- Fond gris (carte-structure) = structure ; fond blanc = dispositif -->
                 <div class="b1-row">
-                  <div class="b1-crit">Décompensation aiguë, rupture brutale du maintien à domicile, urgence gériatrique</div>
+                  <div class="b1-crit">Hospitalisation à visée diagnostique, thérapeutique ou palliative</div>
+                  <div class="b1-arrow-cell" style="grid-column: 2 / 4;"><div class="b1-arrow-line"></div></div>
+                  <div class="sch-card b1-pill b1-pill-blue" data-id="adnp" style="grid-column: 4 / 5;">Admission directe non programmée (ADNP)</div>
+                </div>
+                <div class="b1-row">
+                  <div class="b1-crit">Prise en charge médicale urgente</div>
                   <div class="b1-arrow-cell" style="grid-column: 2 / 4;"><div class="b1-arrow-line"></div></div>
                   <div class="b1-stack" style="grid-column: 4 / 5;">
-                    <div class="sch-card b1-pill b1-pill-blue" data-id="adnp">Admission directe non programmée (ADNP)</div>
-                    <div class="sch-card b1-pill b1-pill-blue" data-id="urgences-igu">Urgences / IGU</div>
-                    <div class="sch-card b1-pill b1-pill-blue" data-id="sas83-osnp">SAS83 / OSNP</div>
+                    <div class="sch-card b1-pill b1-pill-blue carte-structure" data-id="urgences-igu">Urgences</div>
+                    <div class="sch-card b1-pill b1-pill-blue" data-id="urgences-igu">IGU</div>
                   </div>
+                </div>
+                <div class="b1-row">
+                  <div class="b1-crit">Conseil médical urgent et soins non programmés</div>
+                  <div class="b1-arrow-cell" style="grid-column: 2 / 4;"><div class="b1-arrow-line"></div></div>
+                  <div class="sch-card b1-pill b1-pill-blue" data-id="sas83-osnp" style="grid-column: 4 / 5;">SAS83 Médecin régulateur OSNP</div>
                 </div>
 
                 <!-- 7. Hospitalisation Avis -->
