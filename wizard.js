@@ -314,7 +314,16 @@
     { titre: 'Aidants', sections: ['aidants'] }
   ];
 
-  function classerParCategories(themes, aClasser) {
+  const CATEGORIES_FILIERE = [
+    { titre: 'Bilan et prise en charge ambulatoire', besoins: ['problematique geriatrique', 'troubles cognitifs legers', 'bilan geriatrique', 'comprehension des traitements'] },
+    { titre: 'Hospitalisation programmée', besoins: ['hospitalisation pour pathologies'] },
+    { titre: 'Hospitalisation non programmée', besoins: ['hospitalisation a visee', 'prise en charge medicale urgente', 'conseil medical urgent'] },
+    { titre: 'Avis gériatrique ou spécialisé', besoins: ['avis geriatrique'] },
+    { titre: 'Soins médicaux et de réadaptation et offre médico-sociale', besoins: ['reeducation et readaptation', 'soins medicaux specifiques', 'troubles cognitifs aigus', 'evaluation sociale'] }
+  ];
+
+  function classerParCategories(themes, aClasser, CATS) {
+    CATS = CATS || CATEGORIES_DOMICILE;
     const gardes = [];
     const pool = [];
     themes.forEach(t => {
@@ -324,7 +333,7 @@
     });
     const commence = (sb, motif) => normaliser(sb.label).startsWith(motif);
     const utilises = new Set();
-    const categories = CATEGORIES_DOMICILE.map(cat => {
+    const categories = CATS.map(cat => {
       const liste = [];
       (cat.besoins || []).forEach(b => {
         const motif = typeof b === 'string' ? b : b.source;
@@ -370,6 +379,7 @@
           .map(t => Object.assign(t, { sousBesoins: t.sousBesoins.filter(sb => sb.structures.length > 0) }))
           .filter(t => t.sousBesoins.length > 0);
         // Classement par catégories : tout le Maintien à domicile, et la partie Relais à domicile de la Sortie
+        if (gb.blockId === 'block-besoin-1') besoin.themes = classerParCategories(besoin.themes, () => true, CATEGORIES_FILIERE);
         if (gb.blockId === 'block-besoin-3') besoin.themes = classerParCategories(besoin.themes, () => true);
         if (gb.blockId === 'block-besoin-2') besoin.themes = classerParCategories(besoin.themes, sb => (sb.lignes || []).some(l => l && l.closest('#rad-relais')));
       }
