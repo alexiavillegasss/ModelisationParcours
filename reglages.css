@@ -1,0 +1,77 @@
+/* ===== Réglages : proposer une modification de la base ===== */
+#btn-reglages {
+  position: fixed; left: 18px; bottom: 20px; z-index: 1045;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #ffffff; color: #3766AE; border: 1.5px solid #3766AE; border-radius: 999px;
+  padding: 8px 16px; font: 700 13px 'Open Sans', Arial, sans-serif; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+}
+#btn-reglages span { font-size: 16px; line-height: 1; }
+#btn-reglages:hover, #btn-reglages.actif { background: #3766AE; color: #fff; }
+
+#reglages-bandeau {
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 1046;
+  align-items: center; justify-content: center; gap: 14px;
+  background: #3766AE; color: #fff; padding: 9px 16px; font: 13px 'Open Sans', Arial, sans-serif;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, .2);
+}
+#reglages-bandeau button {
+  background: #fff; color: #3766AE; border: 0; border-radius: 999px; padding: 5px 13px;
+  font: 700 12px 'Open Sans', Arial, sans-serif; cursor: pointer;
+}
+#reglages-bandeau button[data-action="quitter"] { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7); }
+body.mode-reglages #reglages-bandeau { display: flex; }
+
+/* Cases cliquables en mode réglages */
+body.mode-reglages .block-besoin .sch-card,
+body.mode-reglages .block-besoin [id^="aides-"].sch-card { cursor: pointer !important; }
+body.mode-reglages .block-besoin .sch-card:hover {
+  outline: 2.5px solid #EA5F45 !important; outline-offset: 2px;
+}
+body.mode-reglages .block-besoin .sch-card:hover::after {
+  content: '⚙'; position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; border-radius: 50%;
+  background: #EA5F45; color: #fff; font-size: 12px; line-height: 18px; text-align: center; z-index: 5;
+}
+body.mode-reglages .block-besoin .sch-card { position: relative; }
+
+/* Fenêtre */
+#reglages-modale {
+  position: fixed; inset: 0; z-index: 1100; background: rgba(15, 23, 42, .45);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+#reglages-modale[hidden] { display: none; }
+.rg-boite {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+  background: #fff; border-radius: 16px; padding: 24px 26px 20px; color: #1f2a37;
+  font: 14px/1.45 'Open Sans', Arial, sans-serif; box-shadow: 0 24px 60px rgba(15, 23, 42, .3);
+  border-top: 6px solid #3766AE;
+}
+.rg-fermer { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 26px; line-height: 1; color: #64748b; cursor: pointer; }
+.rg-surtitre { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #EA5F45; }
+.rg-boite h2 { margin: 3px 0 8px; font-size: 19px; color: #3766AE; }
+.rg-fiche { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.rg-badge { background: #e2e8f0; color: #334155; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; }
+.rg-badge.rg-structure { background: #fff; border: 1.5px solid #3766AE; color: #3766AE; }
+.rg-badge.rg-dispositif { background: #cbd5e1; }
+.rg-badge.rg-aide-ou-prestation { background: #ede4f5; color: #6b3fa0; }
+.rg-badge.rg-outil { background: #f1f5f9; color: #475569; }
+.rg-id { font: 700 12px ui-monospace, Menlo, monospace; color: #64748b; }
+.rg-nom { font-size: 12px; color: #64748b; }
+.rg-contexte { font-size: 12px; color: #64748b; background: #f8fafc; border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; }
+.rg-boite form { display: flex; flex-direction: column; gap: 11px; }
+.rg-boite fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.rg-boite legend, .rg-boite form > label, .rg-deux label { font-weight: 700; font-size: 13px; color: #1f2a37; }
+.rg-choix { font-weight: 400 !important; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.rg-boite textarea, .rg-boite input:not([type="radio"]) {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px;
+  border: 1.5px solid #cbd5e1; border-radius: 8px; font: 14px 'Open Sans', Arial, sans-serif; color: #1f2a37;
+}
+.rg-boite textarea:focus, .rg-boite input:focus { outline: none; border-color: #3766AE; }
+.rg-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rg-facultatif { font-weight: 400; color: #64748b; }
+.rg-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.rg-note { font-size: 11.5px; color: #64748b; }
+.rg-actions button { background: #EA5F45; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font: 700 13px 'Open Sans', Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+.rg-ok { width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 24px; line-height: 44px; text-align: center; }
+.rg-resume { white-space: pre-wrap; background: #f8fafc; border-radius: 8px; padding: 10px; font-size: 12px; }
+@media print { #btn-reglages, #reglages-bandeau, #reglages-modale { display: none !important; } }
