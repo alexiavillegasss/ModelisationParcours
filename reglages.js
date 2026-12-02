@@ -12,8 +12,12 @@
   // FORM.url : lien du formulaire se terminant par /viewform
   // FORM.champs : numéros « entry.XXXX » de chaque question (lien prérempli)
   const FORM = {
-    url: '',
-    champs: { nom: '', structure: '', email: '', type: '', objet: '', id: '', libelle: '', texte: '' }
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSf6xTT14bOAETNEujzcdHH-Z2WSmRRfU4JKTYDOw3T468h4rg/viewform',
+    champs: {
+      nom: 'entry.1531088600', structure: 'entry.316963847', email: 'entry.1772567294',
+      type: 'entry.1817455306', objet: 'entry.1680198853', id: 'entry.281856832',
+      libelle: 'entry.1482046520', texte: 'entry.341923443'
+    }
   };
 
   // Correspondance « nom affiché sur la planche » → [identifiant de la base, type, nom dans la base]
@@ -698,7 +702,7 @@
       envoyer({
         nom: f.get('nom'), structure: f.get('structure'), email: f.get('email'),
         type: ajout ? 'Ajout' : (/n'existe plus/.test(f.get('type')) ? 'Suppression' : 'Modification'),
-        objet: ajout ? f.get('type') : (info.bdd ? info.bdd.type : 'Acteur'),
+        objet: ajout ? OBJET_AJOUT[f.get('type')] : objetDe(info.bdd),
         id: info && info.bdd ? info.bdd.id : '',
         libelle: info ? info.affiche : '',
         texte: (ajout ? '' : f.get('type') + ' — ') + f.get('texte') + (info && info.contexte ? '\n[Vu sur : ' + info.contexte + ']' : '')
@@ -706,14 +710,28 @@
     };
   }
 
+  // Réponses attendues par la question « Sur quoi porte la proposition » du formulaire
+  const OBJET_AJOUT = {
+    'Un acteur (structure, dispositif, professionnel)': 'Acteur', 'Une aide ou prestation': 'Aide ou prestation',
+    'Un outil': 'Outil', 'Un besoin': 'Besoin', 'Une flèche entre deux acteurs': 'Articulation'
+  };
+  const objetDe = bdd => !bdd ? 'Acteur' : (bdd.type === 'Aide ou prestation' || bdd.type === 'Outil' ? bdd.type : 'Acteur');
+
   function fermer() { fond.hidden = true; fond.innerHTML = ''; }
 
   function envoyer(p) {
     const boite = fond.querySelector('.rg-boite');
     if (FORM.url && FORM.champs.texte) {
       const q = Object.keys(FORM.champs).filter(k => FORM.champs[k] && p[k]).map(k => FORM.champs[k] + '=' + encodeURIComponent(p[k])).join('&');
-      window.open(FORM.url + (FORM.url.includes('?') ? '&' : '?') + 'usp=pp_url&' + q, '_blank', 'noopener');
-      boite.innerHTML = '<button type="button" class="rg-fermer" aria-label="Fermer">×</button><div class="rg-ok">✓</div><h2>Merci !</h2><p>Le formulaire s\'est ouvert dans un nouvel onglet, déjà rempli. Il ne reste qu\'à cliquer sur <b>Envoyer</b>.</p>';
+      const lienPrerempli = FORM.url + '?usp=pp_url&' + q;
+      // Envoi direct au formulaire (la réponse arrive dans l'onglet « Propositions » du Sheet)
+      fetch(FORM.url.replace(/viewform$/, 'formResponse'), {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q
+      }).catch(() => { window.open(lienPrerempli, '_blank', 'noopener'); });
+      boite.innerHTML = '<button type="button" class="rg-fermer" aria-label="Fermer">×</button><div class="rg-ok">✓</div><h2>Merci, votre proposition est envoyée</h2>' +
+        '<p>Le DAC Var Ouest va la vérifier avant qu\'elle apparaisse dans l\'outil.</p>' +
+        '<p class="rg-note">Un problème ? <a href="' + lienPrerempli.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir le formulaire déjà rempli</a> et cliquer sur Envoyer.</p>';
     } else {
       const resume = `Proposition (${p.type}) — ${p.objet}${p.id ? ' ' + p.id : ''} ${p.libelle}\n${p.texte}\n\n${p.nom} · ${p.structure}${p.email ? ' · ' + p.email : ''}`;
       try { navigator.clipboard && navigator.clipboard.writeText(resume); } catch (e) { /* sans gravité */ }
