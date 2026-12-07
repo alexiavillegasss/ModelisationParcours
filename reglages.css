@@ -78,3 +78,6 @@ body.mode-reglages .block-besoin .sch-card { position: relative; }
 
 #reglages-bandeau .rg-lien-tdb { color: #fff; font-size: 12px; opacity: .85; margin-left: 10px; }
 #reglages-bandeau .rg-lien-tdb:hover { opacity: 1; }
+
+/* Base en direct (base-live.js) */
+.block-besoin .sch-card.bdd-masque { display: none !important; }

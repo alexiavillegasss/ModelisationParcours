@@ -330,7 +330,9 @@
       return `<label>${nom}<select name="${nom}">${opts.join('')}</select></label>`;
     }
     const long = /Précision|Conditions|À quoi|Besoin$|Nom$|Communes/.test(col);
-    const aide = /^ID (acteur|départ|arrivée|besoin)|ID acteur|Utilisé par|Attribuée/.test(col) ? '<span class="aide">Identifiant(s) de la base, ex. A012 (voir l\'onglet « La base »)</span>' : '';
+    const aide = /^ID (acteur|départ|arrivée|besoin)|ID acteur|Utilisé par|Attribuée/.test(col) ? '<span class="aide">Identifiant(s) de la base, ex. A012 (voir l\'onglet « La base »)</span>'
+      : col === 'Libellé sur les planches' ? '<span class="aide">Texte court affiché dans la case des planches. Laisser vide pour garder le texte actuel.</span>'
+      : col === 'Statut' ? '<span class="aide">Seuls les éléments « Validé » apparaissent sur les planches.</span>' : '';
     return long
       ? `<label>${nom}${aide}<textarea name="${nom}" rows="2">${echap(valeur)}</textarea></label>`
       : `<label>${nom}${aide}<input name="${nom}" value="${echap(valeur)}"></label>`;

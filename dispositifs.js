@@ -45,7 +45,8 @@
 
   function appliquer() {
     document.querySelectorAll('.block-besoin .sch-card').forEach(c => {
-      const dispositif = correspond(c, DISPOSITIFS);
+      // le type lu dans la base (base-live.js) est prioritaire sur la liste ci-dessus
+      const dispositif = c.dataset.bddType ? c.dataset.bddType === 'Dispositif' : correspond(c, DISPOSITIFS);
       c.classList.toggle('carte-dispositif', dispositif && !correspond(c, DEJA_COLOREES));
       c.classList.remove('carte-structure');
     });

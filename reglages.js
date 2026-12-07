@@ -627,9 +627,18 @@
   }
 
   function retrouver(card) {
+    // case déjà reliée à la base (libellé modifié ou case ajoutée depuis le tableau de bord)
+    if (card.dataset.bddId) {
+      const el = window.BDD && window.BDD.idx[card.dataset.bddId];
+      const type = card.dataset.bddId[0] === 'P' ? 'Aide ou prestation' : card.dataset.bddId[0] === 'O' ? 'Outil' : ((el && el.Type) || 'Acteur');
+      return { cle: nomCarte(card), id: card.dataset.bddId, type, nom: (el && el.Nom) || nomCarte(card) };
+    }
     const t = norm(nomCarte(card));
     for (const [n, k] of CLES) {
-      if (t === n || t.startsWith(n + ' ')) return { cle: k, id: BDD[k][0], type: BDD[k][1], nom: BDD[k][2] || k };
+      if (t === n || t.startsWith(n + ' ')) {
+        const el = window.BDD && window.BDD.idx[BDD[k][0]];
+        return { cle: k, id: BDD[k][0], type: (el && el.Type) || BDD[k][1], nom: (el && el.Nom) || BDD[k][2] || k };
+      }
     }
     return null;
   }
