@@ -724,13 +724,14 @@
     if (FORM.url && FORM.champs.texte) {
       const q = Object.keys(FORM.champs).filter(k => FORM.champs[k] && p[k]).map(k => FORM.champs[k] + '=' + encodeURIComponent(p[k])).join('&');
       const lienPrerempli = FORM.url + '?usp=pp_url&' + q;
-      // On ouvre le formulaire Google déjà rempli : la personne n'a plus qu'à cliquer sur « Envoyer ».
-      // (Google affiche lui-même un message si une réponse manque, rien ne se perd en silence.)
-      const fenetre = window.open(lienPrerempli, '_blank', 'noopener');
-      boite.innerHTML = '<button type="button" class="rg-fermer" aria-label="Fermer">×</button><div class="rg-ok">✓</div><h2>Dernière étape</h2>' +
-        '<p>Le formulaire s\'est ouvert dans un <b>nouvel onglet</b>, déjà rempli. Vérifiez-le et cliquez sur <b>Envoyer</b> en bas de la page.</p>' +
-        '<p class="rg-note">Le DAC Var Ouest vérifiera votre proposition avant qu\'elle apparaisse dans l\'outil.' +
-        (fenetre === null ? '' : '') + ' L\'onglet ne s\'est pas ouvert ? <a href="' + lienPrerempli.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir le formulaire</a>.</p>';
+      // Envoi direct au formulaire Google, sans l'ouvrir : la réponse arrive dans l'onglet « Propositions » du Sheet.
+      fetch(FORM.url.replace(/viewform$/, 'formResponse'), {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q
+      }).catch(() => { window.open(lienPrerempli, '_blank', 'noopener'); });
+      boite.innerHTML = '<button type="button" class="rg-fermer" aria-label="Fermer">×</button><div class="rg-ok">✓</div><h2>Merci, votre proposition est envoyée</h2>' +
+        '<p>Le DAC Var Ouest va la vérifier avant qu\'elle apparaisse dans l\'outil.</p>' +
+        '<p class="rg-note">Un problème ? <a href="' + lienPrerempli.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir le formulaire déjà rempli</a> et cliquer sur Envoyer.</p>';
     } else {
       const resume = `Proposition (${p.type}) — ${p.objet}${p.id ? ' ' + p.id : ''} ${p.libelle}\n${p.texte}\n\n${p.nom} · ${p.structure}${p.email ? ' · ' + p.email : ''}`;
       try { navigator.clipboard && navigator.clipboard.writeText(resume); } catch (e) { /* sans gravité */ }
