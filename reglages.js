@@ -648,7 +648,8 @@
   bandeau.id = 'reglages-bandeau';
   bandeau.innerHTML = '<span><b>Mode réglages</b> · cliquez sur une case pour proposer une modification</span>' +
     '<button type="button" data-action="ajout">+ Proposer un ajout</button>' +
-    '<button type="button" data-action="quitter">Quitter</button>';
+    '<button type="button" data-action="quitter">Quitter</button>' +
+    '<a class="rg-lien-tdb" href="tableau-de-bord.html" title="Réservé au DAC Var Ouest">Tableau de bord DAC</a>';
 
   const fond = document.createElement('div');
   fond.id = 'reglages-modale';

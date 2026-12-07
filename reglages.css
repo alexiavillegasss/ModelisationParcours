@@ -75,3 +75,6 @@ body.mode-reglages .block-besoin .sch-card { position: relative; }
 .rg-ok { width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 24px; line-height: 44px; text-align: center; }
 .rg-resume { white-space: pre-wrap; background: #f8fafc; border-radius: 8px; padding: 10px; font-size: 12px; }
 @media print { #btn-reglages, #reglages-bandeau, #reglages-modale { display: none !important; } }
+
+#reglages-bandeau .rg-lien-tdb { color: #fff; font-size: 12px; opacity: .85; margin-left: 10px; }
+#reglages-bandeau .rg-lien-tdb:hover { opacity: 1; }
