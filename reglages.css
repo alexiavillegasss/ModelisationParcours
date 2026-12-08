@@ -81,3 +81,6 @@ body.mode-reglages .block-besoin .sch-card { position: relative; }
 
 /* Base en direct (base-live.js) */
 .block-besoin .sch-card.bdd-masque { display: none !important; }
+
+.rg-badge.rg-unite-pole { background: #e0ecf8; color: #1e4f8f; }
+.rg-filiation { font-size: 12.5px; color: #334155; margin: -2px 0 10px; }

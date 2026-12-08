@@ -675,7 +675,7 @@
     const ajout = !info;
     const titre = ajout ? 'Proposer un ajout' : echap(info.affiche);
     const ligneBase = ajout ? '' : (info.bdd
-      ? `<div class="rg-fiche"><span class="rg-badge rg-${norm(info.bdd.type).replace(/ /g, '-')}">${echap(info.bdd.type)}</span><span class="rg-id">${echap(info.bdd.id)}</span>${info.bdd.nom !== info.affiche ? `<span class="rg-nom">${echap(info.bdd.nom)}</span>` : ''}</div>`
+      ? `<div class="rg-fiche"><span class="rg-badge rg-${norm(info.bdd.type).replace(/ /g, '-')}">${echap(info.bdd.type)}</span><span class="rg-id">${echap(info.bdd.id)}</span>${info.bdd.nom !== info.affiche ? `<span class="rg-nom">${echap(info.bdd.nom)}</span>` : ''}</div>${filiation(info.bdd.id)}`
       : '<div class="rg-fiche"><span class="rg-badge">Non répertorié</span><span class="rg-nom">Cette case n\'est pas encore dans la base</span></div>');
     const choix = ajout
       ? ['Un acteur (structure, dispositif, professionnel)', 'Une aide ou prestation', 'Un outil', 'Un besoin', 'Une flèche entre deux acteurs']
@@ -726,6 +726,16 @@
     'Un outil': 'Outil', 'Un besoin': 'Besoin', 'Une flèche entre deux acteurs': 'Articulation'
   };
   const objetDe = bdd => !bdd ? 'Acteur' : (bdd.type === 'Aide ou prestation' || bdd.type === 'Outil' ? bdd.type : 'Acteur');
+
+  // « Rattaché à » : la chaîne dispositif → unité/pôle → structure, lue dans la base
+  function filiation(id) {
+    const idx = window.BDD && window.BDD.idx;
+    if (!idx || !idx[id]) return '';
+    const chaine = [];
+    let p = idx[id]['Rattaché à (ID)'], garde = 0;
+    while (p && idx[p] && garde++ < 5) { chaine.push(idx[p].Nom); p = idx[p]['Rattaché à (ID)']; }
+    return chaine.length ? `<div class="rg-filiation">Rattaché à : <b>${chaine.map(echap).join('</b> › <b>')}</b></div>` : '';
+  }
 
   function fermer() { fond.hidden = true; fond.innerHTML = ''; }
 

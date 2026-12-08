@@ -164,7 +164,7 @@
   // Colonnes qui ont un menu déroulant (nom de la colonne → titre de la liste dans l'onglet Listes)
   const LISTES_DE = { 'Type': "Type d'acteur", 'Secteur (proposé)': 'Secteur', 'Niveau pyramide (proposé)': 'Niveau pyramide', 'Moment de vie': 'Moment de vie', 'Étape du parcours': 'Étape du parcours', 'Statut': 'Statut' };
   const NATURE_DE = { 'Aides et prestations': 'Nature (aides et prestations)', 'Outils': 'Nature (outils)' };
-  const COLONNES_TABLE = { 'Acteurs': ['ID', 'Nom', 'Type', 'Secteur (proposé)', 'Statut'], 'Aides et prestations': ['ID', 'Nom', 'Nature', 'Statut'], 'Outils': ['ID', 'Nom', 'Nature', 'Statut'], 'Besoins': ['ID', 'Moment de vie', 'Catégorie / thématique', 'Besoin', 'Statut'], 'Réponses': ['ID', 'Besoin (auto)', 'Étape du parcours', 'Acteur / aide (auto)', 'Statut'], 'Articulations': ['ID', 'Départ (auto)', 'Relation', 'Arrivée (auto)', 'Statut'] };
+  const COLONNES_TABLE = { 'Acteurs': ['ID', 'Nom', 'Type', 'Rattaché à (auto)', 'Statut'], 'Aides et prestations': ['ID', 'Nom', 'Nature', 'Statut'], 'Outils': ['ID', 'Nom', 'Nature', 'Statut'], 'Besoins': ['ID', 'Moment de vie', 'Catégorie / thématique', 'Besoin', 'Statut'], 'Réponses': ['ID', 'Besoin (auto)', 'Étape du parcours', 'Acteur / aide (auto)', 'Statut'], 'Articulations': ['ID', 'Départ (auto)', 'Relation', 'Arrivée (auto)', 'Statut'] };
 
   const etat = { code: '', valideur: '', propositions: [], base: null, listes: {}, onglet: 'Acteurs' };
   const $ = s => document.querySelector(s);
@@ -322,6 +322,14 @@
     return LISTES_DE[col] ? (etat.listes[LISTES_DE[col]] || []) : null;
   }
   function champHtml(onglet, col, valeur) {
+    if (col === 'Rattaché à (ID)') {
+      // un dispositif se rattache à une structure ou à une unité/pôle ; une unité/pôle à une structure
+      const parents = (etat.base['Acteurs'] || []).filter(a => a.Type === 'Structure' || a.Type === 'Unité / pôle')
+        .sort((a, b) => (a.Type === b.Type ? 0 : a.Type === 'Structure' ? -1 : 1) || String(a.Nom).localeCompare(b.Nom, 'fr'));
+      const opts = ['<option value="">— Aucun (élément autonome) —</option>'].concat(parents.map(a =>
+        `<option value="${echap(a.ID)}" ${a.ID === valeur ? 'selected' : ''}>${echap((a.Type === 'Unité / pôle' ? '   ↳ ' : '') + a.Nom + ' (' + a.ID + ')')}</option>`));
+      return `<label>Rattaché à<span class="aide">Dispositif → une structure ou une unité/pôle. Unité/pôle → une structure.</span><select name="${echap(col)}">${opts.join('')}</select></label>`;
+    }
     const liste = listePour(onglet, col);
     const nom = echap(col);
     if (liste && liste.length) {
@@ -374,6 +382,13 @@
     const donnees = new FormData(e.target);
     const champs = {};
     for (const [k, v] of donnees.entries()) if (k[0] !== '_') champs[k] = v;
+    if (onglet === 'Acteurs' && champs['Rattaché à (ID)']) {
+      const parent = (etat.base['Acteurs'] || []).find(a => a.ID === champs['Rattaché à (ID)']);
+      const t = champs['Type'];
+      if (t === 'Structure') { $('#fiche-erreur').textContent = 'Une structure n\'est rattachée à rien : videz « Rattaché à ».'; return; }
+      if (t === 'Unité / pôle' && parent && parent.Type !== 'Structure') { $('#fiche-erreur').textContent = 'Une unité/pôle se rattache à une structure.'; return; }
+      if (element && champs['Rattaché à (ID)'] === element.ID) { $('#fiche-erreur').textContent = 'Un élément ne peut pas être rattaché à lui-même.'; return; }
+    }
     const btn = $('#fiche-enregistrer');
     btn.disabled = true; $('#fiche-erreur').textContent = '';
     try {
