@@ -4,19 +4,10 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. En-têtes de colonnes (Prévention, Informations, Évaluation…) toujours
-      visibles quand on descend dans une planche
+   1. En-têtes de colonnes (Prévention, Informations, Évaluation…) (en-tête fixe désactivé)
    -------------------------------------------------------------------------- */
-html body .b5-col-headers,
-html body .b1-col-headers {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 40 !important;
-  background: rgba(244, 248, 253, 0.97);
-  box-shadow: 0 8px 12px -10px rgba(36, 70, 122, 0.45);
-  padding-top: 4px;
-  padding-bottom: 4px;
-}
+/* Désactivé le 14/12/2026 : l'en-tête qui suivait le défilement masquait les premières lignes.
+   Pour le remettre, voir l'historique Git de ce fichier. */
 
 /* --------------------------------------------------------------------------
    2. Thèmes repliables
