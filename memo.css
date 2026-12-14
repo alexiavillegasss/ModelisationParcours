@@ -38,3 +38,45 @@
 .mc-login p { margin: 0; font-size: 0.88rem; color: #5a6780; }
 .mc-login label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; }
 @media (max-width: 700px) { .mc-grille { grid-template-columns: 1fr; } .mc-maj { margin-left: 0; } }
+
+/* ===== Mémo DAC d'une CPTS (fiche de présentation, style des mémos structures) ===== */
+.mf-wrap { padding: 14px; background: #eef2f8; }
+.mf-page { background: #fff; max-width: 1000px; margin: 0 auto; padding: 22px 26px; border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08); font-family: 'Open Sans', Arial, sans-serif; color: #1f2d3d; }
+.mf-haut { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.mf-sur { font-size: 12px; font-weight: 700; color: #3766AE; letter-spacing: .03em; }
+.mf-sur span { color: #73BED7; }
+.mf-sous { font-size: 12px; color: #6b7a8c; margin-top: 2px; }
+.mf-titre { font-size: 26px; font-weight: 800; color: #3766AE; margin: 6px 0 2px; }
+.mf-porteuse { font-size: 13px; color: #4a5868; }
+.mf-logo { height: 62px; width: auto; }
+.mf-barre { display: flex; height: 5px; margin: 12px 0 10px; border-radius: 3px; overflow: hidden; }
+.mf-barre i { flex: 1; } .mf-barre i:nth-child(1){background:#3766AE} .mf-barre i:nth-child(2){background:#73BED7}
+.mf-barre i:nth-child(3){background:#F8B52F} .mf-barre i:nth-child(4){background:#EA5F45}
+.mf-statut-ligne { font-size: 12px; color: #4a5868; margin-bottom: 10px; }
+.mf-statut { display: inline-block; padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+.mf-st-0 { background: #eceff3; color: #4a5868; } .mf-st-1 { background: #fff3d6; color: #9a6a00; } .mf-st-2 { background: #dff3e6; color: #1e7a43; }
+.mf-infos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.mf-case { border: 1.5px solid #73BED7; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.mf-case b, .mf-bloc b, .mf-relais b { display: block; font-size: 11px; letter-spacing: .04em; color: #3766AE; margin-bottom: 4px; }
+.mf-corps { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; }
+.mf-gauche h3 { font-size: 15px; color: #3766AE; margin: 0 0 8px; }
+.mf-etapes { counter-reset: e; list-style: none; padding: 0; margin: 0 0 12px; }
+.mf-etapes li { counter-increment: e; position: relative; padding: 6px 8px 6px 38px; margin-bottom: 6px; background: #f3f7fc; border-radius: 6px; font-size: 13px; }
+.mf-etapes li::before { content: counter(e); position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 50%; background: #3766AE; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.mf-relais { border-top: 1px dashed #c7d3e3; padding-top: 8px; font-size: 13px; }
+.mf-droite { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.mf-bloc { border-radius: 8px; padding: 9px 11px; font-size: 13px; }
+.mf-large { grid-column: 1 / -1; }
+.mf-rose { background: #fdeceb; } .mf-rose b { color: #c2412f; }
+.mf-bleu { background: #eaf5fa; }
+.mf-jaune { background: #fef5df; } .mf-jaune b { color: #9a6a00; }
+.mf-puces, .mf-fleches { margin: 0; padding-left: 18px; }
+.mf-fleches { list-style: none; padding-left: 0; } .mf-fleches li::before { content: '→ '; color: #3766AE; font-weight: 700; }
+.mf-vide { color: #9aa6b4; font-style: italic; }
+.mf-input { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 5px 7px; margin: 2px 0;
+  border: 1px solid #b9c7da; border-radius: 6px; background: #fffdf5; }
+textarea.mf-input { resize: vertical; }
+.mf-pied { max-width: 1000px; margin: 10px auto 0; }
+@media (max-width: 760px) { .mf-infos, .mf-corps, .mf-droite { grid-template-columns: 1fr; } }
