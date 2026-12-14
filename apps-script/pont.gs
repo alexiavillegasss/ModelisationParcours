@@ -27,6 +27,7 @@ const ONGLETS = {
 };
 const ONGLET_PROPOSITIONS = 'Propositions';
 const STATUTS_VISIBLES = ['Validé'];
+const ONGLET_MEMOS = 'Mémos CPTS';
 
 /** Lecture (GET) : ?action=lire  |  ?action=propositions&code=...  |  ?action=base&code=... */
 function doGet(e) {
@@ -41,11 +42,14 @@ function doGet(e) {
       case 'propositions':
         verifierCode(p.code);
         return json({ ok: true, propositions: lirePropositions() });
+      case 'memos':
+        verifierCode(p.code);
+        return json({ ok: true, memos: lireMemos() });
       case 'test':
         verifierCode(p.code);
         return json({ ok: true, message: 'Le pont fonctionne et le code est bon.' });
       default:
-        return json({ ok: true, message: 'Pont Parcours PA – DAC Var Ouest. Actions : lire, base, propositions, test.' });
+        return json({ ok: true, message: 'Pont Parcours PA – DAC Var Ouest. Actions : lire, base, propositions, memos, test.' });
     }
   } catch (err) {
     return json({ ok: false, erreur: String(err.message || err) });
@@ -63,6 +67,7 @@ function doPost(e) {
     try {
       if (d.action === 'decider') return json(Object.assign({ ok: true }, decider(d)));
       if (d.action === 'enregistrer') return json(Object.assign({ ok: true }, enregistrer(d)));
+      if (d.action === 'memo') return json(Object.assign({ ok: true }, enregistrerMemo(d)));
       throw new Error('Action inconnue : ' + d.action);
     } finally {
       verrou.releaseLock();
@@ -175,6 +180,38 @@ function enregistrer(d) {
     feuille.getRange(ligne, c + 1).setValue(champs[titre]);
   });
   return { id: id, ligne: ligne };
+}
+
+/* ---------- Mémos CPTS (rencontres DAC / CPTS) ---------- */
+
+// Les mémos sont réservés au DAC : lecture et écriture demandent le code.
+function lireMemos() {
+  const feuille = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_MEMOS);
+  if (!feuille) return [];
+  return lireLignes(feuille);
+}
+
+// Enregistre le mémo d'une CPTS : { cpts: 'cpts-lsto', valideur, champs: { 'Les plus du territoire': '...', ... } }
+function enregistrerMemo(d) {
+  const feuille = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_MEMOS);
+  if (!feuille) throw new Error('Onglet « ' + ONGLET_MEMOS + ' » introuvable.');
+  const entetes = feuille.getRange(1, 1, 1, feuille.getLastColumn()).getDisplayValues()[0].map(h => String(h).trim());
+  const colId = entetes.indexOf('Identifiant CPTS');
+  const id = String(d.cpts || '').trim();
+  if (!id) throw new Error('CPTS non précisée.');
+  const ids = feuille.getRange(2, colId + 1, Math.max(feuille.getLastRow() - 1, 1), 1).getDisplayValues().map(r => r[0]);
+  let i = ids.indexOf(id), ligne;
+  if (i === -1) { ligne = ids.filter(x => x !== '').length + 2; feuille.getRange(ligne, colId + 1).setValue(id); }
+  else ligne = i + 2;
+  const champs = Object.assign({}, d.champs || {});
+  champs['Mis à jour par'] = d.valideur || '';
+  champs['Date'] = Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyy-MM-dd HH:mm');
+  Object.keys(champs).forEach(titre => {
+    const c = entetes.indexOf(titre);
+    if (c === -1 || titre === 'Identifiant CPTS') return;
+    feuille.getRange(ligne, c + 1).setValue(String(champs[titre]));
+  });
+  return { cpts: id, ligne: ligne };
 }
 
 /* ---------- Outils ---------- */

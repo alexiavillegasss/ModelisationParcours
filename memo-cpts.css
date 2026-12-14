@@ -1,0 +1,40 @@
+/* Mémos DAC pour les rencontres avec les CPTS (voir memo-cpts.js) */
+.mc-wrap { padding: 18px 22px 24px; background: #f8fafc; min-height: 480px; font-family: "Open Sans", system-ui, sans-serif; color: #16223a; text-align: left; }
+.mc-but { border-left: 5px solid #EA5F45; background: #fdf1ee; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.95rem; }
+.mc-alerte { background: #fff6e0; border: 1px solid #F8B52F; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+.mc-info { color: #5a6780; }
+.mc-entete { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: flex-end; margin-bottom: 14px; }
+.mc-entete label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; color: #3a4760; }
+.mc-entete select, .mc-entete input, .mc-login input { font: 15px "Open Sans", sans-serif; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; min-height: 38px; }
+.mc-maj { font-size: 0.82rem; color: #5a6780; margin-left: auto; }
+.mc-maj a { color: #3766AE; }
+.mc-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mc-bloc { display: flex; flex-direction: column; gap: 3px; background: #fff; border: 1px solid #dfe5ef; border-top: 5px solid #3766AE; border-radius: 8px; padding: 10px 12px; }
+.mc-bloc.mc-plus { border-top-color: #2e9e5b; }
+.mc-bloc.mc-moins { border-top-color: #EA5F45; }
+.mc-bloc.mc-part { border-top-color: #73BED7; }
+.mc-bloc.mc-dac { border-top-color: #3766AE; }
+.mc-bloc.mc-rupt { border-top-color: #F8B52F; margin-top: 12px; }
+.mc-bloc.mc-act { border-top-color: #16223a; margin-top: 12px; }
+.mc-titre { font-weight: 800; font-size: 1rem; }
+.mc-aide { font-size: 0.82rem; color: #5a6780; margin-bottom: 4px; }
+.mc-bloc textarea { font: 15px/1.45 "Open Sans", sans-serif; border: 1.5px solid #dfe5ef; border-radius: 6px; padding: 8px 10px; resize: vertical; min-height: 96px; }
+.mc-bloc textarea:focus, .mc-table input:focus, .mc-entete select:focus, .mc-entete input:focus, .mc-login input:focus { outline: 3px solid #F8B52F; outline-offset: 1px; }
+.mc-table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; }
+.mc-table th { text-align: left; font-size: 0.8rem; color: #5a6780; padding: 4px 6px; }
+.mc-table td { padding: 3px 4px; }
+.mc-table td:nth-child(1) { width: 58%; }
+.mc-table input { width: 100%; font: 14px "Open Sans", sans-serif; padding: 7px 8px; border: 1.5px solid #dfe5ef; border-radius: 6px; box-sizing: border-box; }
+.mc-suppr { border: none; background: none; font-size: 20px; color: #9aa5b8; cursor: pointer; width: 32px; height: 32px; }
+.mc-suppr:hover { color: #EA5F45; }
+.mc-pied { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.mc-btn { font: 600 14px "Open Sans", sans-serif; padding: 9px 16px; min-height: 40px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; color: #16223a; cursor: pointer; }
+.mc-btn:hover { border-color: #3766AE; }
+.mc-btn-main { background: #3766AE; border-color: #3766AE; color: #fff; }
+.mc-btn-main:hover { background: #2c5594; }
+.mc-msg { font-size: 0.88rem; color: #3a4760; }
+.mc-login { max-width: 380px; margin: 20px auto; background: #fff; border: 1px solid #dfe5ef; border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.mc-login h4 { margin: 0; font-size: 1.1rem; }
+.mc-login p { margin: 0; font-size: 0.88rem; color: #5a6780; }
+.mc-login label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; }
+@media (max-width: 700px) { .mc-grille { grid-template-columns: 1fr; } .mc-maj { margin-left: 0; } }
