@@ -674,8 +674,12 @@
   function ouvrir(info) {
     const ajout = !info;
     const titre = ajout ? 'Proposer un ajout' : echap(info.affiche);
+    // Bouton « Actions de la structure / du dispositif… » : ouvre le mémo DAC de l'acteur (memo.js)
+    const typeActeur = info && info.bdd && String(info.bdd.id)[0] === 'A' ? String(info.bdd.type || '') : '';
+    const libelleActions = /dispositif/i.test(typeActeur) ? 'Actions du dispositif' : /unit|p[oô]le/i.test(typeActeur) ? "Actions de l'unité" : /professionnel/i.test(typeActeur) ? 'Actions du professionnel' : 'Actions de la structure';
+    const boutonActions = typeActeur && window.openMemo ? `<button type="button" class="rg-btn-actions">${libelleActions}</button>` : '';
     const ligneBase = ajout ? '' : (info.bdd
-      ? `<div class="rg-fiche"><span class="rg-badge rg-${norm(info.bdd.type).replace(/ /g, '-')}">${echap(info.bdd.type)}</span><span class="rg-id">${echap(info.bdd.id)}</span>${info.bdd.nom !== info.affiche ? `<span class="rg-nom">${echap(info.bdd.nom)}</span>` : ''}</div>${filiation(info.bdd.id)}`
+      ? `<div class="rg-fiche"><span class="rg-badge rg-${norm(info.bdd.type).replace(/ /g, '-')}">${echap(info.bdd.type)}</span><span class="rg-id">${echap(info.bdd.id)}</span>${info.bdd.nom !== info.affiche ? `<span class="rg-nom">${echap(info.bdd.nom)}</span>` : ''}${boutonActions}</div>${filiation(info.bdd.id)}`
       : '<div class="rg-fiche"><span class="rg-badge">Non répertorié</span><span class="rg-nom">Cette case n\'est pas encore dans la base</span></div>');
     const choix = ajout
       ? ['Un acteur (structure, dispositif, professionnel)', 'Une aide ou prestation', 'Un outil', 'Un besoin', 'Une flèche entre deux acteurs']
@@ -706,6 +710,12 @@
     fond.hidden = false;
     fond.querySelector('textarea').focus();
     fond.querySelector('.rg-fermer').onclick = fermer;
+    const btnActions = fond.querySelector('.rg-btn-actions');
+    if (btnActions) btnActions.onclick = () => {
+      const sous = [typeActeur, info.contexte].filter(Boolean).join(' · ');
+      fermer();
+      window.openMemo(info.bdd.id, { nom: info.bdd.nom || info.affiche, type: typeActeur, sous: sous });
+    };
     fond.querySelector('form').onsubmit = e => {
       e.preventDefault();
       const f = new FormData(e.target);

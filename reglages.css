@@ -84,3 +84,5 @@ body.mode-reglages .block-besoin .sch-card { position: relative; }
 
 .rg-badge.rg-unite-pole { background: #e0ecf8; color: #1e4f8f; }
 .rg-filiation { font-size: 12.5px; color: #334155; margin: -2px 0 10px; }
+.rg-btn-actions { margin-left: auto; font: 600 13px "Open Sans", sans-serif; padding: 7px 14px; min-height: 36px; border-radius: 8px; border: none; background: #3766AE; color: #fff; cursor: pointer; }
+.rg-btn-actions:hover { background: #2c5594; }

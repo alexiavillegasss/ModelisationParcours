@@ -1,11 +1,15 @@
 // ========================================================
-// MÉMOS DAC POUR LES RENCONTRES AVEC LES CPTS
-// Clic sur une CPTS de la carte -> fiche « Mémo DAC » de cette CPTS :
+// MÉMOS DAC (rencontres avec les CPTS et les partenaires)
+// - Clic sur une CPTS de la carte -> fiche « Mémo DAC » de cette CPTS
+// - Mode réglages ⚙ > clic sur une case > bouton « Actions de la structure »
+//   (ou « du dispositif »…) -> fiche « Mémo DAC » de cet acteur (window.openMemo)
+// Chaque fiche contient :
 //   les plus du territoire, les moins, ce que la CPTS va faire avec les
 //   partenaires, ce qu'on peut faire ensemble, les actions, les situations
 //   de rupture remontées.
 // Les mémos sont enregistrés dans l'onglet « Mémos CPTS » du Google Sheet,
-// par le pont (actions « memos » et « memo »). Ils sont réservés au DAC :
+// par le pont (actions « memos » et « memo ») : une ligne par CPTS
+// (identifiant cpts-…) ou par acteur de la base (identifiant A…). Ils sont réservés au DAC :
 // il faut le prénom et le code d'accès du DAC pour les lire et les modifier.
 // Un brouillon est aussi gardé sur l'ordinateur, au cas où le pont ne répond pas.
 // ========================================================
@@ -17,15 +21,17 @@
   const BLOCS = [
     { col: 'Les plus du territoire', titre: 'Les plus du territoire', aide: 'Ce qui marche bien', cls: 'mc-plus' },
     { col: 'Les moins (à améliorer)', titre: 'Les moins', aide: 'Ce qui doit être amélioré', cls: 'mc-moins' },
-    { col: 'Ce que la CPTS va faire avec les partenaires', titre: 'Avec les partenaires', aide: 'Ce que la CPTS va faire avec ses partenaires', cls: 'mc-part' },
+    { col: 'Ce que la CPTS va faire avec les partenaires', titre: 'Avec les partenaires', aide: 'Ce que {qui} va faire avec ses partenaires', cls: 'mc-part' },
     { col: "Ce qu'on peut faire ensemble (DAC)", titre: 'Ensemble avec le DAC', aide: "Ce qu'on peut faire ensemble", cls: 'mc-dac' }
   ];
   const COL_RUPTURES = 'Situations de rupture remontées';
   const COL_ACTIONS = 'Actions';
+  const COL_NOM = 'Nom (CPTS ou structure)';
 
   const memos = {};          // mémos lus dans la base, par identifiant de CPTS
   let chargement = null;     // promesse de lecture en cours
-  let courant = null;        // CPTS affichée
+  let courant = null;        // fiche affichée (identifiant)
+  let meta = null;           // { id, nom, sous, qui, cpts }
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lireSession = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
@@ -63,10 +69,40 @@
   }
 
   // ----- Affichage -----
+  // Fenêtre propre aux mémos d'acteurs (les CPTS utilisent la fenêtre de leur carte)
+  function fenetreActeur() {
+    let f = document.getElementById('memo-overlay');
+    if (!f) {
+      document.body.insertAdjacentHTML('beforeend', `<div id="memo-overlay" class="crt-s-overlay" style="display:none">
+        <div class="crt-s-box"><div class="crt-s-header"><div class="crt-s-title-group"><h3 id="memo-o-titre"></h3><span id="memo-o-sous"></span></div>
+        <div class="crt-s-header-btns"><button type="button" class="crt-s-close-btn" id="memo-o-fermer" title="Fermer">&times;</button></div></div>
+        <div class="crt-s-view active" style="overflow-y:auto"><div id="memo-o-contenu"></div></div></div></div>`);
+      f = document.getElementById('memo-overlay');
+      f.addEventListener('click', e => { if (e.target === f) f.style.display = 'none'; });
+      document.getElementById('memo-o-fermer').onclick = () => { f.style.display = 'none'; };
+    }
+    return f;
+  }
+
+  // Mémo d'un acteur de la base : openMemo('A013', { nom, sous, type })
+  function openMemo(id, o) {
+    o = o || {};
+    const type = String(o.type || '').toLowerCase();
+    const qui = /dispositif/.test(type) ? 'le dispositif' : /unit|p[oô]le/.test(type) ? "l'unité" : /professionnel/.test(type) ? 'le professionnel' : 'la structure';
+    meta = { id: id, nom: o.nom || id, sous: o.sous || '', qui: qui, cpts: false };
+    courant = id;
+    const f = fenetreActeur();
+    f.style.display = 'flex';
+    document.getElementById('memo-o-titre').textContent = 'Mémo DAC — ' + meta.nom;
+    document.getElementById('memo-o-sous').textContent = meta.sous;
+    afficher(document.getElementById('memo-o-contenu'));
+  }
+
   function vue(id) {
     const cpts = (window.CPTS_DATA_OFFICIAL || (typeof CPTS_DATA_OFFICIAL !== 'undefined' ? CPTS_DATA_OFFICIAL : {}))[id];
     if (!cpts) return;
     courant = id;
+    meta = { id: id, nom: cpts.name, sous: cpts.territoire, qui: 'la CPTS', cpts: true, territoire: cpts.territoire };
     window.ensureSimpleCptsModal && window.ensureSimpleCptsModal();
     const modal = document.getElementById('cpts-simple-modal');
     if (modal) modal.style.display = 'flex';
@@ -76,13 +112,15 @@
     if ($('cpts-s-btn-back')) $('cpts-s-btn-back').style.display = 'inline-flex';
     if ($('cpts-s-header-title')) $('cpts-s-header-title').textContent = 'Mémo DAC — ' + cpts.name;
     if ($('cpts-s-header-sub')) $('cpts-s-header-sub').textContent = cpts.territoire;
-    const zone = $('cpts-s-flyer-content');
+    afficher($('cpts-s-flyer-content'));
+  }
+
+  function afficher(zone) {
     if (!zone) return;
-
-    if (!code()) { zone.innerHTML = ecranConnexion(); brancherConnexion(id); return; }
-
+    const id = meta.id;
+    if (!code()) { zone.innerHTML = ecranConnexion(); brancherConnexion(zone); return; }
     zone.innerHTML = '<div class="mc-wrap"><p class="mc-info">Chargement du mémo…</p></div>';
-    chargerMemos().then(() => remplir(id, cpts, null)).catch(err => remplir(id, cpts, err));
+    chargerMemos().then(() => remplir(zone, null)).catch(err => remplir(zone, err));
   }
 
   function ecranConnexion() {
@@ -97,7 +135,7 @@
       </form></div>`;
   }
 
-  function brancherConnexion(id) {
+  function brancherConnexion(zone) {
     const f = document.getElementById('mc-login');
     if (!f) return;
     f.addEventListener('submit', async e => {
@@ -106,17 +144,19 @@
       ecrireSession('dac-valideur', document.getElementById('mc-prenom').value.trim());
       ecrireSession('dac-code', document.getElementById('mc-code').value.trim());
       msg.textContent = 'Vérification…';
-      try { await chargerMemos(true); vue(id); }
+      try { await chargerMemos(true); afficher(zone); }
       catch (err) {
         if (/code/i.test(err.message)) { ecrireSession('dac-code', ''); msg.textContent = 'Code incorrect.'; }
-        else { vue(id); } // pont injoignable : on ouvre quand même avec le brouillon local
+        else { afficher(zone); } // pont injoignable : on ouvre quand même avec le brouillon local
       }
     });
   }
 
-  function remplir(id, cpts, erreur) {
-    const zone = document.getElementById('cpts-s-flyer-content');
+  function remplir(zone, erreur) {
+    const id = meta.id;
     if (!zone || courant !== id) return;
+    const cpts = { name: meta.nom, territoire: meta.sous };
+    const aide = t => t.replace('{qui}', meta.qui);
     const base = memos[id] || {};
     const brouillon = lireBrouillon(id);
     // le brouillon local l'emporte s'il est plus récent que la dernière lecture (pont injoignable)
@@ -136,7 +176,7 @@
         <span class="mc-maj">${maj} · <a href="#" id="mc-deco">Changer d'utilisateur</a></span>
       </div>
       <div class="mc-grille">
-        ${BLOCS.map((b, i) => `<label class="mc-bloc ${b.cls}"><span class="mc-titre">${esc(b.titre)}</span><span class="mc-aide">${esc(b.aide)}</span>
+        ${BLOCS.map((b, i) => `<label class="mc-bloc ${b.cls}"><span class="mc-titre">${esc(b.titre)}</span><span class="mc-aide">${esc(aide(b.aide))}</span>
           <textarea data-col="${esc(b.col)}" rows="5" placeholder="Une idée par ligne">${esc(m[b.col] || '')}</textarea></label>`).join('')}
       </div>
       <label class="mc-bloc mc-rupt"><span class="mc-titre">Situations de rupture remontées</span><span class="mc-aide">Situations du territoire où le parcours se rompt (sans nom de patient)</span>
@@ -150,7 +190,7 @@
       <div class="mc-pied">
         <button type="button" class="mc-btn mc-btn-main" id="mc-save">Enregistrer dans la base</button>
         <button type="button" class="mc-btn" id="mc-print">Imprimer le mémo</button>
-        <button type="button" class="mc-btn" id="mc-flyer">Voir le flyer de la CPTS</button>
+        ${meta.cpts ? '<button type="button" class="mc-btn" id="mc-flyer">Voir le flyer de la CPTS</button>' : ''}
         <span class="mc-msg" id="mc-msg"></span>
       </div></div>`;
 
@@ -166,8 +206,8 @@
     document.getElementById('mc-actions').addEventListener('click', e => {
       if (e.target.closest('.mc-suppr')) { e.target.closest('tr').remove(); sauverLocal(); }
     });
-    document.getElementById('mc-deco').onclick = e => { e.preventDefault(); ecrireSession('dac-code', ''); ecrireSession('dac-valideur', ''); vue(id); };
-    document.getElementById('mc-flyer').onclick = () => window.__openCptsFlyerOriginal && window.__openCptsFlyerOriginal(id);
+    document.getElementById('mc-deco').onclick = e => { e.preventDefault(); ecrireSession('dac-code', ''); ecrireSession('dac-valideur', ''); afficher(zone); };
+    if (meta.cpts) document.getElementById('mc-flyer').onclick = () => window.__openCptsFlyerOriginal && window.__openCptsFlyerOriginal(id);
     document.getElementById('mc-print').onclick = () => imprimer(cpts, lireFormulaire());
     document.getElementById('mc-save').onclick = async () => {
       const champs = lireFormulaire();
@@ -192,6 +232,7 @@
 
   function lireFormulaire() {
     const champs = {
+      [COL_NOM]: meta.nom,
       'Statut du mémo': document.getElementById('mc-statut').value,
       'Date de rencontre': document.getElementById('mc-date').value
     };
@@ -221,7 +262,7 @@
       <div class="grille">${BLOCS.map(b => `<div class="b"><h2>${esc(b.titre)}</h2>${liste(c[b.col])}</div>`).join('')}</div>
       <div class="b" style="margin-top:10pt"><h2>Situations de rupture remontées</h2>${liste(c[COL_RUPTURES])}</div>
       <div class="b" style="margin-top:10pt"><h2>Quelles actions ?</h2>${actions.length ? `<table><tr><th>Action</th><th>Qui</th><th>Échéance</th></tr>${actions.map(a => `<tr><td>${esc(a.action)}</td><td>${esc(a.qui)}</td><td>${esc(a.echeance)}</td></tr>`).join('')}</table>` : '<p class="vide">À compléter</p>'}</div>
-      <p class="meta">DAC Var Ouest · mémo préparé pour la rencontre avec la CPTS, à valider ensemble.</p>
+      <p class="meta">DAC Var Ouest · mémo préparé pour la rencontre${meta.cpts ? ' avec la CPTS' : ''}, à valider ensemble.</p>
       </body></html>`);
     w.document.close();
     w.focus();
@@ -237,5 +278,6 @@
     const sub = document.getElementById('cpts-s-header-sub');
     if (sub && /Cliquez/.test(sub.textContent)) sub.textContent = 'Cliquez sur une CPTS pour ouvrir son mémo DAC';
   }
+  window.openMemo = openMemo;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else brancher();
 })();
