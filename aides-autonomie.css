@@ -22,12 +22,6 @@ html body .b5-row-aides .aides-crit {
   gap: 6px;
   font-weight: 800;
 }
-.aides-crit-sub {
-  font-weight: 600;
-  font-style: italic;
-  font-size: 0.86em;
-  color: #5b6b85;
-}
 
 /* Colonne Informations : les 4 lieux (à gauche) et le Cerfa (à droite) */
 .b5-row-aides .aides-info {
@@ -70,21 +64,6 @@ html body .b5-row-aides .aides-crit {
 }
 .b5-row-aides .sch-card small { display: block; font-weight: 600; opacity: 0.85; font-size: 0.85em; margin-top: 2px; }
 .b5-row-aides .aides-info .sch-card { width: 100% !important; margin: 0 !important; text-align: center; line-height: 1.25; }
-
-/* Étiquette de circuit (GIR 5-6, GIR 1 à 4, CLIC) */
-.b5-row-aides .aides-lane-tag {
-  align-self: flex-start;
-  margin-bottom: -2px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font: 800 0.6rem/1.3 'Inter', -apple-system, sans-serif;
-  letter-spacing: 0.03em;
-  color: #fff;
-  white-space: nowrap;
-}
-.b5-row-aides .tag-gir56 { background: #73bed7; color: #0f3b4d; }
-.b5-row-aides .tag-gir14 { background: #3766ae; }
-.b5-row-aides .tag-clic  { background: #7c3aed; }
 
 /* Outil sous une carte (Grille AGGIR) */
 .b5-row-aides .aides-outil {
@@ -180,8 +159,6 @@ html body #block-besoin-3.in-focus-mode .b5-bg-columns {
   box-sizing: border-box;
 }
 .b5-row-aides .aides-sous .sch-card { min-height: 34px; }
-/* étiquette GIR posée sur la carte (fourche du CLIC niveau 3) */
-.b5-row-aides .aides-cell-split { gap: 18px !important; }
 .b5-row-aides .sch-card[data-gir]::after {
   content: attr(data-gir);
   position: absolute; top: -9px; left: 50%; transform: translateX(-50%);

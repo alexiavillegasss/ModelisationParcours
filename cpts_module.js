@@ -44,12 +44,12 @@ const CPTS_DATA_OFFICIAL = {
 
 function ensureSimpleCptsModal() {
   let modal = document.getElementById('cpts-simple-modal');
-  
+
   if (!modal) {
     const modalHtml = `
     <div id="cpts-simple-modal" class="crt-s-overlay" style="display: none;" onclick="if (event.target === this) window.closeCptsMapModal()">
       <div class="crt-s-box">
-        
+
         <!-- Barre supérieure simple -->
         <div class="crt-s-header">
           <div class="crt-s-title-group">

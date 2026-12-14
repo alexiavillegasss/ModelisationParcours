@@ -140,9 +140,6 @@ html body #b5-autonomie-flow-container .sch-card {
   margin-right: 9px !important;
   box-sizing: border-box !important;
 }
-html body #b5-autonomie-flow-container .b5-row-double > .sch-card {
-  justify-self: stretch;
-}
 
 /* Le bouton flottant « Légende » fait doublon avec la bande : on le cache */
 html body.legende-en-bande #float-legend-trigger { display: none !important; }

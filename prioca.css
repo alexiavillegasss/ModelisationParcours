@@ -4,16 +4,6 @@
 .prioca-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .prioca-item img { height: 58px; width: auto; max-width: 100%; object-fit: contain; }
 .prioca-legende { display: flex; align-items: center; gap: 6px; justify-content: center; }
-.prioca-num {
-  flex-shrink: 0;
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  border: 2px solid #3766ae;
-  background: #fff;
-  color: #3766ae;
-  font: 800 0.72rem/18px 'Open Sans', -apple-system, sans-serif;
-  text-align: center;
-}
 .prioca-texte {
   font: 700 0.66rem/1.15 'Open Sans', -apple-system, sans-serif;
   color: #3766ae;
@@ -93,7 +83,6 @@ html body .prioca-chip b { font-weight: 800; }
 }
 .prioca-frise-item img { height: 72px; }
 .prioca-frise-item .prioca-legende { flex-direction: column; gap: 4px; position: relative; }
-.prioca-frise-item .prioca-num { width: 26px; height: 26px; line-height: 22px; font-size: 0.8rem; }
 .prioca-frise-item .prioca-texte { text-align: center; font-size: 0.68rem; }
 
 /* --- Orienter par besoin : étape 4 sur l'accueil --- */

@@ -31,7 +31,7 @@ function ensureSimpleCrtModal() {
   const modalHtml = `
   <div id="crt-simple-modal" class="crt-s-overlay" style="display: none;">
     <div class="crt-s-box">
-      
+
       <!-- Barre supérieure simple -->
       <div class="crt-s-header">
         <div class="crt-s-title-group">
@@ -247,7 +247,7 @@ function generateMemoDacHtml(struct) {
           <div class="mdc-blue-box">
             <div class="mdc-field-label">Structure</div>
             <div class="mdc-field-value bold">${nom} ${sigle && sigle !== nom ? `(${sigle})` : ''}</div>
-            
+
             <div class="mdc-field-label" style="margin-top: 8px;">Nom du service / dispositif porté par la structure</div>
             <div class="mdc-field-value">${role || desc.slice(0, 100)}</div>
           </div>
@@ -352,7 +352,7 @@ function generateMemoDacHtml(struct) {
             </div>
             <div class="mdc-box-body lined">
               <p>${desc}</p>
-              
+
               <div class="mdc-cassi-tags-group">
                 <span class="mdc-cassi-title">Tags CASSI :</span>
                 <span class="mdc-cassi-tag">${nom}</span>
@@ -389,7 +389,7 @@ function generateMemoDacHtml(struct) {
 function openStructureMemoDac(idOrStruct, card) {
   ensureSimpleCrtModal();
   let id = typeof idOrStruct === 'string' ? idOrStruct : (idOrStruct && idOrStruct.id);
-  
+
   let struct = typeof idOrStruct === 'object' ? idOrStruct : null;
   if (!struct && window.appData && window.appData.structures) {
     struct = window.appData.structures.find(s => s.id === id);
@@ -410,8 +410,8 @@ function openStructureMemoDac(idOrStruct, card) {
   // Titre et informations
   let title = (struct && (struct.nom || struct.sigle)) || '';
   if (!title && card) {
-    title = card.querySelector('.card-title')?.textContent.trim() || 
-            card.querySelector('.card-sigle')?.textContent.trim() || 
+    title = card.querySelector('.card-title')?.textContent.trim() ||
+            card.querySelector('.card-sigle')?.textContent.trim() ||
             card.textContent.trim();
   }
   if (!title) title = id || 'Structure';

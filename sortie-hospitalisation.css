@@ -4,17 +4,14 @@
    2) « Relais à domicile » : recopie de la planche Maintien à domicile
    ======================================================== */
 
-/* Même grille que Maintien à domicile (la partie Relais en est la copie) */
 html body #block-besoin-2 .b5-row,
 html body #block-besoin-2 .b5-col-headers,
-html body #block-besoin-2 .b5-bg-columns,
-html body #block-besoin-2 .rad-bg {
+html body #block-besoin-2 .b5-bg-columns {
   grid-template-columns: 175px 210px 335px 125px 130px 122px 128px 120px 115px 130px !important;
 }
 html body #block-besoin-2.in-focus-mode .b5-row,
 html body #block-besoin-2.in-focus-mode .b5-col-headers,
-html body #block-besoin-2.in-focus-mode .b5-bg-columns,
-html body #block-besoin-2.in-focus-mode .rad-bg {
+html body #block-besoin-2.in-focus-mode .b5-bg-columns {
   grid-template-columns: 175px 200px 330px 120px 124px 117px 123px 110px 110px 125px !important;
 }
 
@@ -29,18 +26,6 @@ html body #block-besoin-2.in-focus-mode .rad-bg {
 
 /* Partie 1 : fond bleu de la colonne Hôpital, posé sur le rose / orange */
 #block-besoin-2 .rad-section { position: relative; padding-bottom: 4px; }
-#block-besoin-2 .rad-bg {
-  position: absolute; inset: 0;
-  display: grid;
-  pointer-events: none;
-  z-index: 0;
-}
-#block-besoin-2 .rad-bg-hopital {
-  grid-column: 3 / 4;
-  background: #e8f4fa;
-  border: 1px solid rgba(115, 190, 215, 0.55);
-  border-radius: 4px;
-}
 #block-besoin-2 .rad-section > .b5-row,
 #block-besoin-2 .rad-section > .b5-section-bar { position: relative; z-index: 1; }
 #block-besoin-2 .rad-section > .b5-row:not(.b5-row-aides) { padding: 4px 0 !important; border: 0 !important; min-height: 0 !important; }
@@ -61,17 +46,6 @@ html body #block-besoin-2.in-focus-mode .rad-bg {
   font: 800 0.6rem/1.5 'Inter', -apple-system, sans-serif;
 }
 
-/* Lien « Idem Maintien à domicile » */
-#block-besoin-2 .rad-idem {
-  align-self: center; justify-self: center;
-  padding: 6px 14px; border-radius: 8px;
-  background: #788896; color: #fff !important; text-decoration: none;
-  font: 800 0.72rem/1.2 'Inter', -apple-system, sans-serif;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
-  position: relative; z-index: 2;
-}
-#block-besoin-2 .rad-idem:hover { background: #3766ae; }
-
 /* Partie 2 : bandeau « Relais à domicile » */
 #block-besoin-2 .rad-titre-relais {
   position: relative; z-index: 2;
@@ -86,7 +60,6 @@ html body #block-besoin-2.in-focus-mode .rad-bg {
   display: block; margin-top: 2px;
   font-weight: 600; font-style: italic; font-size: 0.72rem; letter-spacing: 0; opacity: 0.9;
 }
-#block-besoin-2 .rad-headers-relais { margin-bottom: 8px; }
 /* les thématiques de la copie gardent la mise en page de Maintien à domicile */
 #block-besoin-2 .rad-relais .b5-thematics-group .b5-section-bar {
   margin-left: 0 !important; width: 100% !important;
@@ -102,17 +75,9 @@ html body #block-besoin-2.in-focus-mode .rad-bg {
 #block-besoin-2 .rad-section .b5-crit { font-size: 0.78rem; }
 #block-besoin-2 .rad-hopital .sch-card { min-width: 190px; }
 #block-besoin-2 .rad-note { font-size: 0.6rem; line-height: 1.25; }
-#block-besoin-2 .rad-headers-relais { margin-bottom: 4px; }
-
-/* Colonne Hôpital sur deux colonnes (moins haute) */
-#block-besoin-2 .rad-hopital-2col { flex-direction: row; align-items: center; gap: 14px; }
-#block-besoin-2 .rad-hop-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-#block-besoin-2 .rad-hopital-2col .sch-card { min-width: 0; width: 100% !important; }
-#block-besoin-2 .rad-hopital-ligne { flex-direction: row; gap: 8px; }
 
 /* Bloc aides autonomie dans Retour à domicile sécurisé : posé sur fond clair pour rester lisible sur la colonne Hôpital */
 #block-besoin-2 .rad-section > .b5-row-aides { margin: 6px 0; }
-
 
 /* bloc aides autonomie dans cette partie : un peu d'air entre le besoin et le crochet */
 #block-besoin-2 .rad-section .b5-row-aides .aides-crit { margin-right: 38px; }

@@ -1,585 +1,145 @@
 <!DOCTYPE html>
 
-
-
-
-
-
-
 <html lang="fr">
-
-
-
-
-
-
 
 <head>
 
-
-
-
-
-
-
   <meta charset="UTF-8">
 
-
-
-
-
-
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
-
-
-
-
 
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
   <link rel="shortcut icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
   <title>Schéma Interactif : Modélisation Parcours Personnes Âgées (Var 83)</title>
 
-
-
-
-
-
-
-  <link rel="stylesheet" href="styles.css?v=20261130_1150">
+  <link rel="stylesheet" href="styles.css?v=20261214_1700">
   <!-- Habillage aux couleurs du DAC (retirer cette ligne pour revenir à l'ancien visuel) -->
-  <link rel="stylesheet" href="theme-dac.css?v=20261124_1700">
+  <link rel="stylesheet" href="theme-dac.css?v=20261214_1700">
   <!-- Écran « Orienter par besoin » -->
-  <link rel="stylesheet" href="orienter.css?v=20261123_1620">
+  <link rel="stylesheet" href="orienter.css?v=20261214_1700">
   <!-- Lisibilité des planches (en-têtes fixes, thèmes repliables, survol, légende compacte) -->
-  <link rel="stylesheet" href="lisibilite.css?v=20261214_1415">
+  <link rel="stylesheet" href="lisibilite.css?v=20261214_1700">
   <!-- Étapes du PRIOCA -->
-  <link rel="stylesheet" href="aides-autonomie.css?v=20261127_1400">
-  <link rel="stylesheet" href="sortie-hospitalisation.css?v=20261130_1100">
-  <link rel="stylesheet" href="reglages.css?v=20261214_1400">
-  <link rel="stylesheet" href="prioca.css?v=20261124_1730">
-  <link rel="stylesheet" href="memo.css?v=20261214_1600">
-
-
-
-
-
-
+  <link rel="stylesheet" href="aides-autonomie.css?v=20261214_1700">
+  <link rel="stylesheet" href="sortie-hospitalisation.css?v=20261214_1700">
+  <link rel="stylesheet" href="reglages.css?v=20261214_1700">
+  <link rel="stylesheet" href="prioca.css?v=20261214_1700">
+  <link rel="stylesheet" href="memo.css?v=20261214_1700">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
 
-
-
-
-
-
-
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-
-
-
-
-
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-
-
-
-
-
-
-  <link rel="stylesheet" href="index.css?v=20261214_0950">
+  <link rel="stylesheet" href="index.css?v=20261214_1700">
 </head>
-
-
-
-
-
-
 
 <body>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   <!-- BARRE DE CONTRÔLE SUPÉRIEURE (ZOOM, RECHERCHE, EXPORT) -->
-
-
-
-
-
-
 
   <header class="top-control-bar">
 
-
-
-
-
-
-
     <div class="ctrl-left">
-
-
-
-
-
-
 
       <div class="app-logo">
 
-
-
-
-
-
-
         <span class="app-title">Parcours Personnes Âgées</span>
-
-
-
-
-
-
 
       </div>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <!-- Recherche instantanée -->
 
-
-
-
-
-
-
     <div class="ctrl-search">
-
-
-
-
-
-
 
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
 
-
-
-
-
-
-
       <input type="text" id="schema-search" placeholder="Rechercher un besoin ou une structure (ex : autonomie, DAC, diogène, aidants)...">
-
-
-
-
-
-
 
       <span id="search-counter" class="search-count" style="display: none;">0 trouvé</span>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <div class="ctrl-right">
 
-
-
-
-
-
-
       <!-- Outils Zoom Panoramique -->
-
-
-
-
-
-
 
       <div class="zoom-tools">
 
-
-
-
-
-
-
         <button id="btn-zoom-out" class="ctrl-btn" title="Dézoomer">
-
-
-
-
-
-
 
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
 
-
-
-
-
-
-
         </button>
-
-
-
-
-
-
 
         <span id="zoom-level">100%</span>
 
-
-
-
-
-
-
         <button id="btn-zoom-in" class="ctrl-btn" title="Zoomer">
-
-
-
-
-
-
 
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 
-
-
-
-
-
-
         </button>
-
-
-
-
-
-
 
         <button id="btn-zoom-fit" class="ctrl-btn" title="Ajuster à l'écran">
 
-
-
-
-
-
-
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-
-
-
-
-
-
 
         </button>
 
-
-
-
-
-
-
       </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       <!-- Assistant Parcours Guidé -->
 
-
-
-
-
-
-
       <button id="btn-toggle-wizard" class="ctrl-btn btn-wizard" title="Orienter par besoin" onclick="window.toggleWizard && window.toggleWizard()">
-
-
-
-
-
-
 
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 
-
-
-
-
-
-
           <circle cx="12" cy="12" r="10"/>
-
-
-
-
-
-
 
           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
 
-
-
-
-
-
-
         </svg>
-
-
-
-
-
-
 
         <span>Orienter</span>
 
-
-
-
-
-
-
       </button>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       <button id="btn-export-csv" class="ctrl-btn btn-export" title="Exporter la base de données en Excel / CSV">
 
-
-
-
-
-
-
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-
-
-
-
-
-
 
         Excel
 
-
-
-
-
-
-
       </button>
-
-
-
-
-
-
 
       <button id="btn-export-json" class="ctrl-btn" title="Exporter la base JSON">JSON</button>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
 
   </header>
 
-
-
-
-
-
-
   <!-- BANDE SIGNATURE 4 COULEURS OFFICIELLES DU DAC -->
-
-
-
-
-
-
 
   <div class="dac-signature-bar"></div>
 
-
-
-
-
-
-
   <!-- BARRE DE NAVIGATION RAPIDE PAR PLANCHE (ZOOM AU CLIC) -->
-
-
-
-
-
-
 
   <nav class="planches-nav-bar" id="planches-nav-bar">
 
-
-
-
-
-
-
     <div class="planches-nav-inner">
-
-
-
-
-
-
 
       <span class="planches-nav-label">
 
-
-
-
-
-
-
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-
-
-
-
-
-
 
         Planches :
 
-
-
-
-
-
-
       </span>
 
-
-
-
-
-
-
       <div class="planches-nav-buttons">
-
-
-
-
-
-
 
         <button class="nav-planche-btn active" data-target="all" title="Vue d'ensemble de tout le schéma">
           <span class="nav-dot dot-all"></span> <span class="nav-btn-text">Vue d'ensemble</span>
@@ -611,19 +171,7 @@
         </button>
       </div>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
 
   </nav>
 
@@ -646,35 +194,7 @@
     </div>
   </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   <!-- CONTENEUR DU POSTER SCHÉMATIQUE -->
-
-
-
-
-
-
 
   <div class="poster-viewport" id="poster-viewport">
     <!-- VUE SYNTHÉTIQUE : carte d'ensemble reprise de l'animation « Parcours Personnes âgées » -->
@@ -744,212 +264,44 @@
       </div>
     </div>
 
-
-
-
-
-
-
     <div class="poster-canvas" id="poster-canvas">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       <!-- LE GRAND SCHÉMA EN 4 BLOCS HORIZONTAUX JUXTAPOSÉS -->
 
-
-
-
-
-
-
-      
-
-
-
-
-
-
-
       <div class="poster-layout-wrapper">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         <!-- ================================================================================== -->
-
-
-
-
-
-
 
         <!-- NIVEAU 1 : ACTEURS DE LA PRÉVENTION (TRANSVERSAL TOUT EN HAUT CHAPEAUTANT TOUT)   -->
 
-
-
-
-
-
-
         <!-- ================================================================================== -->
-
-
-
-
-
-
 
         <!-- Planche « Prévention en santé » retirée le 23/11/2026 (voir historique Git pour la récupérer) -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         <!-- ================================================================================== -->
-
-
-
-
-
-
 
         <!-- NIVEAU 2 : LE REPÉRAGE (JUSTE EN DESSOUS DE LA PRÉVENTION)                         -->
 
-
-
-
-
-
-
         <!-- CRITÈRES ET IDENTIFICATION DES DIFFÉRENTS PROFILS (EXACTEMENT COMME SUR LE SCHÉMA) -->
-
-
-
-
-
-
 
         <!-- ================================================================================== -->
 
-
-
-
-
-
-
         <section class="transversal-block transversal-reperage" id="transversal-reperage">
-
-
-
-
-
-
 
           <div class="roof-arrow-bar roof-reperage">
 
-
-
-
-
-
-
             <span class="arrow-left">&larr;</span>
 
-
-
-
-
-
-
             <span class="roof-text">REPÉRER : DÉTECTION PRÉCOCE DES FRAGILITÉS, IDENTIFICATION DES PROFILS ET CRITÈRES D'ORIENTATION </span>
-
-
-
-
-
-
 
             <button class="btn-roof-focus" data-target="transversal-reperage" title="Agrandir en plein écran (Focus)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg> <span class="focus-btn-text">Plein écran</span></button>
             <button class="btn-roof-toggle" data-target="transversal-reperage" title="Fermer ou ouvrir cet encadré"><span class="toggle-text">Fermer</span> <svg class="toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button>
 
-
-
-
-
-
-
             <span class="arrow-right">&rarr;</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
           <!-- VUE FERMÉE (Affichée quand l'encadré est replié) -->
-
-
-
-
-
-
 
           <div class="board-collapsed-summary bcs-card-horizontal" data-target="transversal-reperage" title="Cliquer pour ouvrir cet encadré">
 
@@ -973,27 +325,7 @@
 
 <!-- VUE OUVERTE (Détaillée) -->
 
-
-
-
-
-
-
           <div class="board-collapsible-content">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
           <div class="reperage-main-layout rep-ordre-v2">
 
@@ -1085,135 +417,35 @@
 
           </div>
 
-
-
           <!-- Ligne de flux d'orientation vers les parcours -->
-
-
-
-
-
-
 
             <div class="reperage-pathway-guide">
 
-
-
-
-
-
-
               <span class="guide-line"></span>
-
-
-
-
-
-
 
               <span class="guide-pill">&darr; Orientation personnalisée vers les parcours d'aide, de soins et d'hébergement &darr;</span>
 
-
-
-
-
-
-
               <span class="guide-line"></span>
-
-
-
-
-
-
 
             </div>
 
-
-
-
-
-
-
           </div>
-
-
-
-
-
-
 
         </section>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         <!-- ================================================================================== -->
-
-
-
-
-
-
 
         <!-- NIVEAUX 3 & 4 : LES PARCOURS (BESOIN 3 A GAUCHE, BESOINS 1, 2 ET 4 A DROITE)       -->
 
-
-
-
-
-
-
         <!-- ================================================================================== -->
-
-
-
-
-
-
 
         <div class="poster-main-parcours-grid">
 
-
-
-
-
-
-
           <!-- ============================================================================== -->
-
-
-
-
-
-
 
           <!-- COLONNE GAUCHE : BESOIN 3 (Maintien à domicile)                                -->
 
-
-
-
-
-
-
           <!-- ============================================================================== -->
-
-
-
-
-
-
 
           <div class="parcours-col-left">
 
@@ -1666,7 +898,7 @@
               <div class="b5-row">
                 <div class="b5-crit">Reconnaissance du handicap<br>Accès aux droits et dispositifs</div>
                 <div class="sch-card b5-pill b5-pill-green" data-id="mdph" style="grid-column: 2 / 8; align-self:center; justify-self:center; width:98%; padding:5px 8px; font-size:0.68rem; font-weight:800; text-align:center;">MDPH</div>
-                
+
                 <div class="b5-col-stack" style="grid-column: 8 / 9; gap:2px;">
                   <div class="sch-card b5-pill b5-pill-red" data-id="savs" style="padding:2px 4px; font-size:0.58rem; line-height:1.15;">Service d'Accompagnement à la Vie Sociale</div>
                   <div class="sch-card b5-pill b5-pill-red" data-id="associations-handicap" style="padding:2px 4px; font-size:0.58rem; line-height:1.15;">Associations</div>
@@ -1762,112 +994,30 @@
 
       </div> <!-- fin parcours-col-left -->
 
-
-
           <!-- COLONNE DROITE : BESOINS 1 & 2 EN HAUT, BESOIN 4 EN DESSOUS                    -->
-
-
-
-
-
-
 
           <!-- ============================================================================== -->
 
-
-
-
-
-
-
           <div class="parcours-col-right">
-
-
-
-
-
-
 
             <div class="b1-b2-row">
 
-
-
-
-
-
-
 <div class="block-besoin block-b1" id="block-besoin-1">
-
-
-
-
-
-
 
           <div class="roof-arrow-bar roof-b1">
 
-
-
-
-
-
-
             <span class="arrow-left">&larr;</span>
 
-
-
-
-
-
-
             <span class="roof-text">OFFRE DE SOIN DE LA FILIÈRE GÉRIATRIQUE </span>
-
-
-
-
-
-
 
             <button class="btn-roof-focus" data-target="block-besoin-1" title="Agrandir en plein écran (Focus)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg> <span class="focus-btn-text">Plein écran</span></button>
             <button class="btn-roof-toggle" data-target="block-besoin-1" title="Fermer ou ouvrir cet encadré"><span class="toggle-text">Fermer</span> <svg class="toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button>
 
-
-
-
-
-
-
             <span class="arrow-right">&rarr;</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
           <!-- VUE FERMÉE (Affichée quand l'encadré est replié) -->
-
-
-
-
-
-
 
           <div class="board-collapsed-summary bcs-card-hospital" data-target="block-besoin-1" title="Cliquer pour ouvrir cet encadré">
 
@@ -1906,12 +1056,6 @@
           </div>
 
 <!-- VUE OUVERTE (Détaillée) -->
-
-
-
-
-
-
 
           <div class="board-collapsible-content">
             <div class="b1-matrix-layout">
@@ -2185,11 +1329,7 @@
             </div>
 </div> <!-- fin board-collapsible-content -->
 
-
-
         </div> <!-- fin block-besoin-1 -->
-
-
 
 <div class="block-besoin block-b2" id="block-besoin-2">
           <div class="roof-arrow-bar roof-b2">
@@ -2409,80 +1549,22 @@
 
       </div> <!-- fin b1-b2-row -->
 
-
-
 <div class="block-besoin block-b4" id="block-besoin-4">
-
-
-
-
-
-
 
           <div class="roof-arrow-bar roof-b4">
 
-
-
-
-
-
-
             <span class="arrow-left">&larr;</span>
 
-
-
-
-
-
-
             <span class="roof-text">ENTRÉE EN ÉTABLISSEMENT </span>
-
-
-
-
-
-
 
             <button class="btn-roof-focus" data-target="block-besoin-4" title="Agrandir en plein écran (Focus)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg> <span class="focus-btn-text">Plein écran</span></button>
             <button class="btn-roof-toggle" data-target="block-besoin-4" title="Fermer ou ouvrir cet encadré"><span class="toggle-text">Fermer</span> <svg class="toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button>
 
-
-
-
-
-
-
             <span class="arrow-right">&rarr;</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
           <!-- VUE FERMÉE (Affichée quand l'encadré est replié) -->
-
-
-
-
-
-
 
           <div class="board-collapsed-summary bcs-card-pediment" data-target="block-besoin-4" title="Cliquer pour ouvrir cet encadré">
 
@@ -2522,339 +1604,67 @@
 
 <!-- VUE OUVERTE (Détaillée) -->
 
-
-
-
-
-
-
           <div class="board-collapsible-content">
-
-
-
-
-
-
-
-            
-
-
-
-
-
-
-
-            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
           <div class="b4-funnel-grid">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             <!-- ============================================================== -->
-
-
-
-
-
-
 
             <!-- COLONNE 1 : CRITÈRES GÉNÉRAUX (Boîte blanche à gauche)          -->
 
-
-
-
-
-
-
             <!-- ============================================================== -->
-
-
-
-
-
-
 
             <div class="b4-col-crit-gen">
 
-
-
-
-
-
-
               <div class="b4-hdr-section">
-
-
-
-
-
-
 
                 <div class="b4-hdr-pill">CRITERES GENERAUX</div>
 
-
-
-
-
-
-
                 <div class="b4-sub-caption">à évaluer pour chaque PA</div>
-
-
-
-
-
-
 
               </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
               <div class="b4-eval-box">
-
-
-
-
-
-
 
                 <div class="eval-titre">Autonomie et actes de la vie quotidienne</div>
 
-
-
-
-
-
-
                 <div class="eval-txt">Capacité à réaliser les gestes essentiels (toilette, habillage, repas, déplacements, transferts, prise de médicaments), gestion administrative et budgétaire</div>
-
-
-
-
-
-
 
               </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
               <div class="b4-eval-box">
-
-
-
-
-
-
 
                 <div class="eval-titre">Sécurité, environnement</div>
 
-
-
-
-
-
-
                 <div class="eval-txt">Accessibilité, risques (chute, errance), adaptation du logement, besoin de supervision, aides techniques</div>
-
-
-
-
-
-
 
               </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
               <div class="b4-eval-box">
-
-
-
-
-
-
 
                 <div class="eval-titre">Environnement social et aidants</div>
 
-
-
-
-
-
-
                 <div class="eval-txt">Présence de proches, risque d'épuisement, soutien des services, maintien du lien social</div>
-
-
-
-
-
-
 
               </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
               <div class="b4-eval-box">
-
-
-
-
-
-
 
                 <div class="eval-titre">Santé et besoins en soins</div>
 
-
-
-
-
-
-
                 <div class="eval-txt">Pathologies, traitements, surveillance médicale, risques (chute, dénutrition, douleur, fatigue), GIR</div>
 
-
-
-
-
-
-
               </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
               <div class="b4-eval-box">
 
-
-
-
-
-
-
                 <div class="eval-titre">Projet de vie et faisabilité</div>
-
-
-
-
-
-
 
                 <div class="eval-txt">Souhaits et consentement de la personne, préférences géographiques, proximité des aidants, droits, ressources financières, disponibilité des solutions</div>
 
-
-
-
-
-
-
               </div>
 
-
-
-
-
-
-
             </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                         <!-- ============================================================== -->
 
@@ -2864,11 +1674,7 @@
 
             <!-- ============================================================== -->
 
-
-
             <div class="b4-main-slate-card">
-
-
 
               <!-- En-têtes avec médaillons -->
 
@@ -2884,8 +1690,6 @@
 
                 </div>
 
-
-
                 <div class="hdr-subpart hdr-etab-side">
 
                   <div class="b4-hdr-pill">ETABLISSEMENTS</div>
@@ -2893,8 +1697,6 @@
                 </div>
 
               </div>
-
-
 
               <!-- En-tête PERSONNES ÂGÉES juste sous la colonne PROFILS -->
               <div class="b4-pa-header-wrap">
@@ -3091,11 +1893,7 @@
 
             <!-- ============================================================== -->
 
-
-
             <div class="b4-lits-slate-card">
-
-
 
               <!-- En-tête avec médaillons -->
 
@@ -3107,8 +1905,6 @@
 
                 </div>
 
-
-
                 <div class="hdr-subpart hdr-lits-side">
 
                   <div class="b4-hdr-pill">TYPES DE LITS (EHPAD)</div>
@@ -3116,8 +1912,6 @@
                 </div>
 
               </div>
-
-
 
               <!-- Lignes de lits connectées depuis l'EHPAD uniquement -->
 
@@ -3137,8 +1931,6 @@
 
                   </div>
 
-
-
                   <!-- 2 : Troubles cognitifs et du comportement modéré -> UVP (sur décision médicale) -->
 
                   <div class="b4-lit-row-unified">
@@ -3153,8 +1945,6 @@
 
                   </div>
 
-
-
                   <!-- 3 : Troubles cognitifs et du comportement sévère -> UHR (sur décision médicale) -->
 
                   <div class="b4-lit-row-unified">
@@ -3168,8 +1958,6 @@
                     <div class="sch-card card-bed-pill" data-id="ehpad-uvp-uhr">UHR</div>
 
                   </div>
-
-
 
                   <!-- 4 : Troubles cognitifs modérés -> PASA -->
 
@@ -3193,8 +1981,6 @@
 
               </div>
 
-
-
             </div>
 
           </div>
@@ -3203,42 +1989,16 @@
 
       </div> <!-- fin block-besoin-4 -->
 
-
-
-
-
-
-
       </div>
 
       <!-- ============================================================================== -->
           </div> <!-- fin poster-main-parcours-grid -->
 
-
-
 <!-- ======================================================== -->
-
-
-
-
-
-
 
       <!-- LEGENDE DU SCHEMA (COULEURS SEULES)                      -->
 
-
-
-
-
-
-
       <!-- ======================================================== -->
-
-
-
-
-
-
 
             <!-- Légende déplacée dans le panneau latéral droit (#legend-side-window) -->
 
@@ -3248,742 +2008,172 @@
 
   </div> <!-- fin poster-viewport -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   <!-- VOLET LATÉRAL (DRAWER) FICHE STRUCTURE CLIQUÉE -->
-
-
-
-
-
-
 
   <aside id="structure-drawer" class="drawer">
 
-
-
-
-
-
-
     <div class="drawer-overlay" id="drawer-overlay"></div>
-
-
-
-
-
-
 
     <div class="drawer-content">
 
-
-
-
-
-
-
       <div class="dac-signature-bar"></div>
-
-
-
-
-
-
 
       <div class="drawer-header">
 
-
-
-
-
-
-
         <div class="drawer-badge" id="drawer-besoin-tag">BESOIN</div>
-
-
-
-
-
-
 
         <button id="drawer-close" class="close-btn" title="Fermer le volet">&times;</button>
 
-
-
-
-
-
-
       </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       <div class="drawer-body">
 
-
-
-
-
-
-
         <h2 id="drawer-title">Nom de la structure</h2>
 
-
-
-
-
-
-
         <div class="drawer-subtitle" id="drawer-subtitle">Rôle principal</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         <!-- Emplacement dynamique de la bannière Carte CRT si applicable -->
         <div id="drawer-crt-banner-slot"></div>
         <!-- Emplacement dynamique de la bannière Carte CPTS si applicable -->
         <div id="drawer-cpts-banner-slot"></div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         <div class="drawer-section">
-
-
-
-
-
-
 
           <h3>Description détaillée</h3>
 
-
-
-
-
-
-
           <p id="drawer-desc">-</p>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         <div class="drawer-meta-grid">
 
-
-
-
-
-
-
           <div class="meta-item">
-
-
-
-
-
-
 
             <span class="meta-label">Public concerné</span>
 
-
-
-
-
-
-
             <span class="meta-value" id="drawer-public">-</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
           <div class="meta-item">
-
-
-
-
-
-
 
             <span class="meta-label">Critères d'orientation</span>
 
-
-
-
-
-
-
             <span class="meta-value" id="drawer-criteres">-</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
           <div class="meta-item">
-
-
-
-
-
-
 
             <span class="meta-label">Modalités d'accès</span>
 
-
-
-
-
-
-
             <span class="meta-value" id="drawer-acces">-</span>
 
-
-
-
-
-
-
           </div>
-
-
-
-
-
-
 
           <div class="meta-item">
 
-
-
-
-
-
-
             <span class="meta-label">Outil d'orientation</span>
-
-
-
-
-
-
 
             <span class="meta-value" id="drawer-outil">-</span>
 
-
-
-
-
-
-
           </div>
-
-
-
-
-
-
 
           <div class="meta-item full">
 
-
-
-
-
-
-
             <span class="meta-label">Contact / Référent</span>
-
-
-
-
-
-
 
             <span class="meta-value" id="drawer-contact">-</span>
 
-
-
-
-
-
-
           </div>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         <!-- SECTION PDF -->
 
-
-
-
-
-
-
         <div class="drawer-pdf-box">
-
-
-
-
-
-
 
           <div class="pdf-box-header">
 
-
-
-
-
-
-
             <div class="pdf-icon">
-
-
-
-
-
-
 
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
 
-
-
-
-
-
-
             </div>
-
-
-
-
-
-
 
             <div class="pdf-info">
 
-
-
-
-
-
-
               <h4>Fiche PDF de la structure</h4>
-
-
-
-
-
-
 
               <p id="drawer-pdf-filename">document.pdf</p>
 
-
-
-
-
-
-
             </div>
 
-
-
-
-
-
-
           </div>
-
-
-
-
-
-
-
-          
-
-
-
-
-
-
 
           <div class="pdf-actions">
 
-
-
-
-
-
-
             <button id="btn-open-pdf-viewer" class="btn btn-primary">
-
-
-
-
-
-
 
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
 
-
-
-
-
-
-
               Consulter le PDF
-
-
-
-
-
-
 
             </button>
 
-
-
-
-
-
-
             <a id="btn-open-pdf-tab" href="#" target="_blank" class="btn btn-outline" title="Ouvrir dans un nouvel onglet">
-
-
-
-
-
-
 
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
 
-
-
-
-
-
-
               Nouvel onglet
 
-
-
-
-
-
-
             </a>
-
-
-
-
-
-
 
             <a id="btn-download-pdf" href="#" download class="btn btn-outline" target="_blank">
 
-
-
-
-
-
-
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-
-
-
-
-
-
 
               Télécharger
 
-
-
-
-
-
-
             </a>
 
-
-
-
-
-
-
           </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
           <div class="custom-pdf-upload">
 
-
-
-
-
-
-
             <label for="pdf-file-input" class="upload-label">
-
-
-
-
-
-
 
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
 
-
-
-
-
-
-
               Remplacer par votre propre PDF pour cette structure
-
-
-
-
-
-
 
             </label>
 
-
-
-
-
-
-
             <input type="file" id="pdf-file-input" accept="application/pdf">
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
 
       </div>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
 
   </aside>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   <!-- MODAL VISIONNEUSE PDF -->
-
-
-
-
-
-
 
   <div id="pdf-modal" class="modal">
 
-
-
-
-
-
-
     <div class="modal-overlay" id="pdf-modal-overlay"></div>
-
-
-
-
-
-
 
     <div class="modal-container">
 
-
-
-
-
-
-
       <div class="dac-signature-bar"></div>
-
-
-
-
-
-
 
       <div class="modal-header">
 
-
-
-
-
-
-
         <h3 id="pdf-modal-title">Aperçu du PDF</h3>
-
-
-
-
-
-
 
         <div class="modal-controls">
           <a id="pdf-modal-structure-flyer" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-structure-flyer" style="display:none;" title="Consulter la plaquette / flyer officiel d'origine de la structure">
@@ -4000,19 +2190,7 @@
           <button id="pdf-modal-close" class="close-btn" title="Fermer la fenêtre">&times;</button>
         </div>
 
-
-
-
-
-
-
       </div>
-
-
-
-
-
-
 
       <div id="pdf-modal-tabs" class="pdf-modal-tabs" style="display:none;"></div>
       <div class="modal-body" style="position:relative; display:flex; flex-direction:column;">
@@ -4022,62 +2200,17 @@
           <p class="no-flyer-desc">Aucun document ou flyer officiel n'est actuellement associé à cette structure.</p>
         </div>
 
-
-
-
-
-
-
         <iframe id="pdf-iframe" src="" frameborder="0" style="display:none;"></iframe>
         <img id="pdf-img" src="" alt="Flyer officiel" style="display:none;" />
 
-
-
-
-
-
-
       </div>
-
-
-
-
-
-
 
     </div>
 
-
-
-
-
-
-
   </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   <!-- BOUTON FLOTTANT D'ORIENTATION RAPIDE -->
 
-
-
-
-
-
-
-  
   <!-- BOUTON FLOTTANT LÉGENDE À DROITE -->
   <button id="float-legend-trigger" class="float-legend-trigger active" title="Ouvrir la légende (toujours accessible)" aria-label="Légende" style="display: none;">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -4106,7 +2239,7 @@
         </button>
       </div>
     </div>
-    
+
     <div class="legend-window-body">
       <div class="legend-window-section">
         <!-- 1. Acteurs de la prévention -->
@@ -4210,597 +2343,144 @@
 
   <button id="btn-float-wizard" class="float-wizard-trigger" title="Orienter par besoin" onclick="window.openWizard && window.openWizard()">
 
-
-
-
-
-
-
     <span class="float-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
-
-
-
-
-
-
 
     <span class="float-text">Orienter par besoin</span>
 
-
-
-
-
-
-
   </button>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   <!-- WIDGET / GRANDE FLÈCHE DE PARCOURS UTILISATEUR -->
 
-
-
-
-
-
-
   <div id="pathway-wizard" class="pathway-wizard">
-
-
-
-
-
-
 
     <div class="wizard-header">
 
-
-
-
-
-
-
       <div class="wizard-title-group">
-
-
-
-
-
-
 
         <div class="wizard-icon-badge">
 
-
-
-
-
-
-
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-
-
-
-
-
-
 
             <circle cx="12" cy="12" r="10"/>
 
-
-
-
-
-
-
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-
-
-
-
-
-
 
           </svg>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
 
         <div>
 
-
-
-
-
-
-
           <h3 class="wizard-title">Orienter par besoin</h3>
-
-
-
-
-
-
 
           <p class="wizard-subtitle">Choisissez le grand besoin, puis le besoin d'entrée de la personne : l'assistant indique les structures du schéma à mobiliser</p>
 
-
-
-
-
-
-
         </div>
 
-
-
-
-
-
-
       </div>
-
-
-
-
-
-
 
       <div class="wizard-header-actions">
 
-
-
-
-
-
-
         <button id="wizard-btn-reset" class="wizard-action-btn" title="Nouvelle orientation">
-
-
-
-
-
-
 
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
 
-
-
-
-
-
-
           Recommencer
 
-
-
-
-
-
-
         </button>
-
-
-
-
-
-
 
         <button id="wizard-btn-collapse" class="wizard-action-btn" title="Réduire / Agrandir">
 
-
-
-
-
-
-
           <svg id="wizard-collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
 
-
-
-
-
-
-
         </button>
-
-
-
-
-
-
 
         <button id="wizard-btn-close" class="wizard-action-btn btn-close" title="Fermer">
 
-
-
-
-
-
-
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-
-
-
-
-
-
 
         </button>
 
-
-
-
-
-
-
       </div>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <!-- LA GRANDE FLÈCHE DE PROGRESSION CHRONOLOGIQUE (DE GAUCHE À DROITE) -->
 
-
-
-
-
-
-
     <div class="wizard-timeline-container">
-
-
-
-
-
-
 
       <div class="wizard-arrow-steps">
 
-
-
-
-
-
-
         <div class="wizard-step step-b3 active" data-step="1" data-target="besoin-3">
-
-
-
-
-
-
 
           <span class="step-num">1</span>
 
-
-
-
-
-
-
           <div class="step-info">
-
-
-
-
-
-
 
             <span class="step-title">Maintien à domicile</span>
 
-
-
-
-
-
-
             <span class="step-sub">Maintien à domicile</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
 
         <div class="wizard-step step-b1" data-step="2" data-target="besoin-1">
 
-
-
-
-
-
-
           <span class="step-num">2</span>
 
-
-
-
-
-
-
           <div class="step-info">
-
-
-
-
-
-
 
             <span class="step-title">Filière hospitalière</span>
 
-
-
-
-
-
-
             <span class="step-sub">Offre de soin de la filière gériatrique</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
 
         <div class="wizard-step step-b2" data-step="3" data-target="besoin-2">
 
-
-
-
-
-
-
           <span class="step-num">3</span>
 
-
-
-
-
-
-
           <div class="step-info">
-
-
-
-
-
-
 
             <span class="step-title">Sortie d'hospitalisation</span>
 
-
-
-
-
-
-
             <span class="step-sub">Retour à domicile après l'hôpital</span>
-
-
-
-
-
-
 
           </div>
 
-
-
-
-
-
-
         </div>
-
-
-
-
-
-
 
         <div class="wizard-step step-b4" data-step="4" data-target="besoin-4">
 
-
-
-
-
-
-
           <span class="step-num">4</span>
-
-
-
-
-
-
 
           <div class="step-info">
 
-
-
-
-
-
-
             <span class="step-title">Établissement</span>
-
-
-
-
-
-
 
             <span class="step-sub">Entrée en établissement</span>
 
-
-
-
-
-
-
           </div>
-
-
-
-
-
-
 
         </div>
 
-
-
-
-
-
-
       </div>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <!-- ZONE DE QUESTIONS INTERACTIVES ET RÉSULTAT -->
 
-
-
-
-
-
-
     <div class="wizard-body">
-
-
-
-
-
-
 
       <div id="wizard-question-box" class="wizard-question-box"></div>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
 
   </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
   <!-- MODAL PLEIN ÉCRAN / FOCUS SUR PLANCHE -->
   <div id="board-focus-overlay" class="board-focus-overlay" aria-hidden="true">
     <div class="bfo-backdrop" id="bfo-backdrop"></div>
@@ -4860,7 +2540,7 @@
   <!-- MODAL CARTE DES CPTS DU VAR (STATIQUE DIRECT) -->
   <div id="cpts-simple-modal" class="crt-s-overlay" style="display: none;" onclick="if (event.target === this) window.closeCptsMapModal()">
     <div class="crt-s-box">
-      
+
       <!-- Barre supérieure simple -->
       <div class="crt-s-header">
         <div class="crt-s-title-group">
@@ -4914,21 +2594,21 @@
     </div>
   </div>
 
-  <script src="data/structures_data.js?v=20261123_1900"></script>
-  <script src="app.js?v=20261127_1320"></script>
-  <script src="aides-autonomie.js?v=20261127_1100"></script>
-  <script src="rad-fleches.js?v=20261130_1110"></script>
-  <script src="dispositifs.js?v=20261207_1630"></script>
-  <script src="reglages.js?v=20261214_1400"></script>
-  <script src="base-live.js?v=20261207_1630"></script>
-  <script src="lisibilite.js?v=20261127_1300"></script>
-  <script src="fleches.js?v=20261123_1945"></script>
-  <script src="prioca.js?v=20261127_1300"></script>
-  <script src="synth-map.js?v=20261123_1800"></script>
-  <script src="wizard.js?v=20261201_1355"></script>
-  <script src="crt_module.js?v=20261118_1022"></script>
-  <script src="cpts_module.js?v=20261118_1022"></script>
-  <script src="memo.js?v=20261214_1600"></script>
+  <script src="data/structures_data.js?v=20261214_1700"></script>
+  <script src="app.js?v=20261214_1700"></script>
+  <script src="aides-autonomie.js?v=20261214_1700"></script>
+  <script src="rad-fleches.js?v=20261214_1700"></script>
+  <script src="dispositifs.js?v=20261214_1700"></script>
+  <script src="reglages.js?v=20261214_1700"></script>
+  <script src="base-live.js?v=20261214_1700"></script>
+  <script src="lisibilite.js?v=20261214_1700"></script>
+  <script src="fleches.js?v=20261214_1700"></script>
+  <script src="prioca.js?v=20261214_1700"></script>
+  <script src="synth-map.js?v=20261214_1700"></script>
+  <script src="wizard.js?v=20261214_1700"></script>
+  <script src="crt_module.js?v=20261214_1700"></script>
+  <script src="cpts_module.js?v=20261214_1700"></script>
+  <script src="memo.js?v=20261214_1700"></script>
 
   <!-- Sécurité absolue pour ouverture immédiate de la carte CPTS -->
   <script>
@@ -4949,11 +2629,5 @@
     }, true);
   </script>
 </body>
-
-
-
-
-
-
 
 </html>

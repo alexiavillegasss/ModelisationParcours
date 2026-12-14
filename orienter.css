@@ -210,17 +210,6 @@ html body .pathway-wizard.ob-fullscreen .wizard-question-box {
   box-shadow: 0 14px 30px rgba(36, 70, 122, 0.14);
   outline: none;
 }
-.ob-tile-icon {
-  font-size: 2rem;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--ob-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
 .ob-tile-title {
   font-size: 1.2rem;
   font-weight: 800;
@@ -238,18 +227,6 @@ html body .pathway-wizard.ob-fullscreen .wizard-question-box {
   align-items: center;
   gap: 16px;
   margin-bottom: 22px;
-}
-.ob-head-icon {
-  flex-shrink: 0;
-  font-size: 1.9rem;
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: var(--ob-bg);
-  border: 2px solid var(--ob-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .ob-group { margin-bottom: 22px; }
@@ -469,14 +446,6 @@ html body .pathway-wizard.ob-fullscreen .wizard-question-box {
 /* Pictos au trait (mêmes que l'animation Parcours PA) */
 .ob-picto { display: block; width: 32px; height: 32px; color: var(--ob-text, #3766ae); }
 .ob-picto-inline { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
-.ob-tile-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  font-size: 0;
-}
-.ob-tile-icon .ob-picto { width: 34px; height: 34px; }
-.ob-head-icon { border-radius: 50%; font-size: 0; }
 
 /* Illustrations des 4 grands besoins (mêmes que l'animation Parcours PA) */
 html body .ob-tile {

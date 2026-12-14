@@ -36,6 +36,9 @@
       ouvrirPlanche(cible.dataset.board);
     });
 
+    // À l'ouverture de l'application, on affiche directement la vue d'ensemble lisible
+    setTimeout(() => { if (typeof window.collapseAllBoards === 'function') window.collapseAllBoards(); }, 0);
+
     // Empêche le glisser-déplacer du schéma de démarrer depuis la carte
     carte.addEventListener('mousedown', e => e.stopPropagation());
     carte.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
