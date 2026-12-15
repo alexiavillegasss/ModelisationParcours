@@ -1,67 +1,98 @@
-# Modélisation des Parcours Personnes Âgées (PA) - Var 83 / PACA
+# Parcours PA – Var Ouest (DAC Var Ouest)
 
-Ce projet implémente une **grande base de données structurée** et une **application web interactive** reproduisant fidèlement l'organisation et le visuel du schéma de modélisation des parcours pour personnes âgées.
+Outil web qui présente, sous forme de schéma interactif, le parcours des personnes âgées sur le territoire Var Ouest : qui fait quoi, à quel moment, et qui contacter. Il est porté par le DAC Var Ouest.
 
----
-
-## 🎯 Architecture des 4 Besoins Clés
-
-Conformément à la modélisation :
-
-1. **Premier volet (Besoin 3 - Jaune/Ambre) : Structures de la ville pour le maintien à domicile**
-   - **Besoins de prévention** : CLIC Niveau 1, Activité Physique Adaptée (AA83), CRT Volet 1, CPTS Prévention, CCAS Prévention, SAD Mixte (Varef - outils Présage, ICOPE, ZARIT), CEPPIM / HTU (Iatrogénie), CPAM (CES, Dépistages).
-   - **Lutte contre l'isolement** : Réseau MONALISA.
-   - **Soutien des aidants** : Plateforme de Répit (PFR), Maison des Aidants (Département du Var), COS Beauséjour (Relayage / Baluchonnage), Dispositif DATE / ETSP (Accompagnement du deuil).
-   - **Besoins informations et aides** : CLIC Niveau 1 (Accueil & orientation), CCAS (Pôle social et dossiers APA/ASH), UTS (Unité Territoriale Sociale), Service APA du Conseil Départemental, Mesures de protection juridique (ISTF, Tutelles).
-   - **Mise en place des aides et services** : SAD Mixte (Aide et Soins coordonnés), SAD Aide, Équipe Spécialisée Alzheimer (ESA), CLIC Niveaux 2 et 3, CRT Volet 2 (Accompagnement renforcé alternatif EHPAD), DAC Var Ouest (Coordination complexe), Professionnels libéraux de 1er recours, Accueil de jour en EHPAD.
-
-2. **Deuxième volet (Besoin 1 - Bleu roi) : Filière gériatrique de l'hôpital**
-   - **Parcours Programmés** : Consultation de gériatrie, Consultation mémoire (CMRR), Hôpital de Jour Gériatrique (HDJ), Équipes Mobiles de Gériatrie (EMG Intra et Extra / EHPAD), Unité de Réhabilitation Cognitive et Comportementale (URCC / UCC), Soins Palliatifs (EMSP / LISP / USP), Équipe Mobile de Psychiatrie du Sujet Âgé (EMPSA), Court Séjour Gériatrique (CSG), SMR Gériatrique, USLD.
-   - **Parcours Non Programmés** : Urgences avec Infirmière Gériatrique d'Urgence (IGU 75+), Admissions Directes Non Programmées (ADNP), Hotline Gériatrique territoriale, SAS 83 / OSNP / SOS Médecins, Régulation SAMU 15.
-
-3. **Troisième volet (Besoin 2 - Corail/Orange) : Structures de la ville, en relai à l'hôpital (Sortie d'hospitalisation)**
-   - **Informations et Aides en sortie** : Service social hospitalier, CPAM PRADO (Orthopédie, Insuffisance cardiaque, BPCO...).
-   - **Coordination & Accompagnement renforcé** : DAC Var Ouest (Sécurisation des retours complexes, PPC), CPTS (Mobilisation rapide des soignants libéraux MT/IDEL/MK), SAD Aide et Soins (recherche Via Trajectoire SAD), CRT Volet 2 (Alternative EHPAD post-hospit).
-   - **Soins et réadaptation à domicile** : Hospitalisation à Domicile (HAD dont ERISP), Équipe Territoriale de Soins Palliatifs (ETSP), SMR post-chirurgical ou post-médical.
-   - **Outils d'orientation mis en avant** : Via Trajectoire Sanitaire, Via Trajectoire SAD, CPAM PRADO, DAC, CPTS.
-
-4. **Quatrième volet (Besoin 4 - Gris/Ardoise) : Entrée en établissement quand le maintien à domicile est impossible**
-   - **Critères généraux** : Santé & soins, Autonomie & AVQ, Sécurité & environnement, Aidants & entourage, Projet de vie & consentement.
-   - **Critères décisifs** : Adéquation structure, faisabilité administrative, faisabilité financière, décision de la personne.
-   - **Personnes autonomes (GIR 5-6)** : Résidence Autonomie (Via Trajectoire Grand Âge), Résidence Services Seniors (RSS), Habitat Inclusif / Famille Gouvernante.
-   - **Dépendance (GIR 1 à 4)** : EHPAD Hébergement Permanent (HP), EHPAD Hébergement Temporaire et d'Urgence (HT / HTU - formulaire IGU CLIC DAC).
-   - **Unités spécialisées EHPAD** : PASA (Troubles modérés en journée), UVP / UHR (Troubles psycho-comportementaux sévères / sécurisé).
-   - **Soins médicaux constants** : Unité de Soins de Longue Durée (USLD).
-   - **Filière Personnes Handicapées Vieillissantes (PHV)** : Foyer de vie / Foyer d'hébergement, Établissement d'Accueil Médicalisé (EAM / FAM), Maison d'Accueil Spécialisée (MAS), EHPAD Section PHV / Dispositif Pass'âge APFH, Handiconsult 83 / AVISO (Soins somatiques adaptés).
+L'outil est une **page web statique** (HTML, CSS et JavaScript, sans installation ni compilation). Ses données viennent d'une **Google Sheet**, la base « BDD PARCOURS PA - DAC VO », qui est la seule source de référence.
 
 ---
 
-## 🚀 Démarrage rapide
+## Ce que l'on trouve dans l'outil
 
-1. **Double-cliquez sur `Lancer_Application.bat`**  
-   Le serveur local se lance automatiquement et ouvre votre navigateur sur `http://localhost:8000`.
-
-2. **Fonctionnalités disponibles :**
-   - **Schéma panoramique interactif** : Visualisez les 4 grands besoins côte à côte.
-   - **Clic sur une structure** : Ouvre un volet détaillé complet avec toutes les missions, critères d'orientation, mode d'accès, outils et contacts.
-   - **Visualiseur PDF & Téléchargement** : Consultez la fiche PDF de la structure en 1 clic dans le lecteur intégré.
-   - **Personnalisation de vos PDF** : Vous pouvez glisser-déposer ou associer votre propre document PDF officiel pour n'importe quelle structure !
-   - **Recherche instantanée** : Tapez un mot-clé (ex: *Alzheimer*, *PASA*, *Urgences*, *Aidant*, *DAC*, *75 ans*...).
-   - **Filtres de profil** : Filtrez en 1 clic pour PA 60+, PA 75+, Proches aidants, Situations complexes ou PHV.
-   - **Bascule Vue Fiches / Grille** : Pour consulter l'ensemble des 37+ structures sous forme de catalogue.
-   - **Ajout & Modification** : Formulaire pour enrichir ou adapter la base de données.
-   - **Exports professionnels** :
-     - **Export CSV (Excel)** : Fichier tabulé compatible direct Excel (séparateur point-virgule et encodage UTF-8 avec accents préservés).
-     - **Export JSON** : Sauvegarde complète de la base.
+- **Quatre planches**, une par moment de vie, dessinées dans `index.html` :
+  - Maintien à domicile (`block-besoin-3`)
+  - Filière gériatrique de l'hôpital (`block-besoin-1`)
+  - Sortie d'hospitalisation (`block-besoin-2`)
+  - Entrée en établissement (`block-besoin-4`)
+- **Vue d'ensemble** : carte de synthèse qui ouvre chaque planche, avec la frise des étapes du PRIOCA.
+- **Fiche d'une structure** : un clic sur une case ouvre son flyer (dossier `assets/flyers/`) et sa fiche (description, public cible, critères d'accès) lue dans la base.
+- **Orienter par besoin** : un assistant en trois questions (de quoi la personne a besoin, quel besoin précis, qui contacter).
+- **Cartes des CRT et des CPTS du Var**, avec le flyer de chaque CRT et le Mémo DAC de chaque CPTS.
+- **Recherche** et **exports CSV / JSON**, construits à partir de la base.
+- **Tutoriel guidé** au premier lancement, puis avec le bouton « ? Tutoriel ».
+- **Mode réglages ⚙** pour proposer une modification d'une case (voir plus bas).
 
 ---
 
-## 📂 Contenu du dossier
+## Comment circulent les données
 
-- `index.html` : Interface principale de l'application.
-- `styles.css` : Feuilles de style avec code couleur officiel fidèle au schéma.
-- `app.js` : Logique applicative, gestion des filtres, modales, PDF et exports.
-- `base-live.js` : lecture de la base Google Sheet « BDD PARCOURS PA - DAC VO » (seule source des données : libellés, fiches, recherche, exports).
-- `pdfs/` : Répertoire contenant les fiches PDF de chaque structure (62 fiches générées).
-- `generate_pdfs.py` : Script Python autonome pour régénérer l'ensemble des PDF.
-- `Lancer_Application.bat` : Lanceur 1-clic pour Windows.
+```
+Google Sheet « BDD PARCOURS PA - DAC VO »
+        │  (Apps Script : apps-script/pont.gs, publié en application web)
+        ▼
+   le « pont »  ──►  index.html (planches, fiches, recherche, exports)
+        ▲                │
+        │                │  mode réglages ⚙ : « Proposer une modification »
+        │                ▼
+        │        Google Forms  ──►  onglet « Propositions » de la Sheet
+        │
+   tableau-de-bord.html (DAC, avec code secret) : valide ou refuse les propositions
+```
+
+1. **La base.** La Google Sheet contient les onglets Acteurs, Aides et prestations, Outils, Besoins, Réponses et Articulations. Seules les lignes au statut « Validé » sont affichées. Dans l'onglet Acteurs :
+   - la colonne « Identifiant schéma » relie une ligne à la case du schéma (attribut `data-id`) ;
+   - les colonnes « Description », « Public cible » et « Critères d'accès » alimentent la fiche, la recherche et les exports ;
+   - la colonne « Libellé sur les planches » remplace le texte de la case, et la colonne « Type » met en gris les dispositifs.
+2. **Le pont.** `apps-script/pont.gs` est collé dans la Google Sheet (Extensions > Apps Script) et publié en application web. Il lit les onglets par le nom de leurs colonnes : une nouvelle colonne est visible sans republier le script. La lecture publique (`?action=lire`) ne renvoie que les lignes validées ; les autres actions (propositions, validation, mémos) demandent le code secret défini en tête du fichier.
+3. **L'affichage.** `base-live.js` interroge le pont au chargement et met à jour les planches : libellés, cases retirées de la base, nouvelles réponses validées. Si le pont ne répond pas, l'outil garde la dernière version connue (mémorisée dans le navigateur) ou, à défaut, le contenu d'origine des planches.
+4. **Les propositions.** En mode réglages ⚙, on clique sur une case pour proposer une modification. `reglages.js` l'envoie au Google Forms relié à la base, et elle arrive dans l'onglet « Propositions ».
+5. **La validation.** `tableau-de-bord.html` est réservé au DAC. Avec le code secret, on y relit les propositions, on les accepte ou les refuse, et on enregistre la modification dans la base ; elle apparaît alors sur les planches. Les Mémos DAC des CPTS sont aussi enregistrés dans la base (onglet « Mémos CPTS »).
+
+---
+
+## Ouvrir l'outil
+
+- **Sous Windows** : double-cliquer sur `Lancer_Application.bat`, qui ouvre `index.html` dans le navigateur.
+- **Ailleurs** : ouvrir directement `index.html` dans un navigateur, ou publier le dossier sur n'importe quel hébergement de pages statiques.
+
+Aucun serveur local n'est nécessaire. Une connexion internet est utile pour lire la base à jour ; sans elle, l'outil s'affiche avec la dernière version connue.
+
+---
+
+## Contenu du dossier
+
+**Pages**
+- `index.html` : l'outil (planches, vue d'ensemble, fenêtres).
+- `tableau-de-bord.html` : tableau de bord du DAC pour valider les propositions.
+
+**Scripts principaux**
+- `app.js` : logique générale (navigation entre planches, zoom, fenêtre du flyer, recherche, exports CSV / JSON).
+- `base-live.js` : lecture de la base Google Sheet par le pont, et fiche d'une case (`window.ficheDeCase`).
+- `reglages.js` : mode réglages ⚙ et envoi des propositions au Google Forms.
+- `wizard.js` : écran « Orienter par besoin ».
+- `crt_module.js` : carte des CRT du Var et flyers des CRT.
+- `cpts_module.js` : carte des CPTS du Var.
+- `memo.js` : Mémos DAC des CPTS et bilans de rencontre (« Actions »).
+- `tuto.js` : tutoriel guidé.
+
+**Scripts d'affichage des planches**
+- `synth-map.js` : carte de la vue d'ensemble.
+- `prioca.js` : visuels des étapes du PRIOCA.
+- `lisibilite.js` : thèmes repliables, sigles, légende compacte.
+- `dispositifs.js` : fond gris des dispositifs, fond blanc des structures.
+- `fleches.js`, `rad-fleches.js`, `aides-autonomie.js` : flèches des planches.
+
+**Styles** : `styles.css` (base), `theme-dac.css` (charte DAC), `index.css`, `lisibilite.css`, `orienter.css`, `prioca.css`, `memo.css`, `reglages.css`, `tuto.css`, `aides-autonomie.css`, `sortie-hospitalisation.css`.
+
+**Autres**
+- `apps-script/pont.gs` : le pont entre l'outil et la Google Sheet (à coller dans Apps Script).
+- `assets/` : logos, illustrations, cartes, visuels du PRIOCA et flyers des structures (`assets/flyers/`, en PDF et PNG).
+- `Lancer_Application.bat` : lanceur pour Windows.
+
+---
+
+## Modifier le contenu
+
+- **Une information sur une structure** (nom, description, public, critères, contact) : la modifier dans la Google Sheet, ou la proposer depuis l'outil en mode réglages ⚙ puis la valider dans le tableau de bord.
+- **Un flyer** : déposer le fichier dans `assets/flyers/` (PDF et image PNG du même nom) et l'associer à la case dans `app.js` (tableau `STRUCTURE_DOC_MAPPING`, par identifiant de case).
+- **La forme d'une planche** (lignes, colonnes, flèches) : elle est dessinée dans `index.html` et les scripts d'affichage ci-dessus.
+- **Les textes du tutoriel** : tableau `ETAPES_PLANCHE` dans `tuto.js`.
