@@ -321,7 +321,8 @@ function setupZoomAndPan() {
     // 2. Calcul du zoom optimal : adaptation à la largeur de l'écran pour éliminer les bords vides
     const padX = 32; // marge horizontale minimale (16px de chaque côté)
     const scaleX = (vpW - padX) / targetW;
-    let targetZoom = Math.min(scaleX, 1.0);
+    // Zoom lisible : au moins 80 % (on fait défiler sur le côté si la planche est très large)
+    let targetZoom = Math.min(Math.max(scaleX, 0.8), 1.0);
     targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom));
     // Application du zoom
     updateZoom(targetZoom);
@@ -666,6 +667,23 @@ function openStructureFlyer(idOrStruct, card) {
     } else {
       structFlyerBtn.style.display = 'none';
       structFlyerBtn.href = '#';
+    }
+  }
+  // Bouton « Actions de la structure / du dispositif » (fiche de suivi du DAC, memo.js)
+  const actionsBtn = document.getElementById('pdf-modal-actions');
+  if (actionsBtn) {
+    const info = card && window.reglages && window.reglages.retrouver ? window.reglages.retrouver(card) : null;
+    if (info && String(info.id)[0] === 'A' && window.openMemo) {
+      const type = String(info.type || '');
+      actionsBtn.textContent = /dispositif/i.test(type) ? 'Actions du dispositif' : /unit|p[oô]le/i.test(type) ? "Actions de l'unité" : /professionnel/i.test(type) ? 'Actions du professionnel' : 'Actions de la structure';
+      actionsBtn.style.display = 'inline-flex';
+      actionsBtn.onclick = () => {
+        document.getElementById('pdf-modal').classList.remove('open');
+        window.openMemo(info.id, { nom: info.nom || title, type: type, sous: type });
+      };
+    } else {
+      actionsBtn.style.display = 'none';
+      actionsBtn.onclick = null;
     }
   }
   // CAS A : PAS DE FLYER DISPONIBLE POUR LE MOMENT
