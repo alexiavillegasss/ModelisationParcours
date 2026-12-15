@@ -5,6 +5,8 @@
 //  • fond gris des dispositifs : colonne « Type » de l'onglet Acteurs
 //  • case retirée de la base (archivée, refusée…) : masquée
 //  • nouvelle réponse validée (R294 et suivantes) : ajoutée dans la bonne ligne
+//  • fiche d'une case (description, public, critères) : window.ficheDeCase(), utilisée
+//    par la fenêtre du flyer, la recherche et les exports (seule source des données)
 // Si le pont ne répond pas, l'outil garde la dernière version connue,
 // ou à défaut le contenu d'origine des planches.
 // ========================================================
@@ -123,11 +125,57 @@
     });
   }
 
+
+  // ---- 3. Fiche d'une case, lue dans la base (remplace l'ancien data/structures_data.js) ----
+  // Retrouve les éléments de la base reliés à une case : par l'ID déjà posé sur la case,
+  // par le libellé (reglages.js) ou par la colonne « Identifiant schéma » de l'onglet Acteurs.
+  function elementsDeCase(id, card) {
+    const B = window.BDD;
+    if (!B) return [];
+    if (card && card.dataset && card.dataset.bddId && B.idx[card.dataset.bddId]) return [B.idx[card.dataset.bddId]];
+    const trouves = id ? (B.parSchema[id] || []) : [];
+    if (trouves.length) return trouves;
+    const r = card && window.reglages && window.reglages.retrouver(card);
+    return r && B.idx[r.id] ? [B.idx[r.id]] : [];
+  }
+
+  function ficheDeCase(id, card) {
+    const els = elementsDeCase(id, card);
+    if (!els.length) return null;
+    const reunir = col => {
+      const vus = [];
+      els.forEach(e => { const v = String(e[col] || '').trim(); if (v && vus.indexOf(v) === -1) vus.push(v); });
+      return vus.join(' / ');
+    };
+    const seul = els.length === 1 ? els[0] : null;
+    return {
+      id,
+      bddIds: els.map(e => e.ID),
+      nom: seul ? String(seul.Nom || '').trim() : '',
+      sigle: seul ? String(seul.Sigle || '').trim() : '',
+      description: reunir('Description'),
+      public_cible: reunir('Public cible'),
+      criteres: reunir("Critères d'accès") || reunir('Conditions'),
+      contact: reunir('Contact / site')
+    };
+  }
+  window.ficheDeCase = ficheDeCase;
+
+  function indexerSchema(base) {
+    const par = {};
+    (base['Acteurs'] || []).forEach(l => {
+      String(l['Identifiant schéma'] || '').split(',').map(x => x.trim()).filter(Boolean).forEach(i => {
+        (par[i] = par[i] || []).push(l);
+      });
+    });
+    return par;
+  }
+
   async function demarrer() {
     const base = await charger();
     if (!base) return;
     const idx = indexer(base);
-    window.BDD = { base, idx };
+    window.BDD = { base, idx, parSchema: indexerSchema(base) };
     const appliquer = () => {
       appliquerCases(base, idx);
       ajouterReponses(base, idx);

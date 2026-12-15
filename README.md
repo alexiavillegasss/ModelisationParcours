@@ -61,7 +61,7 @@ Conformément à la modélisation :
 - `index.html` : Interface principale de l'application.
 - `styles.css` : Feuilles de style avec code couleur officiel fidèle au schéma.
 - `app.js` : Logique applicative, gestion des filtres, modales, PDF et exports.
-- `data/structures.json` : Base de données exhaustive structurée.
+- `base-live.js` : lecture de la base Google Sheet « BDD PARCOURS PA - DAC VO » (seule source des données : libellés, fiches, recherche, exports).
 - `pdfs/` : Répertoire contenant les fiches PDF de chaque structure (62 fiches générées).
 - `generate_pdfs.py` : Script Python autonome pour régénérer l'ensemble des PDF.
 - `Lancer_Application.bat` : Lanceur 1-clic pour Windows.

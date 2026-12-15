@@ -2009,159 +2009,6 @@
 
   </div> <!-- fin poster-viewport -->
 
-  <!-- VOLET LATÉRAL (DRAWER) FICHE STRUCTURE CLIQUÉE -->
-
-  <aside id="structure-drawer" class="drawer">
-
-    <div class="drawer-overlay" id="drawer-overlay"></div>
-
-    <div class="drawer-content">
-
-      <div class="dac-signature-bar"></div>
-
-      <div class="drawer-header">
-
-        <div class="drawer-badge" id="drawer-besoin-tag">BESOIN</div>
-
-        <button id="drawer-close" class="close-btn" title="Fermer le volet">&times;</button>
-
-      </div>
-
-      <div class="drawer-body">
-
-        <h2 id="drawer-title">Nom de la structure</h2>
-
-        <div class="drawer-subtitle" id="drawer-subtitle">Rôle principal</div>
-
-        <!-- Emplacement dynamique de la bannière Carte CRT si applicable -->
-        <div id="drawer-crt-banner-slot"></div>
-        <!-- Emplacement dynamique de la bannière Carte CPTS si applicable -->
-        <div id="drawer-cpts-banner-slot"></div>
-
-        <div class="drawer-section">
-
-          <h3>Description détaillée</h3>
-
-          <p id="drawer-desc">-</p>
-
-        </div>
-
-        <div class="drawer-meta-grid">
-
-          <div class="meta-item">
-
-            <span class="meta-label">Public concerné</span>
-
-            <span class="meta-value" id="drawer-public">-</span>
-
-          </div>
-
-          <div class="meta-item">
-
-            <span class="meta-label">Critères d'orientation</span>
-
-            <span class="meta-value" id="drawer-criteres">-</span>
-
-          </div>
-
-          <div class="meta-item">
-
-            <span class="meta-label">Modalités d'accès</span>
-
-            <span class="meta-value" id="drawer-acces">-</span>
-
-          </div>
-
-          <div class="meta-item">
-
-            <span class="meta-label">Outil d'orientation</span>
-
-            <span class="meta-value" id="drawer-outil">-</span>
-
-          </div>
-
-          <div class="meta-item full">
-
-            <span class="meta-label">Contact / Référent</span>
-
-            <span class="meta-value" id="drawer-contact">-</span>
-
-          </div>
-
-        </div>
-
-        <!-- SECTION PDF -->
-
-        <div class="drawer-pdf-box">
-
-          <div class="pdf-box-header">
-
-            <div class="pdf-icon">
-
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-
-            </div>
-
-            <div class="pdf-info">
-
-              <h4>Fiche PDF de la structure</h4>
-
-              <p id="drawer-pdf-filename">document.pdf</p>
-
-            </div>
-
-          </div>
-
-          <div class="pdf-actions">
-
-            <button id="btn-open-pdf-viewer" class="btn btn-primary">
-
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-
-              Consulter le PDF
-
-            </button>
-
-            <a id="btn-open-pdf-tab" href="#" target="_blank" class="btn btn-outline" title="Ouvrir dans un nouvel onglet">
-
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-
-              Nouvel onglet
-
-            </a>
-
-            <a id="btn-download-pdf" href="#" download class="btn btn-outline" target="_blank">
-
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-
-              Télécharger
-
-            </a>
-
-          </div>
-
-          <div class="custom-pdf-upload">
-
-            <label for="pdf-file-input" class="upload-label">
-
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-
-              Remplacer par votre propre PDF pour cette structure
-
-            </label>
-
-            <input type="file" id="pdf-file-input" accept="application/pdf">
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </aside>
-
   <!-- MODAL VISIONNEUSE PDF -->
 
   <div id="pdf-modal" class="modal">
@@ -2595,20 +2442,18 @@
 
     </div>
   </div>
-
-  <script src="data/structures_data.js?v=20261214_1700"></script>
-  <script src="app.js?v=20261215_1000"></script>
+  <script src="app.js?v=20261215_1200"></script>
   <script src="aides-autonomie.js?v=20261214_1700"></script>
   <script src="rad-fleches.js?v=20261214_1700"></script>
   <script src="dispositifs.js?v=20261214_1700"></script>
   <script src="reglages.js?v=20261215_1000"></script>
-  <script src="base-live.js?v=20261214_1700"></script>
+  <script src="base-live.js?v=20261215_1200"></script>
   <script src="lisibilite.js?v=20261214_1700"></script>
   <script src="fleches.js?v=20261214_1700"></script>
   <script src="prioca.js?v=20261214_1700"></script>
   <script src="synth-map.js?v=20261214_1700"></script>
   <script src="wizard.js?v=20261214_1700"></script>
-  <script src="crt_module.js?v=20261214_1700"></script>
+  <script src="crt_module.js?v=20261215_1200"></script>
   <script src="cpts_module.js?v=20261214_1700"></script>
   <script src="tuto.js?v=20261215_1000"></script>
   <script src="memo.js?v=20261215_1000"></script>
