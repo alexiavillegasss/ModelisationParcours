@@ -1,13 +1,6 @@
 // Modélisation des Parcours Personnes Âgées - Var 83 / PACA
 // Logique interactive du schéma fidèle & Base de données
 
-let appData = {
-  besoins: [],
-  structures: [],
-  criteres_generaux_orientation: []
-};
-
-let currentSelectedStructure = null;
 let currentZoom = 1;
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 1.6;
@@ -19,56 +12,17 @@ let canvas = null;
 let zoomLevelLabel = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await loadData();
-  window.appData = appData;
-  window.openDrawer = openDrawer;
+  // ancienne copie locale de data/structures_data.js (supprimé) : on libère la place
+  try { localStorage.removeItem('modelisation_parcours_pa_data'); } catch (e) { /* sans gravité */ }
   setupZoomAndPan();
   setupCardsClicks();
   setupCollapsibleSystem();
   setupBoardFocusSystem();
   setupSearch();
-  setupDrawerAndPdf();
+  setupPdfModal();
   setupExports();
   setupReperageInteractivity();
 });
-
-// 1. Chargement des données avec préchargement instantané
-async function loadData() {
-  const currentVer = (window.APP_INITIAL_DATA && window.APP_INITIAL_DATA.version) || '2.0';
-  const localSaved = localStorage.getItem('modelisation_parcours_pa_data');
-  if (localSaved) {
-    try {
-      const parsed = JSON.parse(localSaved);
-      if (parsed && parsed.version === currentVer) {
-        appData = parsed;
-        console.log('Données chargées depuis le stockage local (v' + currentVer + ').');
-        return;
-      }
-    } catch (e) {
-      console.warn('Erreur lecture LocalStorage.', e);
-    }
-  }
-
-  if (window.APP_INITIAL_DATA && window.APP_INITIAL_DATA.structures) {
-    appData = JSON.parse(JSON.stringify(window.APP_INITIAL_DATA));
-    saveToLocalStorage();
-    return;
-  }
-
-  try {
-    const res = await fetch('data/structures.json');
-    if (res.ok) {
-      appData = await res.json();
-      saveToLocalStorage();
-    }
-  } catch (err) {
-    console.error('Erreur chargement fetch:', err);
-  }
-}
-
-function saveToLocalStorage() {
-  localStorage.setItem('modelisation_parcours_pa_data', JSON.stringify(appData));
-}
 
 // 2. Gestion du Zoom et Déplacement fluide sur le schéma
 function setupZoomAndPan() {
@@ -580,10 +534,11 @@ window.STRUCTURE_ORIGINAL_FLYER_MAPPING = STRUCTURE_ORIGINAL_FLYER_MAPPING;
 // Fonction universelle d'affichage direct du flyer ou de la carte interactive
 function openStructureFlyer(idOrStruct, card) {
   let id = typeof idOrStruct === 'string' ? idOrStruct : (idOrStruct && idOrStruct.id);
-  const struct = typeof idOrStruct === 'object' ? idOrStruct : (appData && appData.structures ? appData.structures.find(s => s.id === id) : null);
   if (!card && id) {
     card = document.querySelector(`.sch-card[data-id="${id}"]`);
   }
+  // fiche lue dans la base Google Sheet (base-live.js)
+  const struct = window.ficheDeCase ? window.ficheDeCase(id, card) : null;
   // 1. CAS PARTICULIER CRT : ouverture directe de la cartographie interactive du Var
   if ((id && id.startsWith('crt') && !id.startsWith('crt-felix') && !id.startsWith('crt-mar')) || (id && STRUCTURE_DOC_MAPPING[id] === 'CRT_MAP')) {
     if (window.openCrtMapModal) {
@@ -606,20 +561,12 @@ function openStructureFlyer(idOrStruct, card) {
             card.dataset.nomComplet ||
             card.textContent.trim();
   }
-  if (!title && id) {
-    const sInit = window.APP_INITIAL_DATA && window.APP_INITIAL_DATA.structures ? window.APP_INITIAL_DATA.structures.find(s => s.id === id) : null;
-    if (sInit) title = sInit.nom || sInit.sigle;
-  }
   if (!title) title = id || 'Structure';
   title = title.replace(/\s+/g, ' ').trim();
   // 3. Récupération du document associé (priorité absolue aux nouveaux flyers déclarés)
   let docEntry = null;
-  if (struct && struct.custom_pdf_data) {
-    docEntry = struct.custom_pdf_data;
-  } else if (id && id in STRUCTURE_DOC_MAPPING) {
+  if (id && id in STRUCTURE_DOC_MAPPING) {
     docEntry = STRUCTURE_DOC_MAPPING[id];
-  } else if (struct && struct.pdf_filename) {
-    docEntry = struct.pdf_filename;
   }
   const modal = document.getElementById('pdf-modal');
   const iframe = document.getElementById('pdf-iframe');
@@ -651,12 +598,12 @@ function openStructureFlyer(idOrStruct, card) {
   // 4. Configuration des boutons CASSI et Flyer d'origine de la structure
   const cassiBtn = document.getElementById('pdf-modal-cassi');
   const structFlyerBtn = document.getElementById('pdf-modal-structure-flyer');
-  const cassiUrl = (struct && struct.cassi_url) || (id && STRUCTURE_CASSI_MAPPING[id]) || (window.CASSI_DEFAULT_URL || 'https://annuaire-intelligent.sante-paca.fr/annuaire');
+  const cassiUrl = (id && STRUCTURE_CASSI_MAPPING[id]) || (window.CASSI_DEFAULT_URL || 'https://annuaire-intelligent.sante-paca.fr/annuaire');
   if (cassiBtn) {
     cassiBtn.href = cassiUrl;
     cassiBtn.style.display = 'inline-flex';
   }
-  const structFlyer = (struct && struct.original_flyer) || (id && STRUCTURE_ORIGINAL_FLYER_MAPPING[id]) || null;
+  const structFlyer = (id && STRUCTURE_ORIGINAL_FLYER_MAPPING[id]) || null;
   if (structFlyerBtn) {
     if (structFlyer) {
       let flyerUrl = (structFlyer.startsWith('http') || structFlyer.startsWith('assets/') || structFlyer.startsWith('data:'))
@@ -695,24 +642,22 @@ function openStructureFlyer(idOrStruct, card) {
     if (tabsContainer) { tabsContainer.style.display = 'none'; tabsContainer.innerHTML = ''; }
     if (noFlyerEl) {
       noFlyerEl.style.display = 'flex';
-      if (struct && (struct.description || struct.role)) {
+      if (struct && (struct.description || struct.public_cible || struct.criteres)) {
+        const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         noFlyerEl.innerHTML = `
           <div class="struct-flyer-card" style="max-width: 680px; width:100%; text-align: left; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.06); margin: 20px auto;">
             <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; border-bottom:2px solid #e2e8f0; padding-bottom:12px;">
               <div style="background:#eff6ff; color:#2563eb; font-weight:800; font-size:1.1rem; padding:8px 14px; border-radius:8px; border:1px solid #bfdbfe;">
-                ${struct.sigle || 'STRUCTURE'}
+                ${esc(struct.sigle || 'STRUCTURE')}
               </div>
               <div>
-                <h3 style="margin:0; font-size:1.05rem; font-weight:800; color:#0f172a;">${struct.nom || title}</h3>
-                <div style="font-size:0.8rem; color:#64748b; font-weight:600;">${struct.categorie || ''}</div>
+                <h3 style="margin:0; font-size:1.05rem; font-weight:800; color:#0f172a;">${esc(struct.nom || title)}</h3>
               </div>
             </div>
-            ${struct.role ? `<div style="margin-bottom:12px;"><strong style="color:#1e293b; font-size:0.85rem;">Rôle / Mission :</strong> <span style="font-size:0.85rem; color:#334155;">${struct.role}</span></div>` : ''}
-            ${struct.description ? `<div style="margin-bottom:12px; line-height:1.5;"><strong style="color:#1e293b; font-size:0.85rem;">Description :</strong> <p style="margin:4px 0 0; font-size:0.85rem; color:#475569;">${struct.description}</p></div>` : ''}
-            ${struct.public_cible ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Public cible :</strong> <span style="font-size:0.85rem; color:#475569;">${struct.public_cible}</span></div>` : ''}
-            ${struct.criteres ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Critères d'accès :</strong> <span style="font-size:0.85rem; color:#475569;">${struct.criteres}</span></div>` : ''}
-            ${struct.mode_acces ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Mode d'accès :</strong> <span style="font-size:0.85rem; color:#475569;">${struct.mode_acces}</span></div>` : ''}
-            ${struct.contact ? `<div style="margin-top:16px; padding:10px 14px; background:#f8fafc; border-radius:8px; border-left:3px solid #3b82f6; font-size:0.82rem; color:#334155;"><strong>Contact & Territoire :</strong> ${struct.contact}</div>` : ''}
+            ${struct.description ? `<div style="margin-bottom:12px; line-height:1.5;"><strong style="color:#1e293b; font-size:0.85rem;">Description :</strong> <p style="margin:4px 0 0; font-size:0.85rem; color:#475569;">${esc(struct.description)}</p></div>` : ''}
+            ${struct.public_cible ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Public cible :</strong> <span style="font-size:0.85rem; color:#475569;">${esc(struct.public_cible)}</span></div>` : ''}
+            ${struct.criteres ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Critères d'accès :</strong> <span style="font-size:0.85rem; color:#475569;">${esc(struct.criteres)}</span></div>` : ''}
+            ${struct.contact ? `<div style="margin-top:16px; padding:10px 14px; background:#f8fafc; border-radius:8px; border-left:3px solid #3b82f6; font-size:0.82rem; color:#334155;"><strong>Contact :</strong> ${esc(struct.contact)}</div>` : ''}
           </div>
         `;
       } else {
@@ -891,8 +836,9 @@ function setupSearch() {
       // nom complet conservé dans data-nom-complet quand la carte affiche un sigle (lisibilite.js)
       const cardText = card.textContent + ' ' + (card.dataset.nomComplet || '');
       const id = card.dataset.id || '';
-      const struct = (window.appData && appData.structures) ? appData.structures.find(s => s.id === id) : null;
-      const fullText = cardText + ' ' + (struct ? (struct.nom + ' ' + struct.description + ' ' + (struct.criteres || '')) : '');
+      // fiche lue dans la base Google Sheet (nom, description, public, critères)
+      const struct = window.ficheDeCase ? window.ficheDeCase(id, card) : null;
+      const fullText = cardText + ' ' + (struct ? [struct.nom, struct.description, struct.public_cible, struct.criteres].join(' ') : '');
       if (matches(fullText, normQuery, tokens)) {
         matchedCards.add(card);
         if (!firstMatchEl) firstMatchEl = card;
@@ -975,33 +921,13 @@ function setupSearch() {
   });
 }
 
-// 5. Drawer et Visualiseur PDF
-function setupDrawerAndPdf() {
-  const drawer = document.getElementById('structure-drawer');
-  const closeBtn = document.getElementById('drawer-close');
-  const overlay = document.getElementById('drawer-overlay');
-
-  closeBtn.addEventListener('click', () => drawer.classList.remove('open'));
-  overlay.addEventListener('click', () => drawer.classList.remove('open'));
-
-  // Modale PDF
+// 5. Visionneuse PDF (fermeture)
+function setupPdfModal() {
   const modal = document.getElementById('pdf-modal');
   const modalClose = document.getElementById('pdf-modal-close');
   const modalOverlay = document.getElementById('pdf-modal-overlay');
 
-  document.getElementById('btn-open-pdf-viewer').addEventListener('click', () => {
-    if (!currentSelectedStructure) return;
-    const struct = currentSelectedStructure;
-    const pdfName = struct.pdf_filename || `fiche_${struct.id}.pdf`;
-    const pdfUrl = struct.custom_pdf_data || `assets/flyers/${pdfName}`;
-
-    document.getElementById('pdf-modal-title').textContent = `${struct.nom} - Fiche PDF`;
-    document.getElementById('pdf-modal-newtab').href = pdfUrl;
-    document.getElementById('pdf-iframe').src = pdfUrl;
-    modal.classList.add('open');
-  });
-
-    const handleClosePdfModal = () => {
+  const handleClosePdfModal = () => {
     modal.classList.remove('open');
     const iframe = document.getElementById('pdf-iframe');
     const img = document.getElementById('pdf-img');
@@ -1014,159 +940,52 @@ function setupDrawerAndPdf() {
   };
   modalClose.addEventListener('click', handleClosePdfModal);
   modalOverlay.addEventListener('click', handleClosePdfModal);
-  // Upload d'un PDF personnalisé pour la structure
-  document.getElementById('pdf-file-input').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file || !currentSelectedStructure) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      currentSelectedStructure.custom_pdf_data = event.target.result;
-      currentSelectedStructure.pdf_filename = file.name;
-
-      const idx = appData.structures.findIndex(s => s.id === currentSelectedStructure.id);
-      if (idx !== -1) {
-        appData.structures[idx] = currentSelectedStructure;
-      } else {
-        appData.structures.push(currentSelectedStructure);
-      }
-      saveToLocalStorage();
-      openDrawer(currentSelectedStructure);
-      alert(`Le fichier PDF "${file.name}" a été associé à la structure avec succès !`);
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
-function openDrawer(struct) {
-  currentSelectedStructure = struct;
-  window.openDrawer = openDrawer;
-  const drawer = document.getElementById('structure-drawer');
-
-  const besoinMap = {
-    'besoin-1': 'Offre de soin de la filière gériatrique',
-    'besoin-2': "Sortie d'hospitalisation",
-    'besoin-3': 'Maintien à domicile',
-    'besoin-4': 'Entrée en établissement'
-  };
-
-  const badge = document.getElementById('drawer-besoin-tag');
-  badge.textContent = besoinMap[struct.besoin_id] || struct.besoin_id;
-
-  const colors = {
-    'besoin-1': { bg: '#dbeafe', color: '#1e40af' },
-    'besoin-2': { bg: '#ffedd5', color: '#9a3412' },
-    'besoin-3': { bg: '#fef3c7', color: '#92400e' },
-    'besoin-4': { bg: '#f1f5f9', color: '#1e293b' }
-  };
-  const theme = colors[struct.besoin_id] || colors['besoin-1'];
-  badge.style.background = theme.bg;
-  badge.style.color = theme.color;
-
-  document.getElementById('drawer-title').textContent = struct.nom + (struct.sigle ? ` (${struct.sigle})` : '');
-  document.getElementById('drawer-subtitle').textContent = struct.role || struct.categorie || '';
-
-  // Slot bannière pour CRT dans le volet latéral
-  const crtSlot = document.getElementById('drawer-crt-banner-slot');
-  if (crtSlot) {
-    if (struct.id && struct.id.startsWith('crt-')) {
-      crtSlot.innerHTML = `
-        <div class="crt-banner-trigger" onclick="window.openCrtMapModal && window.openCrtMapModal('${struct.id}')" title="Ouvrir la cartographie interactive des CRT du Var">
-          <div class="crt-banner-icon">🗺️</div>
-          <div class="crt-banner-text">
-            <strong>Carte interactive des CRT du Var &amp; Flyers</strong>
-            <span>Cliquez pour explorer la carte territoriale et consulter les plaquettes de chaque CRT</span>
-          </div>
-          <span class="crt-banner-arrow">&rarr;</span>
-        </div>
-      `;
-    } else {
-      crtSlot.innerHTML = '';
-    }
-  }
-  // Slot bannière pour CPTS dans le volet latéral
-  const cptsSlot = document.getElementById('drawer-cpts-banner-slot');
-  if (cptsSlot) {
-    if (struct.id && struct.id.startsWith('cpts-')) {
-      cptsSlot.innerHTML = `
-        <div class="crt-banner-trigger" onclick="window.openCptsMapModal && window.openCptsMapModal('${struct.id}')" title="Ouvrir la cartographie interactive des CPTS du Var">
-          <div class="crt-banner-icon">🗺️</div>
-          <div class="crt-banner-text">
-            <strong>Carte interactive des CPTS du Var &amp; Flyers</strong>
-            <span>Cliquez pour explorer la carte territoriale et consulter les plaquettes de chaque CPTS</span>
-          </div>
-          <span class="crt-banner-arrow">&rarr;</span>
-        </div>
-      `;
-    } else {
-      cptsSlot.innerHTML = '';
-    }
-  }
-
-  document.getElementById('drawer-desc').textContent = struct.description || 'Description non renseignée.';
-  document.getElementById('drawer-public').textContent = struct.public_cible || 'Tout public';
-  document.getElementById('drawer-criteres').textContent = struct.criteres || 'Non spécifié';
-  document.getElementById('drawer-acces').textContent = struct.mode_acces || 'Orientation directe';
-  document.getElementById('drawer-outil').textContent = struct.outil || 'Standard';
-  document.getElementById('drawer-contact').textContent = struct.contact || 'Territoire Var 83';
-
-  const pdfName = struct.pdf_filename || `fiche_${struct.id}.pdf`;
-  const pdfUrl = struct.custom_pdf_data || `assets/flyers/${pdfName}`;
-
-  document.getElementById('drawer-pdf-filename').textContent = pdfName;
-  document.getElementById('btn-open-pdf-tab').href = pdfUrl;
-  document.getElementById('btn-download-pdf').href = pdfUrl;
-  document.getElementById('btn-download-pdf').setAttribute('download', pdfName);
-
-  drawer.classList.add('open');
-}
-
-// 6. Exports CSV et JSON
+// 6. Exports : la base Google Sheet validée (lue par base-live.js)
 function setupExports() {
   document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
   document.getElementById('btn-export-json').addEventListener('click', exportJSON);
 }
 
-function exportJSON() {
-  const jsonStr = JSON.stringify(appData, null, 2);
-  const blob = new Blob([jsonStr], { type: 'application/json' });
+function baseExportable() {
+  const base = window.BDD && window.BDD.base;
+  if (!base) {
+    alert("La base Google Sheet n'est pas encore chargée (connexion nécessaire). Réessayez dans un instant.");
+    return null;
+  }
+  return base;
+}
+
+function telecharger(contenu, type, nom, ext) {
+  const blob = new Blob([contenu], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `base_donnees_parcours_pa_${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `${nom}_${new Date().toISOString().split('T')[0]}.${ext}`;
   a.click();
   URL.revokeObjectURL(url);
 }
 
+function exportJSON() {
+  const base = baseExportable();
+  if (!base) return;
+  telecharger(JSON.stringify(base, null, 2), 'application/json', 'base_parcours_pa', 'json');
+}
+
 function exportCSV() {
-  const headers = ['ID', 'Besoin', 'Catégorie', 'Sigle', 'Nom', 'Rôle', 'Description', 'Public cible', 'Critères', 'Accès', 'Outil', 'Contact', 'PDF'];
-  const rows = appData.structures.map(s => [
-    s.id,
-    s.besoin_id,
-    s.categorie || '',
-    s.sigle || '',
-    s.nom || '',
-    s.role || '',
-    s.description || '',
-    s.public_cible || '',
-    s.criteres || '',
-    s.mode_acces || '',
-    s.outil || '',
-    s.contact || '',
-    s.pdf_filename || ''
-  ]);
-
-  const escapeCSV = (f) => `"${String(f || '').replace(/"/g, '""')}"`;
-  let csv = '\uFEFF' + headers.map(escapeCSV).join(';') + '\r\n';
-  rows.forEach(r => { csv += r.map(escapeCSV).join(';') + '\r\n'; });
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `base_structures_parcours_pa_${new Date().toISOString().split('T')[0]}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const base = baseExportable();
+  if (!base) return;
+  // Acteurs, aides et outils dans un seul tableau, avec l'onglet d'origine en première colonne
+  const onglets = ['Acteurs', 'Aides et prestations', 'Outils'];
+  const colonnes = [];
+  onglets.forEach(o => (base[o] || []).forEach(l => Object.keys(l).forEach(k => { if (colonnes.indexOf(k) === -1) colonnes.push(k); })));
+  const escapeCSV = (f) => `"${String(f == null ? '' : f).replace(/"/g, '""')}"`;
+  let csv = '\uFEFF' + ['Onglet'].concat(colonnes).map(escapeCSV).join(';') + '\r\n';
+  onglets.forEach(o => (base[o] || []).forEach(l => {
+    csv += [o].concat(colonnes.map(c => l[c])).map(escapeCSV).join(';') + '\r\n';
+  }));
+  telecharger(csv, 'text/csv;charset=utf-8;', 'base_parcours_pa', 'csv');
 }
 
 // Interactivité de la section 1. REPÉRER

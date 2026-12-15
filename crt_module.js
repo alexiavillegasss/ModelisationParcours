@@ -390,13 +390,9 @@ function openStructureMemoDac(idOrStruct, card) {
   ensureSimpleCrtModal();
   let id = typeof idOrStruct === 'string' ? idOrStruct : (idOrStruct && idOrStruct.id);
 
+  // fiche lue dans la base Google Sheet (base-live.js)
   let struct = typeof idOrStruct === 'object' ? idOrStruct : null;
-  if (!struct && window.appData && window.appData.structures) {
-    struct = window.appData.structures.find(s => s.id === id);
-  }
-  if (!struct && window.APP_INITIAL_DATA && window.APP_INITIAL_DATA.structures) {
-    struct = window.APP_INITIAL_DATA.structures.find(s => s.id === id);
-  }
+  if (!struct && window.ficheDeCase) struct = window.ficheDeCase(id, card);
 
   // Si c'est un CRT
   const isCrt = (id && id.startsWith('crt')) || (window.STRUCTURE_DOC_MAPPING && window.STRUCTURE_DOC_MAPPING[id] === 'CRT_MAP');
