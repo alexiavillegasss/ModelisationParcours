@@ -1,0 +1,31 @@
+/* ===== Navigation entre planches (navigation.js) ===== */
+#nav-repere { position: fixed; left: 14px; top: 170px; z-index: 900; display: none; align-items: center; gap: 4px;
+  padding: 5px 6px; background: rgba(255,255,255,.97); border: 1px solid #c7d3e3; border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(30,42,68,.18); font-family: 'Open Sans', Arial, sans-serif; font-size: 13px; }
+#nav-repere.visible { display: flex; }
+#nav-repere button { font: inherit; cursor: pointer; border: none; background: none; color: #3766AE; border-radius: 999px; }
+#nav-repere button:hover:not(:disabled) { background: #e8eff9; }
+#nav-repere button:disabled { opacity: .3; cursor: default; }
+#nav-repere .nr-ensemble { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-weight: 700; }
+#nav-repere .nr-sep { color: #9aa8ba; }
+#nav-repere .nr-prec, #nav-repere .nr-suiv { width: 28px; height: 28px; font-size: 20px; line-height: 1; font-weight: 700; }
+#nav-repere .nr-ici { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; background: #3766AE; color: #fff; border-radius: 999px; font-weight: 800; }
+#nav-repere .nr-num { font-size: 11px; font-weight: 600; opacity: .8; }
+#nav-repere .nr-entiere { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-left: 1px solid #e1e8f2 !important; border-radius: 0 999px 999px 0 !important; color: #4a5a70; }
+
+/* Flèches ← → du bandeau : de vrais boutons vers la planche voisine */
+.roof-arrow-bar .fleche-nav { cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 34px; height: 34px; border-radius: 50%; transition: background .15s, transform .15s; }
+.roof-arrow-bar .fleche-nav:hover, .roof-arrow-bar .fleche-nav:focus-visible { background: rgba(255,255,255,.22); transform: scale(1.12); outline: none; }
+
+/* Astuce de déplacement (1re planche ouverte) */
+#nav-astuce { position: fixed; right: 18px; bottom: 90px; z-index: 950; width: 300px; display: flex; flex-direction: column; gap: 6px;
+  background: #fff; border-radius: 14px; border-top: 4px solid #F8B52F; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  font-family: 'Open Sans', Arial, sans-serif; font-size: 13px; color: #1f2d3d; transition: opacity .5s; }
+#nav-astuce b { color: #3766AE; font-size: 14px; }
+#nav-astuce kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid #c7d3e3; border-bottom-width: 2px; border-radius: 4px; background: #f6f8fb; }
+#nav-astuce button { align-self: flex-end; margin-top: 4px; font: inherit; font-weight: 700; border: none; background: #3766AE; color: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+#nav-astuce.part { opacity: 0; }
+
+@media (max-width: 800px) { #nav-repere .nr-entiere, #nav-repere .nr-num { display: none; } }
+#btn-collapse-all { display: none !important; } /* doublon de « Vue d'ensemble » */
