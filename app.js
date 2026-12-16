@@ -246,13 +246,22 @@ function setupZoomAndPan() {
   let currentFocusedBoard = 'all';
   let lastZoomTime = 0;
 
-  function zoomOnBoard(targetId) {
+  // opts.entiere : toute la largeur de la planche tient à l'écran (vue « d'un coup d'œil »)
+  // opts.largeur : largeur d'écran disponible (ex. pour laisser la place au guide du tutoriel)
+  function zoomOnBoard(targetId, opts) {
+    opts = opts || {};
     // « Vue d'ensemble » = la carte synthétique (lisible), et non plus les 4 planches à 12 %.
     // Le bouton ⤢ (« fit ») garde la vue en cours et ajuste seulement le zoom.
     if ((!targetId || targetId === 'all') && typeof window.collapseAllBoards === 'function') {
       currentFocusedBoard = 'all';
       clearBoardHighlight();
       window.collapseAllBoards();
+      return;
+    }
+    // ⤢ « Ajuster à l'écran » : si une planche est ouverte, on l'affiche en entier
+    if (targetId === 'fit' && currentFocusedBoard !== 'all' && document.getElementById(currentFocusedBoard)
+        && !document.body.classList.contains('mode-synthetic-view')) {
+      cadrerPlanche(document.getElementById(currentFocusedBoard), currentFocusedBoard, { entiere: true });
       return;
     }
     if (!targetId || targetId === 'all' || targetId === 'fit') {
@@ -285,15 +294,9 @@ function setupZoomAndPan() {
       toggleBoardCollapse(targetId, false);
     }
 
-    // Toggle : si on reclique sur la même planche déjà ciblée, on revient à la vue d'ensemble
-    if (currentFocusedBoard === targetId) {
-      const now = Date.now();
-      if (now - lastZoomTime < 450) {
-        return; // Protection anti-double-clic involontaire
-      }
-      zoomOnBoard('all');
-      return;
-    }
+    // Reclic sur la planche déjà ouverte : on la recadre (on ne repart plus vers la vue d'ensemble,
+    // ce qui déroutait). Protection anti-double-clic involontaire.
+    if (currentFocusedBoard === targetId && Date.now() - lastZoomTime < 450) return;
     lastZoomTime = Date.now();
     currentFocusedBoard = targetId;
     if (typeof updateContextualLegend === 'function') {
@@ -302,13 +305,16 @@ function setupZoomAndPan() {
 
     if (depuisSynthese) {
       updateZoom(0.12);
-      setTimeout(() => cadrerPlanche(targetEl, targetId), 300);
+      setTimeout(() => cadrerPlanche(targetEl, targetId, opts), 300);
     } else {
-      cadrerPlanche(targetEl, targetId);
+      cadrerPlanche(targetEl, targetId, opts);
     }
   }
 
-  function cadrerPlanche(targetEl, targetId) {
+  function cadrerPlanche(targetEl, targetId, opts) {
+    opts = opts || {};
+    currentFocusedBoard = targetId;
+    updateContextualLegend(targetId);
     // 1. Calcul précis des coordonnées non-zoomées de targetEl par rapport au canvas
     const canvasRect = canvas.getBoundingClientRect();
     const targetRect = targetEl.getBoundingClientRect();
@@ -316,13 +322,13 @@ function setupZoomAndPan() {
     const unscaledY = (targetRect.top - canvasRect.top) / currentZoom;
     const targetW = targetEl.offsetWidth;
     const targetH = targetEl.offsetHeight;
-    const vpW = viewport.clientWidth;
+    const vpW = opts.largeur || viewport.clientWidth;
     const vpH = viewport.clientHeight;
     // 2. Calcul du zoom optimal : adaptation à la largeur de l'écran pour éliminer les bords vides
     const padX = 32; // marge horizontale minimale (16px de chaque côté)
     const scaleX = (vpW - padX) / targetW;
     // Zoom lisible : au moins 80 % (on fait défiler sur le côté si la planche est très large)
-    let targetZoom = Math.min(Math.max(scaleX, 0.8), 1.0);
+    let targetZoom = opts.entiere ? Math.min(scaleX, 1.0) : Math.min(Math.max(scaleX, 0.8), 1.0);
     targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom));
     // Application du zoom
     updateZoom(targetZoom);
@@ -333,13 +339,15 @@ function setupZoomAndPan() {
       const scaledW = targetW * targetZoom;
       const scaledH = targetH * targetZoom;
       let scrollX;
-      if (scaledW < vpW) {
+      if (opts.largeur && scaledW < vpW) {
+        scrollX = scaledX - 16; // calée à gauche, la droite reste libre
+      } else if (scaledW < vpW) {
         scrollX = scaledX - (vpW - scaledW) / 2;
       } else {
         scrollX = scaledX - 24;
       }
-      // Aligné au sommet de la planche avec 16px de marge
-      const scrollY = Math.max(0, scaledY - 16);
+      // Aligné au sommet de la planche, avec la place au-dessus pour le repère « Vous êtes ici »
+      const scrollY = Math.max(0, scaledY - 58);
       viewport.scrollTo({
         left: Math.max(0, Math.round(scrollX)),
         top: Math.max(0, Math.round(scrollY)),
@@ -472,6 +480,8 @@ function setupZoomAndPan() {
 
   // Exposer globalement
   window.zoomOnBoard = zoomOnBoard;
+  window.getPlancheActive = () => currentFocusedBoard;
+  window.setPlancheActive = id => { if (id && id !== currentFocusedBoard) { currentFocusedBoard = id; updateContextualLegend(id); updateNavButtons(id); } };
 
   // Ajustement initial selon la taille d'écran
   const initialFit = getFitRatio();

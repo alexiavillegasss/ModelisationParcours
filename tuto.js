@@ -8,7 +8,7 @@
   'use strict';
 
   const CLE_VU = 'tuto-vu-v1';
-  const PLANCHE_DEMO = 'block-besoin-3'; // planche ouverte si on part de la vue d'ensemble
+  const PLANCHE_DEMO = 'block-besoin-3'; // planche du tutoriel si aucune autre n'est ouverte
 
   const NOMS = {
     'block-besoin-3': 'Maintien à domicile',
@@ -25,13 +25,16 @@
     carte: '.sch-card'
   };
 
-  // Étapes affichées dans une planche. {moment} = nom du moment de vie.
+  // Étapes du tutoriel, toutes déroulées sur une planche affichée en entier.
+  // {moment} = nom du moment de vie.
   const ETAPES_PLANCHE = [
-    { zone: 'toit', titre: 'Un moment de vie', texte: 'Cette planche correspond au moment de vie <b>« {moment} »</b>.' },
+    { zone: 'toit', titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire le schéma. Il est découpé en <b>planches</b> : une par moment de vie de la personne âgée. Celle-ci correspond au moment de vie <b>« {moment} »</b>.' },
     { zone: 'besoins', titre: 'La porte d’entrée : le besoin', texte: 'Dans la colonne de gauche, on trouve les <b>besoins</b> de la personne. C’est toujours par là que l’on entre : on part du besoin.' },
     { zone: 'acteurs', titre: 'Les acteurs du parcours', texte: 'De gauche à droite, on trouve les <b>acteurs</b> (structures et dispositifs) qui agissent selon les <b>étapes du parcours</b>.' },
     { zone: 'carte', titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b> : le détail de ses missions, son public, son contact…', cible: 'Pour <b>tous les professionnels</b>.' },
     { zone: 'carte', titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).' },
+    { zone: '#planches-nav-bar .planches-nav-buttons, #nav-repere', titre: 'Changer de planche', texte: 'Pour passer d’un moment de vie à l’autre : la barre <b>« Planches »</b> en haut, ou les flèches <b>← →</b> du bandeau bleu de la planche. Le repère en haut à gauche indique <b>où vous êtes</b> et ramène à la <b>vue d’ensemble</b>.' },
+    { zone: '#nav-repere .nr-entiere', titre: 'Se déplacer dans la planche', texte: '<b>Cliquez-glissez</b> sur le fond pour bouger la planche. <b>Ctrl + molette</b> (ou les boutons − / +) pour zoomer. Le bouton <b>« Toute la planche »</b> la réaffiche sur toute la largeur de l’écran.' },
     { zone: '#btn-float-wizard', titre: 'Et pour aller plus vite', texte: '« <b>Orienter par besoin</b> » vous guide pas à pas vers le bon acteur. Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !' }
   ];
 
@@ -55,7 +58,7 @@
   }
 
   function elementsZone(zone, planche) {
-    if (zone.startsWith('#')) return [document.querySelector(zone)].filter(Boolean);
+    if (zone.startsWith('#')) return [...document.querySelectorAll(zone)].filter(e => e.getClientRects().length);
     const board = document.getElementById(planche);
     if (!board) return [];
     const els = [...board.querySelectorAll(SEL[zone])].filter(e => e.getClientRects().length && e.offsetWidth);
@@ -101,12 +104,14 @@
     racine.querySelector('.tuto-texte').innerHTML = texte + (e.cible ? `<span class="tuto-cible">${e.cible}</span>` : '');
     racine.querySelector('.tuto-compteur').textContent = `${i + 1} / ${etapes.length}`;
     racine.querySelector('.tuto-prec').disabled = i === 0;
+    racine.classList.remove('tuto-charge');
     racine.querySelector('.tuto-suiv').textContent = i === etapes.length - 1 ? 'Terminer' : (e.bouton || 'Suivant →');
   }
 
   function construire() {
     racine = document.createElement('div');
     racine.id = 'tuto';
+    racine.className = 'tuto-charge';
     racine.innerHTML = `
       <div class="tuto-voile"></div>
       <div class="tuto-spot"></div>
@@ -142,24 +147,30 @@
   }
 
   function fermer() {
-    try { localStorage.setItem(CLE_VU, '1'); } catch (e) { /* navigation privée */ }
+    try { localStorage.setItem(CLE_VU, '1'); localStorage.setItem('nav-astuce-vue-v1', '1'); } catch (e) { /* navigation privée */ }
     document.removeEventListener('keydown', clavier);
     window.removeEventListener('resize', recadrer);
     if (racine) racine.remove();
     racine = null;
   }
 
+  // Affiche la planche en entier, calée à gauche, en laissant la droite au guide
+  async function ouvrirPlanche(id) {
+    if (!window.zoomOnBoard) return;
+    const largeur = Math.max(480, innerWidth - 600);
+    window.zoomOnBoard(id, { entiere: true, largeur });
+    await attendre(1300);
+  }
+
   function lancer() {
     if (racine) fermer();
     document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+    const astuce = document.getElementById('nav-astuce');
+    if (astuce) astuce.remove();
+    const actuelle = plancheCourante() && window.getPlancheActive ? window.getPlancheActive() : null;
+    const planche = NOMS[actuelle] ? actuelle : PLANCHE_DEMO;
     etapes = ETAPES_PLANCHE.slice();
-    if (!plancheCourante()) {
-      // Depuis la vue d'ensemble : on présente d'abord les 4 moments de vie
-      etapes = [
-        { zone: '#synth-map', titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire ce schéma. Voici les <b>4 moments de vie</b> de la personne âgée. Un clic sur l’un d’eux ouvre sa planche. Je vous en ouvre une.', bouton: 'Ouvrir une planche' },
-        Object.assign({}, ETAPES_PLANCHE[0], { avant: async () => { if (plancheCourante() !== PLANCHE_DEMO && window.zoomOnBoard) { window.zoomOnBoard(PLANCHE_DEMO); await attendre(1300); } } })
-      ].concat(ETAPES_PLANCHE.slice(1));
-    }
+    etapes[0] = Object.assign({}, etapes[0], { avant: () => ouvrirPlanche(planche) });
     i = 0;
     construire();
     montrer();
