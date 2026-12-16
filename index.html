@@ -12,20 +12,20 @@
   <link rel="shortcut icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
   <title>Schéma Interactif : Modélisation Parcours Personnes Âgées (Var 83)</title>
 
-  <link rel="stylesheet" href="styles.css?v=20261214_1700">
+  <link rel="stylesheet" href="styles.css?v=20261216_1600">
   <!-- Habillage aux couleurs du DAC (retirer cette ligne pour revenir à l'ancien visuel) -->
-  <link rel="stylesheet" href="theme-dac.css?v=20261214_1700">
+  <link rel="stylesheet" href="theme-dac.css?v=20261216_1600">
   <!-- Écran « Orienter par besoin » -->
-  <link rel="stylesheet" href="orienter.css?v=20261214_1700">
+  <link rel="stylesheet" href="orienter.css?v=20261216_1600">
   <!-- Lisibilité des planches (en-têtes fixes, thèmes repliables, survol, légende compacte) -->
-  <link rel="stylesheet" href="lisibilite.css?v=20261214_1700">
+  <link rel="stylesheet" href="lisibilite.css?v=20261216_1600">
   <!-- Étapes du PRIOCA -->
-  <link rel="stylesheet" href="aides-autonomie.css?v=20261214_1700">
-  <link rel="stylesheet" href="sortie-hospitalisation.css?v=20261214_1700">
-  <link rel="stylesheet" href="reglages.css?v=20261216_1520">
-  <link rel="stylesheet" href="prioca.css?v=20261214_1700">
-  <link rel="stylesheet" href="tuto.css?v=20261215_1000">
-  <link rel="stylesheet" href="memo.css?v=20261216_1100">
+  <link rel="stylesheet" href="aides-autonomie.css?v=20261216_1600">
+  <link rel="stylesheet" href="sortie-hospitalisation.css?v=20261216_1600">
+  <link rel="stylesheet" href="reglages.css?v=20261216_1600">
+  <link rel="stylesheet" href="prioca.css?v=20261216_1600">
+  <link rel="stylesheet" href="tuto.css?v=20261216_1600">
+  <link rel="stylesheet" href="memo.css?v=20261216_1600">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -33,7 +33,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="index.css?v=20261214_1700">
+  <link rel="stylesheet" href="index.css?v=20261216_1600">
 </head>
 
 <body>
@@ -2539,100 +2539,25 @@
     </div>
   </div>
 
-  <!-- MODAL CARTE DES CPTS DU VAR (STATIQUE DIRECT) -->
-  <div id="cpts-simple-modal" class="crt-s-overlay" style="display: none;" onclick="if (event.target === this) window.closeCptsMapModal()">
-    <div class="crt-s-box">
+  <script src="data/structures_data.js?v=20261216_1600"></script>
+  <script src="app.js?v=20261216_1600"></script>
+  <script src="aides-autonomie.js?v=20261216_1600"></script>
+  <script src="rad-fleches.js?v=20261216_1600"></script>
+  <script src="dispositifs.js?v=20261216_1600"></script>
+  <script src="reglages.js?v=20261216_1600"></script>
+  <script src="base-live.js?v=20261216_1600"></script>
+  <script src="lisibilite.js?v=20261216_1600"></script>
+  <script src="fleches.js?v=20261216_1600"></script>
+  <script src="prioca.js?v=20261216_1600"></script>
+  <script src="synth-map.js?v=20261216_1600"></script>
+  <script src="wizard.js?v=20261216_1600"></script>
+  <script src="crt_module.js?v=20261216_1600"></script>
+  <script src="cpts_module.js?v=20261216_1600"></script>
+  <script src="tuto.js?v=20261216_1600"></script>
+  <script src="bassin.js?v=20261216_1600"></script>
+  <script src="clic_module.js?v=20261216_1600"></script>
+  <script src="memo.js?v=20261216_1600"></script>
 
-      <!-- Barre supérieure simple -->
-      <div class="crt-s-header">
-        <div class="crt-s-title-group">
-          <h3 id="cpts-s-header-title">Carte des CPTS du Var</h3>
-          <span id="cpts-s-header-sub">Cliquez sur l'une des 5 CPTS disponibles (Vallée du Gapeau, Var Provence Méditerranée, Toulon Littoral, LSTO, Var Ouest)</span>
-        </div>
-        <div class="crt-s-header-btns">
-          <button id="cpts-s-btn-back" class="crt-s-back-btn" style="display: none;" onclick="window.backToCptsMap()">
-            &larr; Revenir à la carte
-          </button>
-          <button id="cpts-s-btn-close" class="crt-s-close-btn" title="Fermer" onclick="window.closeCptsMapModal()">
-            &times;
-          </button>
-        </div>
-      </div>
-
-      <!-- Contenu : Vue Carte -->
-      <div id="cpts-s-map-view" class="crt-s-view active">
-        <div class="crt-s-map-container">
-          <img src="assets/carte_cpts_var.png" alt="Carte des CPTS du Var" class="crt-s-map-img" />
-
-          <!-- Uniquement les 5 CPTS actives et cliquables -->
-          <!-- 1. Var Ouest -->
-          <div class="cpts-s-zone zone-cpts-varouest" onclick="window.openCptsFlyer('cpts-var-ouest')" data-cpts="cpts-var-ouest" style="top: 46%; left: 23%; width: 16%; height: 29%;" title="Cliquer pour afficher le flyer : CPTS Var Ouest (Bandol, Sanary, Saint-Cyr, Le Beausset, Le Castellet, Signes...)"></div>
-          <div class="cpts-s-zone zone-cpts-varouest-leg" onclick="window.openCptsFlyer('cpts-var-ouest')" data-cpts="cpts-var-ouest" style="top: 24.0%; left: 74.0%; width: 23.5%; height: 3.4%;" title="Cliquer pour afficher le flyer : CPTS Var Ouest"></div>
-
-          <!-- 2. LSTO -->
-          <div class="cpts-s-zone zone-cpts-lsto" onclick="window.openCptsFlyer('cpts-lsto')" data-cpts="cpts-lsto" style="top: 67%; left: 30%; width: 6.5%; height: 13%;" title="Cliquer pour afficher le flyer : CPTS LSTO (La Seyne-sur-Mer, Six-Fours, Saint-Mandrier, Ollioules...)"></div>
-          <div class="cpts-s-zone zone-cpts-lsto-leg" onclick="window.openCptsFlyer('cpts-lsto')" data-cpts="cpts-lsto" style="top: 27.65%; left: 74.0%; width: 23.5%; height: 3.4%;" title="Cliquer pour afficher le flyer : CPTS LSTO"></div>
-
-          <!-- 3. Toulon Littoral -->
-          <div class="cpts-s-zone zone-cpts-toulon" onclick="window.openCptsFlyer('cpts-toulon-littoral')" data-cpts="cpts-toulon-littoral" style="top: 71%; left: 34.5%; width: 3.8%; height: 7%;" title="Cliquer pour afficher le flyer : CPTS Toulon Littoral (Toulon)"></div>
-          <div class="cpts-s-zone zone-cpts-toulon-leg" onclick="window.openCptsFlyer('cpts-toulon-littoral')" data-cpts="cpts-toulon-littoral" style="top: 31.3%; left: 74.0%; width: 23.5%; height: 3.4%;" title="Cliquer pour afficher le flyer : CPTS Toulon Littoral"></div>
-
-          <!-- 4. Var Provence Méditerranée -->
-          <div class="cpts-s-zone zone-cpts-vpm" onclick="window.openCptsFlyer('cpts-var-provence-med')" data-cpts="cpts-var-provence-med" style="top: 65.5%; left: 36.5%; width: 7.5%; height: 13%;" title="Cliquer pour afficher le flyer : CPTS Var Provence Méditerranée (La Garde, Le Pradet, Carqueiranne, La Crau...)"></div>
-          <div class="cpts-s-zone zone-cpts-vpm-leg" onclick="window.openCptsFlyer('cpts-var-provence-med')" data-cpts="cpts-var-provence-med" style="top: 34.95%; left: 74.0%; width: 23.5%; height: 3.4%;" title="Cliquer pour afficher le flyer : CPTS Var Provence Méditerranée"></div>
-
-          <!-- 5. Vallée du Gapeau -->
-          <div class="cpts-s-zone zone-cpts-gapeau" onclick="window.openCptsFlyer('cpts-vallee-gapeau')" data-cpts="cpts-vallee-gapeau" style="top: 60.5%; left: 35.0%; width: 7.0%; height: 10.0%;" title="Cliquer pour afficher le flyer : CPTS Vallée du Gapeau (Solliès-Pont, Solliès-Toucas, Belgentier, La Farlède...)"></div>
-          <div class="cpts-s-zone zone-cpts-gapeau-leg" onclick="window.openCptsFlyer('cpts-vallee-gapeau')" data-cpts="cpts-vallee-gapeau" style="top: 42.3%; left: 74.0%; width: 23.5%; height: 3.4%;" title="Cliquer pour afficher le flyer : CPTS Vallée du Gapeau"></div>
-
-        </div>
-      </div>
-
-      <!-- Contenu : Vue Flyer -->
-      <div id="cpts-s-flyer-view" class="crt-s-view">
-        <div id="cpts-s-flyer-content"></div>
-      </div>
-
-    </div>
-  </div>
-
-  <script src="data/structures_data.js?v=20261214_1700"></script>
-  <script src="app.js?v=20261216_1200"></script>
-  <script src="aides-autonomie.js?v=20261214_1700"></script>
-  <script src="rad-fleches.js?v=20261214_1700"></script>
-  <script src="dispositifs.js?v=20261214_1700"></script>
-  <script src="reglages.js?v=20261216_1200"></script>
-  <script src="base-live.js?v=20261216_1200"></script>
-  <script src="lisibilite.js?v=20261214_1700"></script>
-  <script src="fleches.js?v=20261214_1700"></script>
-  <script src="prioca.js?v=20261214_1700"></script>
-  <script src="synth-map.js?v=20261214_1700"></script>
-  <script src="wizard.js?v=20261214_1700"></script>
-  <script src="crt_module.js?v=20261216_1520"></script>
-  <script src="cpts_module.js?v=20261214_1700"></script>
-  <script src="tuto.js?v=20261215_1000"></script>
-  <script src="bassin.js?v=20261216_1520"></script>
-  <script src="clic_module.js?v=20261216_1310"></script>
-  <script src="memo.js?v=20261216_1310"></script>
-
-  <!-- Sécurité absolue pour ouverture immédiate de la carte CPTS -->
-  <script>
-    document.addEventListener('click', function(e) {
-      var t = e.target;
-      if (!t) return;
-      var card = t.closest ? t.closest('.sch-card[data-id^="cpts"], .b5-pill[data-id^="cpts"], [data-id^="cpts"]') : null;
-      if (card) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof window.openCptsMapModal === 'function') {
-          window.openCptsMapModal();
-        } else {
-          var m = document.getElementById('cpts-simple-modal');
-          if (m) m.style.display = 'flex';
-        }
-      }
-    }, true);
-  </script>
 </body>
 
 </html>

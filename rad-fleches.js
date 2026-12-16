@@ -91,7 +91,6 @@
       document.querySelectorAll('#block-besoin-2 .rad-section').forEach(s => ro.observe(s));
     }
     new MutationObserver(() => planifier(350)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    window.dessinerFlechesRad = dessiner;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -18,7 +18,6 @@
     'Maintien à domicile': 'block-besoin-3', 'Filière gériatrique': 'block-besoin-1',
     "Sortie d'hospitalisation": 'block-besoin-2', 'Entrée en établissement': 'block-besoin-4'
   };
-  const ONGLET_DU_PREFIXE = { A: 'Acteurs', P: 'Aides et prestations', O: 'Outils' };
 
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 

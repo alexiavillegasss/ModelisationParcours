@@ -159,5 +159,4 @@
   function fermer() { const m = $('clic-modal'); if (m) m.style.display = 'none'; }
 
   window.openClicMapModal = ouvrir;
-  window.closeClicMapModal = fermer;
 })();

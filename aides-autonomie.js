@@ -197,7 +197,6 @@
       document.querySelectorAll('.b5-row-aides').forEach(b => ro.observe(b));
     }
     new MutationObserver(() => planifier(350)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    window.dessinerFlechesAides = dessiner;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

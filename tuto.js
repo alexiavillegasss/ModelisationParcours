@@ -164,7 +164,6 @@
     construire();
     montrer();
   }
-  window.lancerTutoriel = lancer;
 
   function init() {
     // Bouton « ? Tutoriel » dans l'en-tête

@@ -424,10 +424,7 @@
 
   // ----- Branchement : un clic sur une CPTS ouvre désormais son mémo -----
   function brancher() {
-    if (window.__openCptsFlyerOriginal || typeof window.openCptsFlyer !== 'function') return;
-    window.__openCptsFlyerOriginal = window.openCptsFlyer;
     window.openCptsFlyer = vue;
-    window.openCptsMemo = vue;
     const sub = document.getElementById('cpts-s-header-sub');
     if (sub && /Cliquez/.test(sub.textContent)) sub.textContent = 'Cliquez sur une CPTS pour ouvrir son mémo DAC';
   }

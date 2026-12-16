@@ -317,7 +317,6 @@ function setupZoomAndPan() {
     const targetW = targetEl.offsetWidth;
     const targetH = targetEl.offsetHeight;
     const vpW = viewport.clientWidth;
-    const vpH = viewport.clientHeight;
     // 2. Calcul du zoom optimal : adaptation à la largeur de l'écran pour éliminer les bords vides
     const padX = 32; // marge horizontale minimale (16px de chaque côté)
     const scaleX = (vpW - padX) / targetW;
@@ -716,33 +715,7 @@ function openStructureFlyer(idOrStruct, card) {
       window.ficheMemo(noFlyerEl.firstChild, { id: memoId, nom: memoNom, type: memoType || 'Structure', struct: structMemo || {} });
     } else if (noFlyerEl) {
       noFlyerEl.style.display = 'flex';
-      if (struct && (struct.description || struct.role)) {
-        noFlyerEl.innerHTML = `
-          <div class="struct-flyer-card" style="max-width: 680px; width:100%; text-align: left; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.06); margin: 20px auto;">
-            <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; border-bottom:2px solid #e2e8f0; padding-bottom:12px;">
-              <div style="background:#eff6ff; color:#2563eb; font-weight:800; font-size:1.1rem; padding:8px 14px; border-radius:8px; border:1px solid #bfdbfe;">
-                ${struct.sigle || 'STRUCTURE'}
-              </div>
-              <div>
-                <h3 style="margin:0; font-size:1.05rem; font-weight:800; color:#0f172a;">${struct.nom || title}</h3>
-                <div style="font-size:0.8rem; color:#64748b; font-weight:600;">${struct.categorie || ''}</div>
-              </div>
-            </div>
-            ${struct.role ? `<div style="margin-bottom:12px;"><strong style="color:#1e293b; font-size:0.85rem;">Rôle / Mission :</strong> <span style="font-size:0.85rem; color:#334155;">${struct.role}</span></div>` : ''}
-            ${struct.description ? `<div style="margin-bottom:12px; line-height:1.5;"><strong style="color:#1e293b; font-size:0.85rem;">Description :</strong> <p style="margin:4px 0 0; font-size:0.85rem; color:#475569;">${struct.description}</p></div>` : ''}
-            ${struct.public_cible ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Public cible :</strong> <span style="font-size:0.85rem; color:#475569;">${struct.public_cible}</span></div>` : ''}
-            ${struct.criteres ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Critères d'accès :</strong> <span style="font-size:0.85rem; color:#475569;">${struct.criteres}</span></div>` : ''}
-            ${struct.mode_acces ? `<div style="margin-bottom:10px;"><strong style="color:#1e293b; font-size:0.85rem;">Mode d'accès :</strong> <span style="font-size:0.85rem; color:#475569;">${struct.mode_acces}</span></div>` : ''}
-            ${struct.contact ? `<div style="margin-top:16px; padding:10px 14px; background:#f8fafc; border-radius:8px; border-left:3px solid #3b82f6; font-size:0.82rem; color:#334155;"><strong>Contact & Territoire :</strong> ${struct.contact}</div>` : ''}
-          </div>
-        `;
-      } else {
-        noFlyerEl.innerHTML = `
-          <div class="no-flyer-icon">📄</div>
-          <h4 class="no-flyer-title" style="margin:8px 0; font-size:1.1rem; color:#0f172a;">Pas de flyer PDF pour le moment</h4>
-          <p class="no-flyer-desc" style="color:#64748b; font-size:0.9rem;">Aucun document ou flyer officiel n'est actuellement associé à cette structure (${title}).</p>
-        `;
-      }
+      noFlyerEl.innerHTML = `<p class="no-flyer-desc" style="color:#64748b;">Aucune fiche n'est encore associée à ${title}.</p>`;
     }
     if (modal) modal.classList.add('open');
     return;
@@ -2320,7 +2293,6 @@ function syncTopBlocksWidth() {
   }
 }
 // Aliasing pour compatibilité éventuelle
-window.alignThematicsWithB3 = syncThematicsAlignment;
 window.syncThematicsAlignment = syncThematicsAlignment;
 window.syncTopBlocksWidth = syncTopBlocksWidth;
 // Observation dynamique de la largeur de la grille principale

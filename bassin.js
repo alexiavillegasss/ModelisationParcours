@@ -95,7 +95,6 @@
     const z = e.target.closest && e.target.closest('.hors-bassin');
     if (z) { e.stopPropagation(); e.preventDefault(); }
   }, true);
-  window.bassinCartes = BASSINS_CARTES;
   window.dansLeBassin = dansLeBassin;
 
   function appliquer() {
@@ -147,7 +146,6 @@
   }
 
   window.appliquerBassin = appliquer;
-  window.bassinCourant = () => courant;
   window.bassinNom = () => (BASSINS.find(b => b.id === courant) || BASSINS[0]).nom;
 
   function init() {

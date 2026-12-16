@@ -198,7 +198,6 @@
     setTimeout(placerBandeaux, 2000);
     window.addEventListener('resize', () => replacer(300));
     new MutationObserver(() => replacer(350)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    window.placerEtapesPrioca = placerBandeaux;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -27,12 +27,6 @@
     'habitat-inclusif', 'ehpad-pasa'
   ];
 
-  // Personnes / professionnels (ni structure ni dispositif) : fond blanc
-  const PROFESSIONNELS = [
-    'sas83-osnp::Médecin régulateur', 'pro-liberaux', 'ergotherapeutes-liberaux', 'neuro-liberaux',
-    'idel-prestataires', 'protection-juridique::Médecins spécialistes', 'protection-juridique::MJPM individuel',
-    'protection-juridique::Juge des tutelles', 'service-social-hosp::Cadre de santé ou AS', 'service-social-hosp::AS de l'
-  ];
   // Cases qui ont déjà leur propre couleur (aides et prestations) : on n'y touche pas
   const DEJA_COLOREES = ['pap-aides', 'service-social-apa::APA', 'aide-alimentaire', 'promosoins', 'lhss', 'lam'];
 

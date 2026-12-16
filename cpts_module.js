@@ -1,6 +1,6 @@
 // ========================================================
-// MODULE CARTE DES CPTS DU VAR & FLYERS OFFICIELS
-// Clic sur CPTS -> Carte du territoire du Var
+// MODULE CARTE DES CPTS DU VAR
+// Clic sur une case CPTS -> carte du Var ; clic sur une CPTS -> son Mémo DAC (memo.js)
 // Seules les 5 CPTS demandées sont cliquables :
 // 1. CPTS Vallée du Gapeau
 // 2. CPTS Var Provence Méditerranée
@@ -13,32 +13,22 @@ const CPTS_DATA_OFFICIAL = {
   "cpts-vallee-gapeau": {
     name: "CPTS Vallée du Gapeau",
     territoire: "Solliès-Pont, Solliès-Toucas, Solliès-Ville, Belgentier, La Farlède",
-    image: null,
-    pdf: null
   },
   "cpts-var-provence-med": {
     name: "CPTS Var Provence Méditerranée",
     territoire: "La Garde, Le Pradet, Carqueiranne, La Crau, etc.",
-    image: null,
-    pdf: null
   },
   "cpts-toulon-littoral": {
     name: "CPTS Toulon Littoral",
     territoire: "Toulon et communes littorales",
-    image: null,
-    pdf: null
   },
   "cpts-lsto": {
     name: "CPTS Littoral Sud Toulon Ouest (LSTO)",
     territoire: "La Seyne-sur-Mer, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Ollioules",
-    image: null,
-    pdf: null
   },
   "cpts-var-ouest": {
     name: "CPTS Var Ouest",
     territoire: "Bandol, Sanary, Saint-Cyr, Le Beausset, Le Castellet, Signes, Evenos, Riboux",
-    image: null,
-    pdf: null
   }
 };
 
@@ -156,63 +146,9 @@ function backToCptsMap() {
   if (sub) sub.textContent = "Cliquez sur l'une des 5 CPTS disponibles (Vallée du Gapeau, Var Provence Méditerranée, Toulon Littoral, LSTO, Var Ouest)";
 }
 
-function openCptsFlyer(cptsId) {
-  ensureSimpleCptsModal();
-  const cpts = CPTS_DATA_OFFICIAL[cptsId];
-  if (!cpts) return;
-
-  const mapView = document.getElementById('cpts-s-map-view');
-  const flyerView = document.getElementById('cpts-s-flyer-view');
-  const backBtn = document.getElementById('cpts-s-btn-back');
-  const title = document.getElementById('cpts-s-header-title');
-  const sub = document.getElementById('cpts-s-header-sub');
-  const flyerContainer = document.getElementById('cpts-s-flyer-content');
-
-  if (mapView) mapView.classList.remove('active');
-  if (flyerView) flyerView.classList.add('active');
-  if (backBtn) backBtn.style.display = 'inline-flex';
-
-  if (title) title.textContent = cpts.name;
-  if (sub) sub.textContent = `Plaquette officielle — ${cpts.territoire}`;
-
-  if (flyerContainer) {
-    if (cpts.image) {
-      flyerContainer.innerHTML = `
-        <div class="cfo-wrapper">
-          <div class="cfo-toolbar">
-            <div class="cfo-info">
-              <strong>${cpts.name}</strong> &bull; <span>${cpts.territoire}</span>
-            </div>
-            <div class="cfo-actions">
-              <a href="${cpts.pdf}" download class="cfo-btn-download" target="_blank" title="Télécharger le flyer PDF">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Télécharger le Flyer (PDF)</span>
-              </a>
-              <a href="${cpts.pdf}" target="_blank" class="cfo-btn-open" title="Ouvrir le PDF en pleine page">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                <span>Ouvrir PDF plein écran</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="cfo-img-container" style="padding: 16px; background:#1e293b; display:flex; justify-content:center; overflow-y:auto;">
-            <img src="${cpts.image}" alt="Flyer officiel ${cpts.name}" style="max-width:100%; width:100%; height:auto; border-radius:8px; box-shadow:0 12px 35px rgba(0,0,0,0.4);" />
-          </div>
-        </div>
-      `;
-    } else {
-      flyerContainer.innerHTML = `
-        <div class="cfo-wrapper" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:480px; text-align:center; padding:40px; background:#f8fafc;">
-          <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.75;">📄</div>
-          <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 1.3rem; font-weight:700;">Pas de flyer disponible pour le moment</h3>
-          <p style="color: #64748b; font-size: 0.95rem; margin: 0 0 24px 0; max-width: 480px; line-height:1.5;">Le flyer officiel pour la <strong>${cpts.name}</strong> (${cpts.territoire}) n'a pas encore été renseigné.</p>
-          <button onclick="window.backToCptsMap()" class="btn btn-sm btn-outline" style="cursor:pointer; padding: 8px 16px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: #fff; font-weight:600; color:#1e293b;">&larr; Revenir à la carte des CPTS</button>
-        </div>
-      `;
-    }
-    flyerView.scrollTop = 0;
-  }
-}
+// Le contenu d'une CPTS (son Mémo DAC et ses Actions) est affiché par memo.js,
+// qui remplace cette fonction au chargement.
+function openCptsFlyer() {}
 
 // Exposition immédiate sur window
 window.openCptsMapModal = openCptsMapModal;
@@ -227,3 +163,12 @@ if (document.readyState === 'loading') {
 } else {
   ensureSimpleCptsModal();
 }
+
+// Un clic sur une case CPTS des planches ouvre toujours la carte des CPTS
+document.addEventListener('click', function (e) {
+  const card = e.target && e.target.closest ? e.target.closest('[data-id^="cpts"]') : null;
+  if (!card) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openCptsMapModal();
+}, true);
