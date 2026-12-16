@@ -16,11 +16,14 @@
     { id: 'clic-provence-verte', nom: 'CLIC – Agglomération Provence Verte', type: 'CLIC', couleur: '#CECB6F', legende: 84 },
     { id: 'clic-hadage', nom: 'CLIC HADAGE', type: 'CLIC', couleur: '#5D9F80', legende: 113 },
     { id: 'clic-coudon', nom: 'CLIC Coudon', type: 'CLIC', couleur: '#76B309', legende: 142 },
+    // Absent de la légende de l'image : pas de ligne de légende cliquable (legende: null)
+    { id: 'clic-vallee-gapeau', nom: 'CLIC Vallée du Gapeau', type: 'CLIC', couleur: '#2596BE', legende: null },
     { id: 'ccas-toulon', nom: 'CLIC – CCAS de Toulon', type: 'CLIC', couleur: '#F6DF32', legende: 171, secteur: 'Toulon' },
     { id: 'ccas-la-seyne', nom: 'CLIC – CCAS de La Seyne-sur-Mer', type: 'CLIC', couleur: '#FBD33F', legende: 200, secteur: 'La Seyne-sur-Mer' }
   ];
 
   const CLIC_ZONES = {
+ "clic-vallee-gapeau": ["M376,505 L369,514 L359,517 L359,519 L348,526 L346,530 L350,537 L357,539 L359,545 L368,554 L374,557 L378,567 L381,569 L384,582 L388,585 L390,590 L398,591 L399,594 L404,596 L412,595 L417,590 L421,589 L428,567 L427,556 L416,556 L411,554 L407,549 L406,543 L404,542 L405,536 L397,528 L399,518 L394,516 L392,508Z"],
  "clic-provence-verte": [
   "M502,247 L456,244 L439,230 L435,234 L431,249 L421,263 L424,273 L423,281 L414,280 L402,285 L397,285 L390,281 L386,284 L364,283 L358,287 L355,287 L355,291 L350,294 L348,301 L344,305 L337,309 L329,308 L322,314 L305,315 L298,310 L296,305 L296,282 L293,275 L291,262 L289,257 L286,255 L277,261 L262,266 L260,274 L238,274 L225,265 L220,265 L215,270 L214,302 L206,308 L203,319 L207,319 L225,331 L244,360 L261,371 L262,376 L247,386 L243,386 L237,390 L236,409 L244,442 L239,443 L228,439 L216,425 L206,440 L207,449 L204,450 L203,454 L205,460 L210,465 L217,462 L243,464 L253,460 L269,449 L273,449 L281,444 L288,444 L296,462 L300,455 L305,452 L309,452 L319,457 L328,456 L333,462 L340,462 L343,465 L343,471 L340,475 L340,488 L343,494 L341,540 L346,538 L343,527 L354,517 L356,517 L357,514 L370,508 L375,502 L382,504 L393,504 L396,506 L398,513 L404,511 L404,508 L394,501 L394,497 L400,492 L405,482 L408,479 L413,479 L419,483 L422,483 L423,480 L428,478 L438,468 L441,461 L441,447 L439,443 L441,416 L445,414 L450,407 L457,404 L456,399 L448,394 L450,377 L449,366 L451,364 L450,359 L456,344 L462,341 L462,338 L466,333 L485,324 L492,323 L481,316 L479,299 L485,298 L490,294 L498,294 L503,296 L506,293 L498,282 L498,276 L503,266Z"
  ],
@@ -41,13 +44,13 @@
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const SOUS_CARTE = 'Cliquez sur une zone de couleur ou sur une ligne de la légende pour ouvrir le Mémo DAC du CLIC';
+  const SOUS_CARTE = 'Cliquez sur une zone de couleur, une ligne de la légende ou un bouton ci-dessous pour ouvrir le Mémo DAC du CLIC';
 
   function construire() {
     if ($('clic-modal')) return;
     const zones = CLIC.map(c => (CLIC_ZONES[c.id] || []).map(d =>
       `<path class="clic-zone" data-clic="${c.id}" d="${d}"><title>${esc(c.nom)}</title></path>`).join('')).join('');
-    const legende = CLIC.map(c =>
+    const legende = CLIC.filter(c => c.legende != null).map(c =>
       `<rect class="clic-zone clic-leg" data-clic="${c.id}" x="728" y="${c.legende}" width="258" height="29" rx="4"><title>${esc(c.nom)}</title></rect>`).join('');
     document.body.insertAdjacentHTML('beforeend', `
       <div id="clic-modal" class="crt-s-overlay" style="display:none">
