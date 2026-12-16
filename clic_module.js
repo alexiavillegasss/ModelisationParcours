@@ -13,13 +13,39 @@
 
   // Les CLIC de la carte. id = identifiant de la ligne dans l'onglet « Mémos CPTS » du Google Sheet.
   const CLIC = [
-    { id: 'clic-provence-verte', nom: 'CLIC – Agglomération Provence Verte', type: 'CLIC', couleur: '#CECB6F', legende: 84 },
-    { id: 'clic-hadage', nom: 'CLIC HADAGE', type: 'CLIC', couleur: '#5D9F80', legende: 113 },
-    { id: 'clic-coudon', nom: 'CLIC Coudon', type: 'CLIC', couleur: '#76B309', legende: 142 },
+    { id: 'clic-provence-verte', bassin: 'Brignoles', nom: 'CLIC – Agglomération Provence Verte', type: 'CLIC', couleur: '#CECB6F', legende: 84 },
+    { id: 'clic-hadage', bassin: 'Hyères', nom: 'CLIC HADAGE', type: 'CLIC', couleur: '#5D9F80', legende: 113,
+      flyer: 'CLIC Hadage - plaquette 2026.pdf',
+      // Pré-remplissage du Mémo DAC : plaquette 2026 du CLIC (à valider avec lui)
+      infos: {
+        porteuse: 'Porté par le centre gériatrique COS Beauséjour (Fondation COS Alexandre Glasberg), au sein de l’Espace COS Lamartine',
+        public_cible: 'Personnes de plus de 60 ans\nPersonnes en situation de handicap bénéficiaires de la PCH (bassin hyérois, depuis 2022)',
+        tel: '04 22 59 04 00', mail: 'secretariat.hadage@fondationcos.org', site: 'www.espacecoslamartine.sante-paca.fr',
+        contact: '6, boulevard Chateaubriand, 83400 Hyères — permanences au CCAS de Bormes-les-Mimosas et du Lavandou, au foyer des anciens de La Crau',
+        secteur: 'Hyères, La Crau, Carqueiranne, La Londe-les-Maures, Bormes-les-Mimosas, Le Lavandou, Rayol-Canadel, Cavalaire-sur-Mer, Collobrières, Pierrefeu-du-Var',
+        niveau: 'Niveau 3',
+        role: "Évaluation des besoins de la personne et mise en œuvre d'un plan d'accompagnement personnalisé\nAides financières et accès aux droits (APA, MDPH, caisses de retraite…)\nSolutions de maintien à domicile ou d'entrée en établissement\nMise sous protection juridique, amélioration de l'habitat, téléalarme, portage de repas\nSoutien aux aidants\nOrientation vers des actions de prévention et d'éducation pour la santé",
+        mode_acces: 'La personne elle-même, son entourage\nLes professionnels (services sociaux, médecin traitant, infirmiers, service d’aide à domicile…)\nUne structure sanitaire, sociale ou médico-sociale',
+        horaires: 'Du lundi au vendredi de 8h30 à 17h30',
+        equipe: '3 assistantes sociales\n1 secrétaire chargée d’information et d’orientation'
+      } },
+    { id: 'clic-coudon', bassin: 'Toulon', nom: 'CLIC du Coudon', type: 'CLIC', couleur: '#76B309', legende: 142,
+      flyer: 'CLIC du Coudon - flyer.pdf',
+      // Pré-remplissage du Mémo DAC : flyer du CLIC modifié en juillet 2025 (à valider avec lui)
+      infos: {
+        porteuse: 'Soutenu par le Conseil départemental et les communes adhérentes ; service gratuit',
+        public_cible: 'Personnes âgées de 60 ans et plus, bénéficiaires de la PCH dans le cadre du maintien à domicile\nLa famille et l’entourage proche\nLes professionnels intervenant autour de la personne âgée',
+        tel: '04 22 44 84 73', mail: 'clicducoudon@neuf.fr',
+        contact: 'Siège : Maison des Seniors et des Familles, 8 rue Jean-Baptiste Lavène, 83130 La Garde',
+        secteur: 'La Garde, La Valette-du-Var, Le Pradet, Le Revest-les-Eaux',
+        role: "Accueillir, écouter, informer, orienter vers le service adapté et les prestations existantes\nAccompagner la demande d'aide à l'autonomie, d'aide sociale, de caisse de retraite, ViaTrajectoire…\nÉvaluation de la situation par une assistante de service social, visite à domicile\nPlan d'aide personnalisé, suivi et prise en charge de la situation dans sa globalité\nAteliers et conférences gratuits de prévention santé",
+        horaires: 'Permanence de La Garde : du lundi au vendredi, 8h30-12h et 14h-17h30',
+        partenaires: "Services d'aide à la personne\nSSIAD, ESA, HAD\nTéléassistance, portage de repas\nAmélioration de l'habitat\nStructures d'accueil pour personnes âgées\nOrganismes financeurs"
+      } },
     // Absent de la légende de l'image : pas de ligne de légende cliquable (legende: null)
-    { id: 'clic-vallee-gapeau', nom: 'CLIC Vallée du Gapeau', type: 'CLIC', couleur: '#2596BE', legende: null },
-    { id: 'ccas-toulon', nom: 'CLIC – CCAS de Toulon', type: 'CLIC', couleur: '#F6DF32', legende: 171, secteur: 'Toulon' },
-    { id: 'ccas-la-seyne', nom: 'CLIC – CCAS de La Seyne-sur-Mer', type: 'CLIC', couleur: '#FBD33F', legende: 200, secteur: 'La Seyne-sur-Mer' }
+    { id: 'clic-vallee-gapeau', bassin: 'Toulon', nom: 'CLIC Vallée du Gapeau', type: 'CLIC', couleur: '#2596BE', legende: null },
+    { id: 'ccas-toulon', bassin: 'Toulon', nom: 'CLIC – CCAS de Toulon', type: 'CLIC', couleur: '#F6DF32', legende: 171, secteur: 'Toulon' },
+    { id: 'ccas-la-seyne', bassin: 'La Seyne-sur-Mer', nom: 'CLIC – CCAS de La Seyne-sur-Mer', type: 'CLIC', couleur: '#FBD33F', legende: 200, secteur: 'La Seyne-sur-Mer' }
   ];
 
   const CLIC_ZONES = {
@@ -58,6 +84,8 @@
           <div class="crt-s-header">
             <div class="crt-s-title-group"><h3 id="clic-titre">Carte des CLIC du Var</h3><span id="clic-sous">${SOUS_CARTE}</span></div>
             <div class="crt-s-header-btns">
+              <a id="clic-flyer" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-structure-flyer" style="display:none" title="Plaquette officielle du CLIC"><span>Flyer structure</span></a>
+              <a id="clic-cassi" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cassi" style="display:none" title="Rechercher la structure dans l'annuaire santé régional CASSI"><img src="assets/logo_cassi_btn.png" alt="CASSI" class="cassi-btn-logo"><span>Fiche CASSI</span></a>
               <button type="button" id="clic-retour" class="crt-s-back-btn" style="display:none">&larr; Revenir à la carte</button>
               <button type="button" id="clic-fermer" class="crt-s-close-btn" title="Fermer">&times;</button>
             </div>
@@ -93,6 +121,8 @@
     $('clic-vue-carte').classList.add('active');
     $('clic-vue-memo').classList.remove('active');
     $('clic-retour').style.display = 'none';
+    $('clic-flyer').style.setProperty('display', 'none', 'important');
+    $('clic-cassi').style.setProperty('display', 'none', 'important');
     $('clic-titre').textContent = 'Carte des CLIC du Var';
     $('clic-sous').textContent = SOUS_CARTE;
   }
@@ -103,6 +133,13 @@
     $('clic-vue-carte').classList.remove('active');
     $('clic-vue-memo').classList.add('active');
     $('clic-retour').style.display = 'inline-flex';
+    // Boutons « Flyer structure » (si on a la plaquette) et « Fiche CASSI » (annuaire régional)
+    const fl = $('clic-flyer');
+    fl.style.setProperty('display', c.flyer ? 'inline-flex' : 'none', 'important');
+    fl.href = c.flyer ? 'assets/flyers_structures/' + encodeURI(c.flyer) : '#';
+    const ca = $('clic-cassi');
+    ca.href = c.cassi || window.CASSI_DEFAULT_URL || 'https://annuaire-intelligent.sante-paca.fr/annuaire';
+    ca.style.setProperty('display', 'inline-flex', 'important');
     const titre = mode => {
       $('clic-titre').textContent = (mode === 'actions' ? 'Actions — ' : 'Mémo DAC — ') + c.nom;
       $('clic-sous').textContent = "Centre local d'information et de coordination gérontologique";
@@ -110,7 +147,7 @@
     titre('fiche');
     window.ficheMemo($('clic-memo'), {
       id: c.id, nom: c.nom, type: c.type, actions: true, titre: titre,
-      struct: { categorie: "Centre local d'information et de coordination gérontologique", secteur: c.secteur || '' }
+      struct: Object.assign({ categorie: "Centre local d'information et de coordination gérontologique", secteur: c.secteur || '', bassin: c.bassin }, c.infos || {})
     });
   }
 

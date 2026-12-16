@@ -275,14 +275,16 @@
     const defaut = meta.cpts
       ? { secteur: meta.territoire || '', missions: MISSIONS_SOCLES }
       : { public: st.public_cible || '', criteres: st.criteres || '', qui: st.mode_acces || '',
-          missions: [st.role, st.description].filter(Boolean).join('\n'), autre: st.contact || '', secteur: st.secteur || '' };
+          missions: [st.role, st.description].filter(Boolean).join('\n'), autre: st.contact || '', secteur: st.secteur || '',
+          porteuse: st.porteuse || '', tel: st.tel || '', mail: st.mail || '', site: st.site || '', horaires: st.horaires || '',
+          equipe: st.equipe || '', partenaires: st.partenaires || '', niveau: st.niveau || '' };
     const val = {
-      statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse'), public: v('Public concerné') || defaut.public || '',
-      tel: v('Téléphone'), mail: v('E-mail'), site: v('Site internet'), autre: v('Autre contact') || defaut.autre || '',
+      statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse') || defaut.porteuse || '', public: v('Public concerné') || defaut.public || '',
+      tel: v('Téléphone') || defaut.tel || '', mail: v('E-mail') || defaut.mail || '', site: v('Site internet') || defaut.site || '', autre: v('Autre contact') || defaut.autre || '',
       secteur: v("Secteur d'intervention") || defaut.secteur || '', missions: v('Missions') || defaut.missions || '',
-      criteres: v("Critères d'accès") || defaut.criteres || '', niveau: v('Niveau du CLIC'),
-      qui: v('Qui peut solliciter la CPTS') || defaut.qui || '', horaires: v('Horaires'), equipe: v('Équipe'),
-      partenaires: v('Partenaires relais'), dac: v('Lien avec le DAC')
+      criteres: v("Critères d'accès") || defaut.criteres || '', niveau: v('Niveau du CLIC') || defaut.niveau || '',
+      qui: v('Qui peut solliciter la CPTS') || defaut.qui || '', horaires: v('Horaires') || defaut.horaires || '', equipe: v('Équipe') || defaut.equipe || '',
+      partenaires: v('Partenaires relais') || defaut.partenaires || '', dac: v('Lien avec le DAC')
     };
     const L = meta.cpts
       ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions de la CPTS' }
@@ -302,7 +304,7 @@
       ${erreur ? `<p class="mc-alerte">La base n'a pas pu être lue (${esc(erreur.message)}).</p>` : ''}
       <div class="mf-haut">
         <div>
-          <div class="mf-sur">${esc(L.sur)} <span>• BASSIN ${esc(String(window.bassinNom ? window.bassinNom() : 'Toulon').toUpperCase())}</span></div>
+          <div class="mf-sur">${esc(L.sur)} <span>• BASSIN ${esc(String(st.bassin || (window.bassinNom ? window.bassinNom() : 'Toulon')).toUpperCase())}</span></div>
           <div class="mf-sous">${esc(L.sous)}</div>
           <h2 class="mf-titre">${esc(meta.nom)}</h2>
           <div class="mf-porteuse">${ligne1('porteuse', val.porteuse, 'Ex. : association loi 1901, siège à…') || esc(val.porteuse) || vide}</div>
@@ -312,7 +314,7 @@
       <div class="mf-barre"><i></i><i></i><i></i><i></i></div>
       <div class="mf-statut-ligne">Statut du mémo : ${edition ? `<select class="mf-input" data-k="statut">${STATUTS_MEMO.map(x => `<option${x === val.statut ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>` : badge}</div>
       <div class="mf-infos">
-        <div class="mf-case"><b>PUBLIC CONCERNÉ</b>${champ('public', val.public, 2, 'Ex. : toute la population du territoire') || (val.public ? esc(val.public) : vide)}</div>
+        <div class="mf-case"><b>PUBLIC CONCERNÉ</b>${champ('public', val.public, 2, 'Ex. : toute la population du territoire') || (lignes(val.public).length > 1 ? puces(val.public) : (val.public ? esc(val.public) : vide))}</div>
         <div class="mf-case"><b>CONTACT</b>${edition
           ? `${ligne1('tel', val.tel, 'Téléphone')}${ligne1('mail', val.mail, 'E-mail')}${ligne1('site', val.site, 'Site internet')}${ligne1('autre', val.autre, 'Autre contact, lieu…')}`
           : (val.tel || val.mail || val.site || val.autre ? `${val.tel ? `<div>📞 ${esc(val.tel)}</div>` : ''}${val.mail ? `<div>✉ ${esc(val.mail)}</div>` : ''}${val.site ? `<div>🌐 ${esc(val.site)}</div>` : ''}${val.autre ? `<div>${esc(val.autre)}</div>` : ''}` : vide)}</div>
