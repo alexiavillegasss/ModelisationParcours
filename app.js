@@ -598,6 +598,11 @@ function openStructureFlyer(idOrStruct, card) {
       return;
     }
   }
+  // 1c. CAS PARTICULIER CLIC : ouverture de la carte des CLIC (un Mémo DAC par CLIC)
+  if (id && id.startsWith('clic') && window.openClicMapModal) {
+    window.openClicMapModal();
+    return;
+  }
   // 2. Titre de la structure
   let title = (struct && (struct.nom || struct.sigle)) || '';
   if (!title && card) {

@@ -135,6 +135,12 @@
     afficher($('cpts-s-flyer-content'), 'fiche');
   }
 
+  // Titre de la fenêtre quand on passe du mémo aux actions (CPTS, ou fonction fournie par ficheMemo)
+  function changerTitre(mode) {
+    if (meta.cpts) titreCpts(mode);
+    else if (typeof meta.titre === 'function') meta.titre(mode);
+  }
+
   function titreCpts(mode) {
     const t = document.getElementById('cpts-s-header-title'), sub = document.getElementById('cpts-s-header-sub');
     if (t) t.textContent = (mode === 'fiche' ? 'Mémo DAC — ' : 'Actions — ') + meta.nom;
@@ -223,7 +229,7 @@
       <div class="mc-pied">
         <button type="button" class="mc-btn mc-btn-main" id="mc-save">Enregistrer dans la base</button>
         <button type="button" class="mc-btn" id="mc-print">Imprimer le mémo</button>
-        ${meta.cpts ? '<button type="button" class="mc-btn" id="mc-flyer">← Mémo DAC de la CPTS</button>' : ''}
+        ${meta.cpts || meta.actions ? `<button type="button" class="mc-btn" id="mc-flyer">← Mémo DAC ${meta.cpts ? 'de la CPTS' : ''}</button>` : ''}
         <span class="mc-msg" id="mc-msg"></span>
       </div></div>`;
 
@@ -240,7 +246,7 @@
       if (e.target.closest('.mc-suppr')) { e.target.closest('tr').remove(); sauverLocal(); }
     });
     document.getElementById('mc-deco').onclick = e => { e.preventDefault(); ecrireSession('dac-code', ''); ecrireSession('dac-valideur', ''); afficher(zone, 'actions'); };
-    if (meta.cpts) document.getElementById('mc-flyer').onclick = () => { titreCpts('fiche'); afficher(zone, 'fiche'); };
+    if (document.getElementById('mc-flyer')) document.getElementById('mc-flyer').onclick = () => { changerTitre('fiche'); afficher(zone, 'fiche'); };
     document.getElementById('mc-print').onclick = () => imprimer(cpts, lireFormulaire());
     document.getElementById('mc-save').onclick = async () => {
       const champs = lireFormulaire();
@@ -269,7 +275,7 @@
     const defaut = meta.cpts
       ? { secteur: meta.territoire || '', missions: MISSIONS_SOCLES }
       : { public: st.public_cible || '', criteres: st.criteres || '', qui: st.mode_acces || '',
-          missions: [st.role, st.description].filter(Boolean).join('\n'), autre: st.contact || '' };
+          missions: [st.role, st.description].filter(Boolean).join('\n'), autre: st.contact || '', secteur: st.secteur || '' };
     const val = {
       statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse'), public: v('Public concerné') || defaut.public || '',
       tel: v('Téléphone'), mail: v('E-mail'), site: v('Site internet'), autre: v('Autre contact') || defaut.autre || '',
@@ -280,7 +286,7 @@
     };
     const L = meta.cpts
       ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions de la CPTS' }
-      : { sur: String(meta.type || 'Structure').toUpperCase(), sous: st.categorie || meta.sous || '', missions: 'Rôle et missions', qui: "MODE D'ACCÈS — QUI PEUT ORIENTER ?", quiPh: 'Ex. : sur orientation du médecin traitant…', actions: '' };
+      : { sur: String(meta.type || 'Structure').toUpperCase(), sous: st.categorie || meta.sous || '', missions: 'Rôle et missions', qui: "MODE D'ACCÈS — QUI PEUT ORIENTER ?", quiPh: 'Ex. : sur orientation du médecin traitant…', actions: meta.actions ? 'Actions de la structure' : '' };
     const STATUTS_MEMO = statutsMemo();
     const lignes = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
     const vide = '<span class="mf-vide">À compléter</span>';
@@ -352,7 +358,7 @@
       };
     } else {
       $('mf-edit').onclick = () => afficher(zone, 'fiche-edition');
-      if ($('mf-actions')) $('mf-actions').onclick = () => { titreCpts('actions'); afficher(zone, 'actions'); };
+      if ($('mf-actions')) $('mf-actions').onclick = () => { changerTitre('actions'); afficher(zone, 'actions'); };
       $('mf-print').onclick = () => imprimerFiche();
     }
   }
@@ -422,11 +428,12 @@
     if (sub && /Cliquez/.test(sub.textContent)) sub.textContent = 'Cliquez sur une CPTS pour ouvrir son mémo DAC';
   }
   // Mémo DAC d'une structure sans flyer officiel, affiché dans la zone donnée (fenêtre « Mémo DAC » d'app.js)
-  // ficheMemo(zone, { id, nom, type, struct })
+  // ficheMemo(zone, { id, nom, type, struct, actions, titre })
+  //   actions : true = bouton « Actions de la structure » sous le mémo ; titre(mode) : met à jour le titre de la fenêtre
   function ficheMemo(zone, o) {
     o = o || {};
     courant = o.id;
-    meta = { id: o.id, nom: o.nom || o.id, sous: '', qui: 'la structure', cpts: false, type: o.type || '', struct: o.struct || {} };
+    meta = { id: o.id, nom: o.nom || o.id, sous: o.sous || '', qui: 'la structure', cpts: false, type: o.type || '', struct: o.struct || {}, actions: !!o.actions, titre: o.titre };
     afficher(zone, 'fiche');
   }
   window.ficheMemo = ficheMemo;

@@ -85,3 +85,15 @@ textarea.mf-input { resize: vertical; }
 .pdf-no-flyer:has(.memo-dans-modale) { padding: 0; text-align: left; overflow-y: auto; align-items: stretch; justify-content: flex-start; }
 .memo-dans-modale { width: 100%; }
 .memo-dans-modale .mc-wrap { max-width: 1000px; margin: 0 auto; }
+
+/* ===== Carte des CLIC (clic_module.js) ===== */
+.clic-carte { position: relative; max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 20px rgba(0,0,0,.12); overflow: hidden; }
+.clic-carte img { display: block; width: 100%; height: auto; }
+.clic-carte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.clic-zone { fill: transparent; stroke: transparent; cursor: pointer; transition: fill .15s, stroke .15s; }
+.clic-zone.survol, .clic-zone:focus { fill: rgba(55, 102, 174, .22); stroke: #3766AE; stroke-width: 2.5; stroke-dasharray: 6 3; }
+.clic-boutons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 1000px; margin: 12px auto 0; }
+.clic-btn { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 20px; border: 1px solid #c7d3e3; background: #fff; color: #1E2A44; cursor: pointer; }
+.clic-btn:hover { border-color: #3766AE; color: #3766AE; }
+.clic-btn i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.15); }
+#clic-vue-memo { padding: 0; }
