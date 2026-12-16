@@ -80,3 +80,8 @@
 textarea.mf-input { resize: vertical; }
 .mf-pied { max-width: 1000px; margin: 10px auto 0; }
 @media (max-width: 760px) { .mf-infos, .mf-corps, .mf-droite { grid-template-columns: 1fr; } }
+
+/* Mémo DAC d'une structure dans la fenêtre « Mémo DAC » (app.js) */
+.pdf-no-flyer:has(.memo-dans-modale) { padding: 0; text-align: left; overflow-y: auto; align-items: stretch; justify-content: flex-start; }
+.memo-dans-modale { width: 100%; }
+.memo-dans-modale .mc-wrap { max-width: 1000px; margin: 0 auto; }

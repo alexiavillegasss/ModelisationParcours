@@ -1,9 +1,14 @@
 // ========================================================
 // MÉMOS DAC ET ACTIONS (rencontres avec les CPTS et les partenaires)
 // Deux choses différentes :
-//  1. le MÉMO DAC d'une CPTS : sa fiche de présentation (missions, contact,
-//     secteur, équipe…), préparée par le DAC puis validée avec la CPTS.
-//     Clic sur une CPTS de la carte -> son mémo DAC.
+//  1. le MÉMO DAC : la fiche de présentation d'une CPTS ou d'une structure
+//     (missions, contact, secteur, équipe…), préparée par le DAC puis
+//     validée avec elle. Lisible par tous ; seul le DAC (code) la modifie.
+//     - Clic sur une CPTS de la carte -> son mémo DAC (vue).
+//     - Clic sur une structure SANS flyer officiel -> son mémo DAC modifiable
+//       (window.ficheMemo, appelé par app.js). Les structures qui ont déjà un
+//       flyer officiel vérifié (ex. CHITS) gardent leur flyer figé.
+//     Sans code, on ne voit que les mémos « Validé… » (action memos-publics du pont).
 //  2. les ACTIONS : le bilan de la rencontre. Bouton « Actions de la CPTS »
 //     dans le mémo, ou, en mode réglages ⚙, bouton « Actions de la structure »
 //     (ou « du dispositif »…) sur n'importe quelle case (window.openMemo).
@@ -34,11 +39,15 @@
   const COL_STATUT = 'Statut des actions';
   // Champs du mémo DAC d'une CPTS (colonnes « Mémo – … » de l'onglet « Mémos CPTS »)
   const F = k => 'Mémo – ' + k;
-  const STATUTS_MEMO = ['Brouillon DAC', 'À valider avec la CPTS', 'Validé avec la CPTS'];
+  const statutsMemo = () => meta && meta.cpts
+    ? ['Brouillon DAC', 'À valider avec la CPTS', 'Validé avec la CPTS']
+    : ['Brouillon DAC', 'À valider avec la structure', 'Validé avec la structure'];
+  const niveauStatut = s => /^Validé/.test(s) ? 2 : /^À valider/.test(s) ? 1 : 0;
   const MISSIONS_SOCLES = "Faciliter l'accès à un médecin traitant\nOrganiser les soins non programmés en ville\nOrganiser des parcours pluriprofessionnels autour du patient\nDévelopper des actions de prévention\nParticiper à la réponse aux crises sanitaires";
 
   const memos = {};          // mémos lus dans la base, par identifiant de CPTS
   let chargement = null;     // promesse de lecture en cours
+  let chargeAvecCode = false; // la dernière lecture a-t-elle été faite avec le code DAC ?
   let courant = null;        // fiche affichée (identifiant)
   let meta = null;           // { id, nom, sous, qui, cpts }
 
@@ -57,10 +66,13 @@
 
   // ----- Échanges avec le pont -----
   async function chargerMemos(force) {
-    if (!code()) return false;
+    const avecCode = !!code();
+    if (avecCode !== chargeAvecCode) force = true;
     if (chargement && !force) return chargement;
+    chargeAvecCode = avecCode;
+    if (!avecCode) Object.keys(memos).forEach(k => delete memos[k]);
     chargement = (async () => {
-      const r = await fetch(PONT + '?action=memos&code=' + encodeURIComponent(code()));
+      const r = await fetch(PONT + (avecCode ? '?action=memos&code=' + encodeURIComponent(code()) : '?action=memos-publics'));
       const d = await r.json();
       if (!d.ok) throw new Error(d.erreur || 'Lecture impossible');
       (d.memos || []).forEach(m => { if (m['Identifiant CPTS']) memos[m['Identifiant CPTS']] = m; });
@@ -133,16 +145,19 @@
     if (!zone) return;
     mode = mode || 'actions';
     zone.dataset.mode = mode;
-    if (!code()) { zone.innerHTML = ecranConnexion(); brancherConnexion(zone); return; }
+    // Le mémo DAC se lit sans code ; les Actions et la modification du mémo demandent le code du DAC
+    if (!code() && mode !== 'fiche') { zone.innerHTML = ecranConnexion(); brancherConnexion(zone); return; }
     zone.innerHTML = '<div class="mc-wrap"><p class="mc-info">Chargement…</p></div>';
-    const suite = mode === 'fiche' ? (err => remplirFiche(zone, err, false)) : (err => remplir(zone, err));
+    const suite = mode === 'fiche' ? (err => remplirFiche(zone, code() ? err : null, false))
+      : mode === 'fiche-edition' ? (err => remplirFiche(zone, err, true))
+      : (err => remplir(zone, err));
     chargerMemos().then(() => suite(null)).catch(err => suite(err));
   }
 
   function ecranConnexion() {
     return `<div class="mc-wrap"><div class="mc-but"><strong>But des rencontres :</strong> ${esc(BUT)}</div>
       <form class="mc-login" id="mc-login">
-        <h4>Mémos réservés au DAC</h4>
+        <h4>${zone_titre()}</h4>
         <p>Saisissez votre prénom et le code d'accès du DAC (le même que pour le tableau de bord).</p>
         <label>Prénom <input id="mc-prenom" autocomplete="given-name" required></label>
         <label>Code d'accès <input id="mc-code" type="password" autocomplete="current-password" required></label>
@@ -150,6 +165,8 @@
         <p class="mc-msg" id="mc-login-msg"></p>
       </form></div>`;
   }
+
+  function zone_titre() { return 'Réservé à l’équipe du DAC'; }
 
   function brancherConnexion(zone) {
     const f = document.getElementById('mc-login');
@@ -247,13 +264,24 @@
     const brouillon = lireBrouillon('fiche-' + id);
     const m = Object.assign({}, base, (erreur && brouillon) ? brouillon : {});
     const v = k => m[F(k)] || '';
+    // Valeurs par défaut : pour une structure, ce qui est déjà connu dans l'application
+    const st = meta.struct || {};
+    const defaut = meta.cpts
+      ? { secteur: meta.territoire || '', missions: MISSIONS_SOCLES }
+      : { public: st.public_cible || '', criteres: st.criteres || '', qui: st.mode_acces || '',
+          missions: [st.role, st.description].filter(Boolean).join('\n'), autre: st.contact || '' };
     const val = {
-      statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse'), public: v('Public concerné'),
-      tel: v('Téléphone'), mail: v('E-mail'), site: v('Site internet'),
-      secteur: v("Secteur d'intervention") || meta.territoire || '', missions: v('Missions') || MISSIONS_SOCLES,
-      qui: v('Qui peut solliciter la CPTS'), horaires: v('Horaires'), equipe: v('Équipe'),
+      statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse'), public: v('Public concerné') || defaut.public || '',
+      tel: v('Téléphone'), mail: v('E-mail'), site: v('Site internet'), autre: v('Autre contact') || defaut.autre || '',
+      secteur: v("Secteur d'intervention") || defaut.secteur || '', missions: v('Missions') || defaut.missions || '',
+      criteres: v("Critères d'accès") || defaut.criteres || '',
+      qui: v('Qui peut solliciter la CPTS') || defaut.qui || '', horaires: v('Horaires'), equipe: v('Équipe'),
       partenaires: v('Partenaires relais'), dac: v('Lien avec le DAC')
     };
+    const L = meta.cpts
+      ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions de la CPTS' }
+      : { sur: String(meta.type || 'Structure').toUpperCase(), sous: st.categorie || meta.sous || '', missions: 'Rôle et missions', qui: "MODE D'ACCÈS — QUI PEUT ORIENTER ?", quiPh: 'Ex. : sur orientation du médecin traitant…', actions: '' };
+    const STATUTS_MEMO = statutsMemo();
     const lignes = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
     const vide = '<span class="mf-vide">À compléter</span>';
     const puces = (t, cls) => lignes(t).length ? `<ul class="${cls || 'mf-puces'}">${lignes(t).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : vide;
@@ -261,14 +289,15 @@
       ? `<textarea class="mf-input" data-k="${k}" rows="${rows || 2}" placeholder="${esc(ph || 'Une information par ligne')}">${esc(t)}</textarea>`
       : null;
     const ligne1 = (k, t, ph) => edition ? `<input class="mf-input" data-k="${k}" value="${esc(t)}" placeholder="${esc(ph || '')}">` : null;
-    const badge = `<span class="mf-statut mf-st-${STATUTS_MEMO.indexOf(val.statut)}">${esc(val.statut)}</span>`;
+    const niv = niveauStatut(val.statut);
+    const badge = `<span class="mf-statut mf-st-${niv}">${niv === 2 ? '✓ ' : ''}${esc(val.statut)}${niv === 2 ? '' : ' — non vérifié'}</span>`;
 
     zone.innerHTML = `<div class="mf-wrap"><div class="mf-page" id="mf-page">
       ${erreur ? `<p class="mc-alerte">La base n'a pas pu être lue (${esc(erreur.message)}).</p>` : ''}
       <div class="mf-haut">
         <div>
-          <div class="mf-sur">COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ <span>• BASSIN TOULON</span></div>
-          <div class="mf-sous">L'offre de services des acteurs de la ville</div>
+          <div class="mf-sur">${esc(L.sur)} <span>• BASSIN TOULON</span></div>
+          <div class="mf-sous">${esc(L.sous)}</div>
           <h2 class="mf-titre">${esc(meta.nom)}</h2>
           <div class="mf-porteuse">${ligne1('porteuse', val.porteuse, 'Ex. : association loi 1901, siège à…') || esc(val.porteuse) || vide}</div>
         </div>
@@ -279,18 +308,19 @@
       <div class="mf-infos">
         <div class="mf-case"><b>PUBLIC CONCERNÉ</b>${champ('public', val.public, 2, 'Ex. : toute la population du territoire') || (val.public ? esc(val.public) : vide)}</div>
         <div class="mf-case"><b>CONTACT</b>${edition
-          ? `${ligne1('tel', val.tel, 'Téléphone')}${ligne1('mail', val.mail, 'E-mail')}${ligne1('site', val.site, 'Site internet')}`
-          : (val.tel || val.mail || val.site ? `${val.tel ? `<div>📞 ${esc(val.tel)}</div>` : ''}${val.mail ? `<div>✉ ${esc(val.mail)}</div>` : ''}${val.site ? `<div>🌐 ${esc(val.site)}</div>` : ''}` : vide)}</div>
+          ? `${ligne1('tel', val.tel, 'Téléphone')}${ligne1('mail', val.mail, 'E-mail')}${ligne1('site', val.site, 'Site internet')}${ligne1('autre', val.autre, 'Autre contact, lieu…')}`
+          : (val.tel || val.mail || val.site || val.autre ? `${val.tel ? `<div>📞 ${esc(val.tel)}</div>` : ''}${val.mail ? `<div>✉ ${esc(val.mail)}</div>` : ''}${val.site ? `<div>🌐 ${esc(val.site)}</div>` : ''}${val.autre ? `<div>${esc(val.autre)}</div>` : ''}` : vide)}</div>
         <div class="mf-case"><b>SECTEUR D'INTERVENTION</b>${champ('secteur', val.secteur, 2) || esc(val.secteur) || vide}</div>
       </div>
       <div class="mf-corps">
         <div class="mf-gauche">
-          <h3>Les missions de la CPTS</h3>
+          <h3>${esc(L.missions)}</h3>
           ${edition ? champ('missions', val.missions, 6, 'Une mission par ligne') : (lignes(val.missions).length ? `<ol class="mf-etapes">${lignes(val.missions).map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : vide)}
           <div class="mf-relais"><b>PARTENAIRES RELAIS</b>${champ('partenaires', val.partenaires, 3) || puces(val.partenaires, 'mf-fleches')}</div>
         </div>
         <div class="mf-droite">
-          <div class="mf-bloc mf-rose"><b>QUI PEUT SOLLICITER LA CPTS ?</b>${champ('qui', val.qui, 3, 'Ex. : médecins, IDEL, patients…') || puces(val.qui)}</div>
+          <div class="mf-bloc mf-rose"><b>${esc(L.qui)}</b>${champ('qui', val.qui, 3, L.quiPh) || puces(val.qui)}</div>
+          ${meta.cpts ? '' : `<div class="mf-bloc mf-rose"><b>CRITÈRES D'ACCÈS</b>${champ('criteres', val.criteres, 3) || puces(val.criteres)}</div>`}
           <div class="mf-bloc mf-bleu"><b>HORAIRES</b>${champ('horaires', val.horaires, 2) || (val.horaires ? esc(val.horaires).replace(/\n/g, '<br>') : vide)}</div>
           <div class="mf-bloc mf-bleu mf-large"><b>COMPOSITION DE L'ÉQUIPE</b>${champ('equipe', val.equipe, 3, 'Ex. : président(e), coordinateur(trice)…') || puces(val.equipe)}</div>
           <div class="mf-bloc mf-jaune mf-large"><b>LIEN AVEC LE DAC</b>${champ('dac', val.dac, 3, 'Ex. : situations adressées au DAC, réunions communes…') || puces(val.dac)}</div>
@@ -300,7 +330,7 @@
     <div class="mc-pied mf-pied">
       ${edition
         ? `<button type="button" class="mc-btn mc-btn-main" id="mf-save">Enregistrer le mémo</button><button type="button" class="mc-btn" id="mf-annuler">Annuler</button>`
-        : `<button type="button" class="mc-btn mc-btn-main" id="mf-actions">Actions de la CPTS</button><button type="button" class="mc-btn" id="mf-edit">Modifier le mémo</button><button type="button" class="mc-btn" id="mf-print">Imprimer le mémo</button>`}
+        : `${L.actions ? `<button type="button" class="mc-btn mc-btn-main" id="mf-actions">${L.actions}</button>` : ''}<button type="button" class="mc-btn${L.actions ? '' : ' mc-btn-main'}" id="mf-edit">Modifier le mémo${code() ? '' : ' (DAC)'}</button><button type="button" class="mc-btn" id="mf-print">Imprimer le mémo</button>`}
       <span class="mc-msg" id="mf-msg">${base['Date'] ? 'Dernière mise à jour : ' + esc(base['Date']) + (base['Mis à jour par'] ? ' par ' + esc(base['Mis à jour par']) : '') : ''}</span>
     </div></div>`;
 
@@ -308,7 +338,7 @@
     if (edition) {
       const lire = () => {
         const c = { [COL_NOM]: meta.nom };
-        const map = { statut: 'Statut', porteuse: 'Structure porteuse', public: 'Public concerné', tel: 'Téléphone', mail: 'E-mail', site: 'Site internet', secteur: "Secteur d'intervention", missions: 'Missions', qui: 'Qui peut solliciter la CPTS', horaires: 'Horaires', equipe: 'Équipe', partenaires: 'Partenaires relais', dac: 'Lien avec le DAC' };
+        const map = { statut: 'Statut', porteuse: 'Structure porteuse', public: 'Public concerné', tel: 'Téléphone', mail: 'E-mail', site: 'Site internet', autre: 'Autre contact', secteur: "Secteur d'intervention", missions: 'Missions', criteres: "Critères d'accès", qui: 'Qui peut solliciter la CPTS', horaires: 'Horaires', equipe: 'Équipe', partenaires: 'Partenaires relais', dac: 'Lien avec le DAC' };
         zone.querySelectorAll('.mf-input[data-k]').forEach(i => { c[F(map[i.dataset.k])] = i.value.trim(); });
         return c;
       };
@@ -321,8 +351,8 @@
         catch (err) { ecrireBrouillon('fiche-' + id, c); msg.textContent = 'Non enregistré (' + err.message + '). Le brouillon reste sur cet ordinateur.'; }
       };
     } else {
-      $('mf-edit').onclick = () => remplirFiche(zone, null, true);
-      $('mf-actions').onclick = () => { titreCpts('actions'); afficher(zone, 'actions'); };
+      $('mf-edit').onclick = () => afficher(zone, 'fiche-edition');
+      if ($('mf-actions')) $('mf-actions').onclick = () => { titreCpts('actions'); afficher(zone, 'actions'); };
       $('mf-print').onclick = () => imprimerFiche();
     }
   }
@@ -391,6 +421,15 @@
     const sub = document.getElementById('cpts-s-header-sub');
     if (sub && /Cliquez/.test(sub.textContent)) sub.textContent = 'Cliquez sur une CPTS pour ouvrir son mémo DAC';
   }
+  // Mémo DAC d'une structure sans flyer officiel, affiché dans la zone donnée (fenêtre « Mémo DAC » d'app.js)
+  // ficheMemo(zone, { id, nom, type, struct })
+  function ficheMemo(zone, o) {
+    o = o || {};
+    courant = o.id;
+    meta = { id: o.id, nom: o.nom || o.id, sous: '', qui: 'la structure', cpts: false, type: o.type || '', struct: o.struct || {} };
+    afficher(zone, 'fiche');
+  }
+  window.ficheMemo = ficheMemo;
   window.openMemo = openMemo;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else brancher();
 })();

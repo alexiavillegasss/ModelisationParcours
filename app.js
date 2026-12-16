@@ -669,17 +669,22 @@ function openStructureFlyer(idOrStruct, card) {
       structFlyerBtn.href = '#';
     }
   }
+  // Identifiant de l'acteur pour les mémos et actions (onglet « Mémos CPTS » du Google Sheet) :
+  // l'identifiant de la base (A…) si la case y est reliée, sinon « struct-<identifiant de la case> »
+  const memoInfo = card && window.reglages && window.reglages.retrouver ? window.reglages.retrouver(card) : null;
+  const memoId = memoInfo && String(memoInfo.id)[0] === 'A' ? memoInfo.id : (id ? 'struct-' + id : null);
+  const memoType = String((memoInfo && memoInfo.type) || '');
+  const memoNom = (memoInfo && memoInfo.nom) || (struct && struct.nom) || title;
   // Bouton « Actions de la structure / du dispositif » (fiche de suivi du DAC, memo.js)
   const actionsBtn = document.getElementById('pdf-modal-actions');
   if (actionsBtn) {
-    const info = card && window.reglages && window.reglages.retrouver ? window.reglages.retrouver(card) : null;
-    if (info && String(info.id)[0] === 'A' && window.openMemo) {
-      const type = String(info.type || '');
+    if (memoId && window.openMemo) {
+      const type = memoType;
       actionsBtn.textContent = /dispositif/i.test(type) ? 'Actions du dispositif' : /unit|p[oô]le/i.test(type) ? "Actions de l'unité" : /professionnel/i.test(type) ? 'Actions du professionnel' : 'Actions de la structure';
       actionsBtn.style.display = 'inline-flex';
       actionsBtn.onclick = () => {
         document.getElementById('pdf-modal').classList.remove('open');
-        window.openMemo(info.id, { nom: info.nom || title, type: type, sous: type });
+        window.openMemo(memoId, { nom: memoNom, type: type, sous: type });
       };
     } else {
       actionsBtn.style.display = 'none';
@@ -693,7 +698,12 @@ function openStructureFlyer(idOrStruct, card) {
     if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
     if (img) { img.style.display = 'none'; img.src = ''; }
     if (tabsContainer) { tabsContainer.style.display = 'none'; tabsContainer.innerHTML = ''; }
-    if (noFlyerEl) {
+    if (noFlyerEl && memoId && window.ficheMemo) {
+      // Pas de flyer officiel : Mémo DAC modifiable par le DAC, avec son état de vérification (memo.js)
+      noFlyerEl.style.display = 'block';
+      noFlyerEl.innerHTML = '<div class="memo-dans-modale"></div>';
+      window.ficheMemo(noFlyerEl.firstChild, { id: memoId, nom: memoNom, type: memoType || 'Structure', struct: struct || {} });
+    } else if (noFlyerEl) {
       noFlyerEl.style.display = 'flex';
       if (struct && (struct.description || struct.role)) {
         noFlyerEl.innerHTML = `

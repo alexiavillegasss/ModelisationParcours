@@ -45,11 +45,14 @@ function doGet(e) {
       case 'memos':
         verifierCode(p.code);
         return json({ ok: true, memos: lireMemos() });
+      case 'memos-publics':
+        // Sans code : uniquement les Mémos DAC validés (fiches de présentation, pas les Actions)
+        return json({ ok: true, memos: lireMemosPublics() });
       case 'test':
         verifierCode(p.code);
         return json({ ok: true, message: 'Le pont fonctionne et le code est bon.' });
       default:
-        return json({ ok: true, message: 'Pont Parcours PA – DAC Var Ouest. Actions : lire, base, propositions, memos, test.' });
+        return json({ ok: true, message: 'Pont Parcours PA – DAC Var Ouest. Actions : lire, base, propositions, memos, memos-publics, test.' });
     }
   } catch (err) {
     return json({ ok: false, erreur: String(err.message || err) });
@@ -189,6 +192,17 @@ function lireMemos() {
   const feuille = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_MEMOS);
   if (!feuille) return [];
   return lireLignes(feuille);
+}
+
+// Mémos DAC validés, lisibles par tous les professionnels : seulement les colonnes « Mémo – … »
+function lireMemosPublics() {
+  return lireMemos()
+    .filter(m => /^Validé/.test(String(m['Mémo – Statut'] || '')))
+    .map(m => {
+      const o = { 'Identifiant CPTS': m['Identifiant CPTS'], 'Nom (CPTS ou structure)': m['Nom (CPTS ou structure)'] };
+      Object.keys(m).forEach(k => { if (k.indexOf('Mémo – ') === 0) o[k] = m[k]; });
+      return o;
+    });
 }
 
 // Enregistre le mémo d'une CPTS : { cpts: 'cpts-lsto', valideur, champs: { 'Les plus du territoire': '...', ... } }
