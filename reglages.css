@@ -104,3 +104,9 @@ html body.legende-en-bande.mode-synthetic-view .top-persistent-legend { display:
 body.mode-synthetic-view .top-persistent-legend .legend-chip,
 body.mode-synthetic-view .top-persistent-legend .legend-strip-title { display: none !important; }
 body.mode-synthetic-view .bassin-choix { border-right: none; }
+
+/* Cartes CPTS / CLIC : territoires hors du bassin choisi = non cliquables (bassin.js) */
+.hors-bassin { pointer-events: none !important; cursor: default !important; }
+.cpts-s-zone.hors-bassin[class*="-leg"] { background: rgba(255, 255, 255, .65) !important; }
+.clic-zone.hors-bassin { fill: rgba(255, 255, 255, .6) !important; stroke: none !important; }
+.clic-btn.hors-bassin { opacity: .4; }

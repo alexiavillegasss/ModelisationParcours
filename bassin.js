@@ -40,6 +40,59 @@
     return BASSINS.map(b => norm(b.id)).filter(b => t.indexOf(b) !== -1);
   }
 
+  // ---- Cartes des CPTS et des CLIC : seuls les territoires du bassin choisi sont cliquables ----
+  // Bassin(s) de chaque CPTS / CLIC (à corriger ici si besoin).
+  // Repères : onglet « Territoires » du Google Sheet (commune -> bassin hospitalier).
+  const BASSINS_CARTES = {
+    // CPTS
+    'cpts-toulon-littoral': ['Toulon'],
+    'cpts-vallee-gapeau': ['Toulon'],
+    'cpts-var-provence-med': ['Toulon', 'Hyères'], // La Garde, Le Pradet, La Valette (Toulon) + La Crau, Carqueiranne (Hyères)
+    'cpts-lsto': ['La Seyne', 'Toulon'],           // La Seyne, Saint-Mandrier, Ollioules + Toulon ouest
+    'cpts-var-ouest': ['La Seyne'],                // Bandol, Sanary, Six-Fours, Saint-Cyr… (à confirmer)
+    // CLIC
+    'ccas-toulon': ['Toulon'],
+    'clic-coudon': ['Toulon'],
+    'clic-vallee-gapeau': ['Toulon'],
+    'ccas-la-seyne': ['La Seyne'],
+    'clic-hadage': ['Hyères'],
+    'clic-provence-verte': ['Brignoles']
+  };
+  function dansLeBassin(id) {
+    const b = BASSINS_CARTES[id];
+    return !b || b.indexOf(courant) !== -1;
+  }
+  function appliquerCartes() {
+    const nom = (BASSINS.find(b => b.id === courant) || {}).nom;
+    document.querySelectorAll('[data-cpts], [data-clic]').forEach(z => {
+      const id = z.dataset.cpts || z.dataset.clic;
+      const hors = !dansLeBassin(id);
+      z.classList.toggle('hors-bassin', hors);
+      if (z.tagName === 'BUTTON') z.disabled = hors;
+      if (hors) { z.setAttribute('aria-disabled', 'true'); z.dataset.titreHors = 'Hors du bassin de ' + nom; }
+      else { z.removeAttribute('aria-disabled'); }
+      // infobulle : le <title> des zones SVG, l'attribut title des autres
+      const t = z.querySelector && z.querySelector('title');
+      if (t) { if (!t.dataset.orig) t.dataset.orig = t.textContent; t.textContent = hors ? t.dataset.orig + ' — hors du bassin de ' + nom : t.dataset.orig; }
+      else if (z.title !== undefined) { if (z.dataset.titleOrig === undefined) z.dataset.titleOrig = z.title || ''; z.title = hors ? 'Hors du bassin de ' + nom : z.dataset.titleOrig; }
+    });
+  }
+
+  // On réapplique à chaque ouverture des cartes (elles sont construites à la demande)
+  function surveiller(nomFn) {
+    const f = window[nomFn];
+    if (typeof f !== 'function' || f.__bassin) return;
+    const g = function () { const r = f.apply(this, arguments); appliquerCartes(); return r; };
+    g.__bassin = true;
+    window[nomFn] = g;
+  }
+  // Un clic sur une zone hors bassin ne fait rien (filet de sécurité en plus du CSS)
+  document.addEventListener('click', e => {
+    const z = e.target.closest && e.target.closest('.hors-bassin');
+    if (z) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  window.bassinCartes = BASSINS_CARTES;
+
   function appliquer() {
     const idx = window.BDD && window.BDD.idx;
     const cible = norm(courant);
@@ -63,6 +116,7 @@
         (idx ? '' : ' <i>(La base n’a pas pu être lue : toutes les cases sont affichées.)</i>');
     }
     document.querySelectorAll('.bassin-btn').forEach(b => b.classList.toggle('actif', b.dataset.bassin === courant));
+    appliquerCartes();
   }
 
   function choisir(id) {
@@ -94,6 +148,8 @@
   function init() {
     construire();
     appliquer();
+    ['openCptsMapModal', 'openClicMapModal', 'backToCptsMap'].forEach(surveiller);
+    setTimeout(() => ['openCptsMapModal', 'openClicMapModal', 'backToCptsMap'].forEach(surveiller), 1000);
     // la base arrive quelques secondes après l'ouverture (base-live.js) : on réapplique
     [1500, 4000, 6500].forEach(t => setTimeout(appliquer, t));
   }
