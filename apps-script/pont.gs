@@ -26,7 +26,8 @@ const ONGLETS = {
   'Articulations': 'L'
 };
 const ONGLET_PROPOSITIONS = 'Propositions';
-const STATUTS_VISIBLES = ['Validé'];
+// « À vérifier » : acteurs trouvés par recherche pour les autres bassins, affichés en pointillés
+const STATUTS_VISIBLES = ['Validé', 'À vérifier'];
 const ONGLET_MEMOS = 'Mémos CPTS';
 
 /** Lecture (GET) : ?action=lire  |  ?action=propositions&code=...  |  ?action=base&code=... */

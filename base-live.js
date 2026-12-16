@@ -114,6 +114,7 @@
       const nouvelle = voisine.cloneNode(false);
       nouvelle.removeAttribute('id');
       nouvelle.dataset.bddId = idEl;
+      nouvelle.dataset.id = 'bdd-' + idEl; // sinon la case ouvrirait le flyer de sa voisine
       nouvelle.dataset.bddReponse = rep.ID;
       nouvelle.classList.add('bdd-ajout');
       nouvelle.textContent = String(el['Libellé sur les planches'] || el.Sigle || el.Nom || idEl).trim();
@@ -132,6 +133,7 @@
       appliquerCases(base, idx);
       ajouterReponses(base, idx);
       if (window.appliquerDispositifs) window.appliquerDispositifs();
+      if (window.appliquerBassin) window.appliquerBassin();
     };
     appliquer();
     // les copies faites au chargement (Relais à domicile…) sont reprises ensuite

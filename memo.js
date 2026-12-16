@@ -302,7 +302,7 @@
       ${erreur ? `<p class="mc-alerte">La base n'a pas pu être lue (${esc(erreur.message)}).</p>` : ''}
       <div class="mf-haut">
         <div>
-          <div class="mf-sur">${esc(L.sur)} <span>• BASSIN TOULON</span></div>
+          <div class="mf-sur">${esc(L.sur)} <span>• BASSIN ${esc(String(window.bassinNom ? window.bassinNom() : 'Toulon').toUpperCase())}</span></div>
           <div class="mf-sous">${esc(L.sous)}</div>
           <h2 class="mf-titre">${esc(meta.nom)}</h2>
           <div class="mf-porteuse">${ligne1('porteuse', val.porteuse, 'Ex. : association loi 1901, siège à…') || esc(val.porteuse) || vide}</div>

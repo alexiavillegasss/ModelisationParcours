@@ -86,3 +86,21 @@ body.mode-reglages .block-besoin .sch-card { position: relative; }
 .rg-filiation { font-size: 12.5px; color: #334155; margin: -2px 0 10px; }
 .rg-btn-actions { margin-left: auto; font: 600 13px "Open Sans", sans-serif; padding: 7px 14px; min-height: 36px; border-radius: 8px; border: none; background: #3766AE; color: #fff; cursor: pointer; }
 .rg-btn-actions:hover { background: #2c5594; }
+
+/* ===== Bassin hospitalier (bassin.js) ===== */
+.block-besoin .sch-card.bassin-masque { display: none !important; }
+.block-besoin .sch-card.bdd-a-verifier { outline: 2px dashed #F8B52F !important; outline-offset: 1px; }
+.bassin-choix { display: inline-flex; align-items: center; gap: 4px; margin-right: 14px; padding-right: 14px; border-right: 1px solid #d5deec; flex-wrap: wrap; }
+.bassin-titre { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #3766AE; margin-right: 2px; }
+.bassin-btn { font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 14px; border: 1px solid #c7d3e3; background: #fff; color: #1E2A44; cursor: pointer; }
+.bassin-btn:hover:not(:disabled) { border-color: #3766AE; color: #3766AE; }
+.bassin-btn.actif { background: #3766AE; border-color: #3766AE; color: #fff; }
+.bassin-btn:disabled { opacity: .5; cursor: not-allowed; }
+.bassin-btn small { font-size: 10px; font-weight: 400; }
+.bassin-bandeau { background: #fef5df; color: #5c4300; font-size: 13px; padding: 6px 16px; text-align: center; border-bottom: 1px solid #f3dca0; }
+.bassin-exemple { outline: 2px dashed #F8B52F; padding: 0 4px; border-radius: 3px; }
+/* En vue d'ensemble, la bande reste visible pour le choix du bassin, sans les pastilles de légende */
+html body.legende-en-bande.mode-synthetic-view .top-persistent-legend { display: block !important; }
+body.mode-synthetic-view .top-persistent-legend .legend-chip,
+body.mode-synthetic-view .top-persistent-legend .legend-strip-title { display: none !important; }
+body.mode-synthetic-view .bassin-choix { border-right: none; }

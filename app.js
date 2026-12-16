@@ -680,6 +680,12 @@ function openStructureFlyer(idOrStruct, card) {
   const memoId = memoInfo && String(memoInfo.id)[0] === 'A' ? memoInfo.id : (id ? 'struct-' + id : null);
   const memoType = String((memoInfo && memoInfo.type) || '');
   const memoNom = (memoInfo && memoInfo.nom) || (struct && struct.nom) || title;
+  // Case ajoutée depuis la base (pas de fiche dans l'application) : on reprend les infos de la base
+  const ligneBdd = window.BDD && memoId ? window.BDD.idx[memoId] : null;
+  const structMemo = struct || (ligneBdd ? {
+    nom: ligneBdd.Nom, sigle: ligneBdd.Sigle, description: ligneBdd.Description, public_cible: ligneBdd['Public cible'],
+    criteres: ligneBdd["Critères d'accès"], contact: ligneBdd['Contact / site'], secteur: ligneBdd['Communes couvertes']
+  } : null);
   // Bouton « Actions de la structure / du dispositif » (fiche de suivi du DAC, memo.js)
   const actionsBtn = document.getElementById('pdf-modal-actions');
   if (actionsBtn) {
@@ -707,7 +713,7 @@ function openStructureFlyer(idOrStruct, card) {
       // Pas de flyer officiel : Mémo DAC modifiable par le DAC, avec son état de vérification (memo.js)
       noFlyerEl.style.display = 'block';
       noFlyerEl.innerHTML = '<div class="memo-dans-modale"></div>';
-      window.ficheMemo(noFlyerEl.firstChild, { id: memoId, nom: memoNom, type: memoType || 'Structure', struct: struct || {} });
+      window.ficheMemo(noFlyerEl.firstChild, { id: memoId, nom: memoNom, type: memoType || 'Structure', struct: structMemo || {} });
     } else if (noFlyerEl) {
       noFlyerEl.style.display = 'flex';
       if (struct && (struct.description || struct.role)) {
