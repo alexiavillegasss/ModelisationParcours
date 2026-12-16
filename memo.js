@@ -280,7 +280,7 @@
       statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse'), public: v('Public concerné') || defaut.public || '',
       tel: v('Téléphone'), mail: v('E-mail'), site: v('Site internet'), autre: v('Autre contact') || defaut.autre || '',
       secteur: v("Secteur d'intervention") || defaut.secteur || '', missions: v('Missions') || defaut.missions || '',
-      criteres: v("Critères d'accès") || defaut.criteres || '',
+      criteres: v("Critères d'accès") || defaut.criteres || '', niveau: v('Niveau du CLIC'),
       qui: v('Qui peut solliciter la CPTS') || defaut.qui || '', horaires: v('Horaires'), equipe: v('Équipe'),
       partenaires: v('Partenaires relais'), dac: v('Lien avec le DAC')
     };
@@ -326,7 +326,9 @@
         </div>
         <div class="mf-droite">
           <div class="mf-bloc mf-rose"><b>${esc(L.qui)}</b>${champ('qui', val.qui, 3, L.quiPh) || puces(val.qui)}</div>
-          ${meta.cpts ? '' : `<div class="mf-bloc mf-rose"><b>CRITÈRES D'ACCÈS</b>${champ('criteres', val.criteres, 3) || puces(val.criteres)}</div>`}
+          ${meta.cpts ? '' : meta.type === 'CLIC'
+            ? `<div class="mf-bloc mf-rose"><b>NIVEAU DU CLIC</b>${champ('niveau', val.niveau, 2, 'Ex. : niveau 3') || puces(val.niveau)}</div>`
+            : `<div class="mf-bloc mf-rose"><b>CRITÈRES D'ACCÈS</b>${champ('criteres', val.criteres, 3) || puces(val.criteres)}</div>`}
           <div class="mf-bloc mf-bleu"><b>HORAIRES</b>${champ('horaires', val.horaires, 2) || (val.horaires ? esc(val.horaires).replace(/\n/g, '<br>') : vide)}</div>
           <div class="mf-bloc mf-bleu mf-large"><b>COMPOSITION DE L'ÉQUIPE</b>${champ('equipe', val.equipe, 3, 'Ex. : président(e), coordinateur(trice)…') || puces(val.equipe)}</div>
           <div class="mf-bloc mf-jaune mf-large"><b>LIEN AVEC LE DAC</b>${champ('dac', val.dac, 3, 'Ex. : situations adressées au DAC, réunions communes…') || puces(val.dac)}</div>
@@ -344,7 +346,7 @@
     if (edition) {
       const lire = () => {
         const c = { [COL_NOM]: meta.nom };
-        const map = { statut: 'Statut', porteuse: 'Structure porteuse', public: 'Public concerné', tel: 'Téléphone', mail: 'E-mail', site: 'Site internet', autre: 'Autre contact', secteur: "Secteur d'intervention", missions: 'Missions', criteres: "Critères d'accès", qui: 'Qui peut solliciter la CPTS', horaires: 'Horaires', equipe: 'Équipe', partenaires: 'Partenaires relais', dac: 'Lien avec le DAC' };
+        const map = { statut: 'Statut', porteuse: 'Structure porteuse', public: 'Public concerné', tel: 'Téléphone', mail: 'E-mail', site: 'Site internet', autre: 'Autre contact', secteur: "Secteur d'intervention", missions: 'Missions', criteres: "Critères d'accès", niveau: 'Niveau du CLIC', qui: 'Qui peut solliciter la CPTS', horaires: 'Horaires', equipe: 'Équipe', partenaires: 'Partenaires relais', dac: 'Lien avec le DAC' };
         zone.querySelectorAll('.mf-input[data-k]').forEach(i => { c[F(map[i.dataset.k])] = i.value.trim(); });
         return c;
       };
