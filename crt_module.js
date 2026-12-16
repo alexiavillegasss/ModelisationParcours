@@ -401,9 +401,10 @@ function openStructureMemoDac(idOrStruct, card) {
   // Si c'est un CRT
   const isCrt = (id && id.startsWith('crt')) || (window.STRUCTURE_DOC_MAPPING && window.STRUCTURE_DOC_MAPPING[id] === 'CRT_MAP');
   if (isCrt) {
-    // Par défaut, ouvrir Mar Vivo (ou le CRT spécifique)
-    let crtKey = (id && CRT_DATA_OFFICIAL[id]) ? id : 'crt-mar-vivo';
-    openCrtFlyer(crtKey);
+    // CRT précis et dans le bassin choisi : son flyer ; sinon la carte des CRT (territoires du bassin cliquables)
+    const dansBassin = k => !window.dansLeBassin || window.dansLeBassin(k);
+    if (id && CRT_DATA_OFFICIAL[id] && dansBassin(id)) openCrtFlyer(id);
+    else openCrtMapModal();
     return;
   }
 

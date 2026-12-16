@@ -50,6 +50,10 @@
     'cpts-var-provence-med': ['Toulon', 'Hyères'], // La Garde, Le Pradet, La Valette (Toulon) + La Crau, Carqueiranne (Hyères)
     'cpts-lsto': ['La Seyne', 'Toulon'],           // La Seyne, Saint-Mandrier, Ollioules + Toulon ouest
     'cpts-var-ouest': ['La Seyne'],                // Bandol, Sanary, Six-Fours, Saint-Cyr… (à confirmer)
+    // CRT (centres de ressources territoriaux)
+    'crt-chits': ['Toulon'],      // CRT Clémenceau (CHITS, Toulon Métropole)
+    'crt-felix-pey': ['Toulon'],  // Vallée du Gapeau
+    'crt-mar-vivo': ['La Seyne'], // La Seyne, Six-Fours…
     // CLIC
     'ccas-toulon': ['Toulon'],
     'clic-coudon': ['Toulon'],
@@ -64,8 +68,8 @@
   }
   function appliquerCartes() {
     const nom = (BASSINS.find(b => b.id === courant) || {}).nom;
-    document.querySelectorAll('[data-cpts], [data-clic]').forEach(z => {
-      const id = z.dataset.cpts || z.dataset.clic;
+    document.querySelectorAll('[data-cpts], [data-clic], [data-crt]').forEach(z => {
+      const id = z.dataset.cpts || z.dataset.clic || z.dataset.crt;
       const hors = !dansLeBassin(id);
       z.classList.toggle('hors-bassin', hors);
       if (z.tagName === 'BUTTON') z.disabled = hors;
@@ -92,6 +96,7 @@
     if (z) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   window.bassinCartes = BASSINS_CARTES;
+  window.dansLeBassin = dansLeBassin;
 
   function appliquer() {
     const idx = window.BDD && window.BDD.idx;
@@ -148,8 +153,8 @@
   function init() {
     construire();
     appliquer();
-    ['openCptsMapModal', 'openClicMapModal', 'backToCptsMap'].forEach(surveiller);
-    setTimeout(() => ['openCptsMapModal', 'openClicMapModal', 'backToCptsMap'].forEach(surveiller), 1000);
+    ['openCptsMapModal', 'openClicMapModal', 'backToCptsMap', 'openCrtMapModal', 'openCrtFlyer'].forEach(surveiller);
+    setTimeout(() => ['openCptsMapModal', 'openClicMapModal', 'backToCptsMap', 'openCrtMapModal', 'openCrtFlyer'].forEach(surveiller), 1000);
     // la base arrive quelques secondes après l'ouverture (base-live.js) : on réapplique
     [1500, 4000, 6500].forEach(t => setTimeout(appliquer, t));
   }
