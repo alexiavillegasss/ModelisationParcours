@@ -24,7 +24,8 @@
     besoins: '.b5-crit, .b1-crit, .b4-profil-col',
     acteurs: '.b5-ch-pill, .b1-ch-pill, .b4-hdr-pill',
     bandeaux: '.theme-repliable.theme-replie > .b5-section-bar, .theme-repliable.theme-replie > .b1-section-bar',
-    carte: '.sch-card'
+    carte: '.sch-card',
+    cpts: '.sch-card[data-id^="cpts"]'
   };
   const ZOOM_LECTURE = 0.9; // zoom utilisé pour montrer les besoins, les étapes, les structures
 
@@ -93,6 +94,14 @@
     if (themeOuvert && themeOuvert.closest('.theme-repliable') && !themeOuvert.closest('.theme-replie')) themeOuvert.click();
     themeOuvert = null;
   }
+  // ---- Démonstration avec une CPTS : carte des CPTS puis Mémo DAC ----
+  const fermerFenetres = () => { if (window.closeCptsMapModal) window.closeCptsMapModal(); };
+  // une CPTS du bassin choisi (seules celles-ci sont cliquables sur la carte)
+  function cptsDuBassin() {
+    const ids = ['cpts-toulon-littoral', 'cpts-lsto', 'cpts-var-provence-med', 'cpts-vallee-gapeau', 'cpts-var-ouest'];
+    return ids.find(id => !window.dansLeBassin || window.dansLeBassin(id)) || ids[0];
+  }
+  const caseCpts = () => visibles(tous('cpts'))[0] || tous('cpts')[0];
   function uneStructure() {
     const els = visibles(tous('carte'));
     return els.find(e => { const r = e.getBoundingClientRect(); return r.top > 130 && r.bottom < innerHeight - 150 && r.right < innerWidth - 420; }) || els[0];
@@ -112,7 +121,7 @@
       zone: () => visibles(tous('acteurs')) },
     { titre: 'Les thématiques', texte: 'Plus bas, les <b>thématiques</b> (Alzheimer, protection juridique, soins palliatifs…) sont <b>repliées</b> pour alléger la planche. Chaque bandeau indique combien de besoins il contient.',
       siPresent: 'bandeaux',
-      avant: async () => { refermerTheme(); await zoomer(0.6); await amener(tous('bandeaux')[0], 140); },
+      avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(0.6); await amener(tous('bandeaux')[0], 140); },
       zone: () => visibles(tous('bandeaux')) },
     { titre: 'Un clic pour ouvrir', texte: 'Il suffit de <b>cliquer sur un bandeau</b> pour ouvrir la thématique : ses besoins et ses acteurs apparaissent. Un nouveau clic la referme.',
       siPresent: 'bandeaux',
@@ -121,13 +130,31 @@
         await zoomer(0.6); await amener(themeOuvert, 120);
       },
       zone: () => { const w = themeOuvert && themeOuvert.closest('.theme-repliable'); return w ? [w] : []; } },
+    { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b>. Prenons l’exemple de la <b>CPTS</b> : je clique dessus.',
+      siPresent: 'cpts', bouton: 'Cliquer sur la CPTS',
+      avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(caseCpts(), 200); },
+      zone: () => [caseCpts()].filter(Boolean) },
+    { titre: 'Une carte du territoire', texte: 'Pour les CPTS, les CLIC et les CRT, une <b>carte</b> s’ouvre : on choisit son territoire. Seuls ceux du <b>bassin hospitalier</b> choisi en haut de l’écran sont cliquables.',
+      siPresent: 'cpts', bouton: 'Ouvrir une CPTS',
+      avant: async () => { if (window.openCptsMapModal) { window.openCptsMapModal(); await attendre(700); } },
+      zone: () => [document.querySelector('#cpts-simple-modal .crt-s-box') || $('cpts-simple-modal')].filter(Boolean) },
+    { titre: 'Le Mémo DAC', texte: 'Voici le <b>Mémo DAC</b> de la CPTS : ses missions, son public, son contact, son secteur… En haut, son <b>état de vérification</b> : brouillon, à valider ou validé avec la structure.', cible: 'Pour <b>tous les professionnels</b>.',
+      siPresent: 'cpts',
+      avant: async () => { if (window.openCptsMapModal && !$('mf-page')) { window.openCptsMapModal(); await attendre(400); } if (window.openCptsFlyer) { window.openCptsFlyer(cptsDuBassin()); await attendre(1200); } },
+      zone: () => [$('mf-page')].filter(Boolean) },
+    { titre: 'Les actions', texte: 'Le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
+      siPresent: 'cpts',
+      zone: () => [$('mf-actions')].filter(Boolean) },
+    // Planche sans CPTS : on montre une structure quelconque
     { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b> : le détail de ses missions, son public, son contact…', cible: 'Pour <b>tous les professionnels</b>.',
+      siAbsent: 'cpts',
       avant: async () => { refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(tous('besoins')[0], 120); },
       zone: () => [uneStructure()].filter(Boolean) },
     { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
+      siAbsent: 'cpts',
       zone: () => [uneStructure()].filter(Boolean) },
     { titre: 'Et pour aller plus vite', texte: '« <b>Orienter par besoin</b> » vous guide pas à pas vers le bon acteur. Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !',
-      avant: async () => { refermerTheme(); await quitterPleinEcran(); },
+      avant: async () => { fermerFenetres(); refermerTheme(); await quitterPleinEcran(); },
       zone: () => [$('btn-float-wizard')].filter(Boolean) }
   ];
 
@@ -210,6 +237,7 @@
     window.removeEventListener('resize', recadrer);
     if (racine) racine.remove();
     racine = null;
+    fermerFenetres();
     refermerTheme();
     quitterPleinEcran();
   }
@@ -223,7 +251,8 @@
     ouvertParTuto = false;
     themeOuvert = null;
     // Les étapes « thématiques » n'existent que sur les planches qui en ont
-    etapes = ETAPES_PLANCHE.filter(e => !e.siPresent || (board() && board().querySelector(SEL[e.siPresent])));
+    const present = cle => !!(board() && board().querySelector(SEL[cle]));
+    etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)));
     if (!vue) {
       // Depuis la vue d'ensemble : on présente d'abord les 4 moments de vie
       etapes = [{ titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire ce schéma. Voici les <b>4 moments de vie</b> de la personne âgée. Un clic sur l’un d’eux ouvre sa planche. Je vous en ouvre une.', bouton: 'Ouvrir une planche', zone: () => [$('synth-map')].filter(Boolean) }].concat(etapes);
