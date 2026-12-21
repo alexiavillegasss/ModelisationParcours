@@ -167,7 +167,7 @@
         <p>Saisissez votre prénom et le code d'accès du DAC (le même que pour le tableau de bord).</p>
         <label>Prénom <input id="mc-prenom" autocomplete="given-name" required></label>
         <label>Code d'accès <input id="mc-code" type="password" autocomplete="current-password" required></label>
-        <button type="submit" class="mc-btn mc-btn-main">Ouvrir le mémo</button>
+        <button type="submit" class="mc-btn mc-btn-main">Se connecter</button>
         <p class="mc-msg" id="mc-login-msg"></p>
       </form></div>`;
   }

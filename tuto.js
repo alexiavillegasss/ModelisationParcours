@@ -129,6 +129,21 @@
     return ids.find(id => !window.dansLeBassin || window.dansLeBassin(id)) || ids[0];
   }
   const caseCpts = () => visibles(tous('cpts'))[0] || tous('cpts')[0];
+  // (ré)affiche le Mémo DAC de la CPTS (utile aussi quand on revient en arrière)
+  async function memoCpts() {
+    fermerOrientation();
+    if (!$('mf-page') && window.openCptsMapModal && window.openCptsFlyer) {
+      window.openCptsMapModal(); await attendre(400);
+      window.openCptsFlyer(cptsDuBassin()); await attendre(1200);
+    }
+  }
+  const fermerOrientation = () => { if (document.body.classList.contains('ob-is-open') && window.closeWizard) window.closeWizard(); };
+  const effacerParcours = () => {
+    document.querySelectorAll('.wizard-highlight').forEach(e => e.classList.remove('wizard-highlight'));
+    document.querySelectorAll('.wizard-row-highlight').forEach(e => e.classList.remove('wizard-row-highlight'));
+    const c = $('poster-canvas'); if (c) c.classList.remove('canvas-focused-mode');
+  };
+  const dansOrientation = sel => document.querySelector('#pathway-wizard ' + sel);
   function uneStructure() {
     const els = visibles(tous('carte'));
     return els.find(e => { const r = e.getBoundingClientRect(); return r.top > 130 && r.bottom < innerHeight - 150 && r.right < innerWidth - 420; }) || els[0];
@@ -174,10 +189,14 @@
         if (window.openCptsFlyer) { window.openCptsFlyer(id); await attendre(1200); }
       },
       zone: () => [$('mf-page')].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
+    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions de la CPTS »</b> ouvre la fiche de suivi : ce qui marche bien, ce qui est à améliorer, les situations de rupture, les actions décidées ensemble… Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
       siPresent: 'cpts',
-      avant: async () => { await pointer($('mf-actions')); },
-      zone: () => [$('mf-actions')].filter(Boolean) },
+      avant: async () => {
+        await memoCpts();
+        const b = $('mf-actions');
+        if (b) { await cliquerSur(b); b.click(); await attendre(700); }
+      },
+      zone: () => [document.querySelector('#cpts-s-flyer-content .mc-wrap')].filter(Boolean) },
     // Planche sans CPTS : on montre une structure quelconque
     { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b> : le détail de ses missions, son public, son contact…', cible: 'Pour <b>tous les professionnels</b>.',
       siAbsent: 'cpts',
@@ -186,9 +205,39 @@
     { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
       siAbsent: 'cpts',
       zone: () => [uneStructure()].filter(Boolean) },
-    { titre: 'Et pour aller plus vite', texte: '« <b>Orienter par besoin</b> » vous guide pas à pas vers le bon acteur. Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !',
-      avant: async () => { cacherSouris(); fermerFenetres(); refermerTheme(); await quitterPleinEcran(); },
-      zone: () => [$('btn-float-wizard')].filter(Boolean) }
+    { titre: 'Orienter par besoin', texte: 'Pour trouver le bon interlocuteur, il y a aussi « <b>Orienter par besoin</b> ». On tape un mot (chute, aidant, Alzheimer…) ou on choisit une situation.',
+      siOrientation: true,
+      avant: async () => {
+        cacherSouris(); fermerFenetres(); refermerTheme(); effacerParcours(); await quitterPleinEcran();
+        if (window.openWizard) { await cliquerSur($('btn-float-wizard')); window.openWizard(); await attendre(700); }
+      },
+      zone: () => [dansOrientation('.ob-home') || dansOrientation('.ob-screen')].filter(Boolean) },
+    { titre: 'Le besoin précis', texte: 'Après avoir choisi la situation, on précise le <b>besoin</b> de la personne.',
+      siOrientation: true,
+      avant: async () => {
+        if (!dansOrientation('.ob-home') && window.openWizard) { window.openWizard(); await attendre(600); }
+        const tuile = dansOrientation('.ob-tile');
+        if (tuile) { await cliquerSur(tuile); tuile.click(); await attendre(600); }
+      },
+      zone: () => [dansOrientation('.ob-screen')].filter(Boolean) },
+    { titre: 'Qui contacter ?', texte: 'L’outil donne les <b>structures à contacter, dans l’ordre du parcours</b>. Un clic sur l’une d’elles ouvre son Mémo DAC.',
+      siOrientation: true,
+      avant: async () => {
+        const besoin = dansOrientation('[data-sb]');
+        if (besoin) { await cliquerSur(besoin); besoin.click(); await attendre(600); }
+        else if (!dansOrientation('.ob-steps')) { /* déjà affiché ou rien à montrer */ }
+      },
+      zone: () => [dansOrientation('.ob-steps') || dansOrientation('.ob-screen')].filter(Boolean) },
+    { titre: 'Voir sur le schéma', texte: 'Le bouton « <b>Voir sur le schéma</b> » ouvre la planche et met en évidence le besoin et les structures concernées.',
+      siOrientation: true,
+      avant: async () => {
+        const b = dansOrientation('[data-action="schema"]');
+        if (b) { await cliquerSur(b); b.click(); await attendre(1600); }
+      },
+      zone: () => { const l = visibles([...document.querySelectorAll('.wizard-row-highlight')]); return l.length ? l : visibles([...document.querySelectorAll('.wizard-highlight')]); } },
+    { titre: 'À vous de jouer !', texte: 'Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !',
+      avant: async () => { cacherSouris(); fermerFenetres(); refermerTheme(); fermerOrientation(); effacerParcours(); await quitterPleinEcran(); },
+      zone: () => [$('btn-tuto')].filter(Boolean) }
   ];
 
   function union(els) {
@@ -281,7 +330,10 @@
     racine = null;
     fermerFenetres();
     refermerTheme();
-    quitterPleinEcran();
+    fermerOrientation();
+    effacerParcours();
+    const revenir = depuisSynthese;
+    quitterPleinEcran().then(() => { if (revenir && !document.body.classList.contains('mode-synthetic-view') && window.zoomOnBoard) window.zoomOnBoard('all'); });
   }
 
   function lancer() {
@@ -294,7 +346,7 @@
     themeOuvert = null;
     // Les étapes « thématiques » n'existent que sur les planches qui en ont
     const present = cle => !!(board() && board().querySelector(SEL[cle]));
-    etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)));
+    etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)) && (!e.siOrientation || (window.openWizard && $('btn-float-wizard'))));
     if (!vue) {
       // Depuis la vue d'ensemble : on présente d'abord les 4 moments de vie
       etapes = [{ titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire ce schéma. Voici les <b>4 moments de vie</b> de la personne âgée. Un clic sur l’un d’eux ouvre sa planche. Je vous en ouvre une.', bouton: 'Ouvrir une planche', zone: () => [$('synth-map')].filter(Boolean) }].concat(etapes);
