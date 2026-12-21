@@ -27,3 +27,17 @@
 .btn-actions-acteur { background: #3766AE !important; color: #fff !important; border: none !important; font-weight: 700; cursor: pointer; }
 @media (max-width: 700px) { .tuto-perso { width: 110px; } .tuto-bulle { margin-bottom: 80px; } }
 .tuto-attente .tuto-pied button { pointer-events: none; opacity: .6; }
+/* Pendant un geste du guide : l'écran est dégagé pour voir la souris */
+.tuto-attente .tuto-spot { display: none; }
+.tuto-attente .tuto-voile { background: none !important; }
+/* Souris virtuelle */
+.tuto-souris { position: fixed; left: 70%; top: 70%; z-index: 3; pointer-events: none; opacity: 0;
+  transition: left .8s cubic-bezier(.45,.05,.3,1), top .8s cubic-bezier(.45,.05,.3,1), opacity .25s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.tuto-souris.visible { opacity: 1; }
+.tuto-souris svg { display: block; transform-origin: 4px 2px; }
+.tuto-souris::before { content: ''; position: absolute; left: -14px; top: -16px; width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid #F8B52F; opacity: 0; transform: scale(.3); }
+.tuto-souris.clic::before { animation: tuto-onde .5s ease-out; }
+.tuto-souris.clic svg { animation: tuto-appui .3s ease-out; }
+@keyframes tuto-onde { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes tuto-appui { 50% { transform: scale(.82); } }

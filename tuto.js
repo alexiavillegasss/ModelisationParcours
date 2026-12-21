@@ -4,6 +4,7 @@
 // - Chaque étape éclaire une zone de l'écran (spot) et affiche une bulle.
 // - La planche s'ouvre en plein écran, puis le guide zoome sur les besoins, les étapes
 //   et les thématiques (il en ouvre une pour montrer qu'elles se déplient).
+// - Une souris virtuelle se déplace et « clique » pour montrer les gestes à faire.
 // - Pour modifier les textes : tableau ETAPES_PLANCHE ci-dessous.
 // ========================================================
 (function () {
@@ -56,6 +57,27 @@
     return mieux;
   }
 
+  // ---- Souris virtuelle : montre où l'on clique ----
+  let souris = null;
+  // Amène la souris au centre de l'élément (sans cliquer)
+  async function pointer(el) {
+    if (!racine || !el) return;
+    souris = racine.querySelector('.tuto-souris');
+    const r = el.getBoundingClientRect();
+    souris.classList.add('visible');
+    souris.style.left = (r.left + Math.min(r.width / 2, 60)) + 'px';
+    souris.style.top = (r.top + Math.min(r.height / 2, 18)) + 'px';
+    await attendre(850);               // le déplacement
+  }
+  async function cliquerSur(el) {
+    if (!racine || !el) return;
+    await pointer(el);
+    souris.classList.remove('clic'); void souris.offsetWidth;
+    souris.classList.add('clic');      // l'onde du clic
+    await attendre(450);
+  }
+  const cacherSouris = () => { const m = racine && racine.querySelector('.tuto-souris'); if (m) m.classList.remove('visible', 'clic'); };
+
   // ---- Actions sur la planche en plein écran ----
   // Quitte le plein écran ouvert par le tutoriel et revient à la vue de départ
   async function quitterPleinEcran() {
@@ -66,6 +88,11 @@
   }
   async function ouvrirPleinEcran() {
     if (!(enPleinEcran() && window.currentFocusedBoard === planche) && window.openBoardFocus) {
+      // on montre le clic : « Ouvrir » sur la vue d'ensemble, ou « Plein écran » sur la planche
+      const bouton = document.querySelector(`#synth-map [data-board="${planche}"]`) && document.body.classList.contains('mode-synthetic-view')
+        ? document.querySelector(`#synth-map [data-board="${planche}"] .open-btn, #synth-map [data-board="${planche}"]`)
+        : document.querySelector(`.btn-roof-focus[data-target="${planche}"]`);
+      await cliquerSur(bouton);
       window.openBoardFocus(planche);
       ouvertParTuto = true;
       await attendre(500);
@@ -126,24 +153,30 @@
     { titre: 'Un clic pour ouvrir', texte: 'Il suffit de <b>cliquer sur un bandeau</b> pour ouvrir la thématique : ses besoins et ses acteurs apparaissent. Un nouveau clic la referme.',
       siPresent: 'bandeaux',
       avant: async () => {
-        if (!themeOuvert) { themeOuvert = tous('bandeaux')[0] || null; if (themeOuvert) { themeOuvert.click(); await attendre(450); } }
+        if (!themeOuvert) { themeOuvert = tous('bandeaux')[0] || null; if (themeOuvert) { await cliquerSur(themeOuvert); themeOuvert.click(); await attendre(450); } }
         await zoomer(0.6); await amener(themeOuvert, 120);
       },
       zone: () => { const w = themeOuvert && themeOuvert.closest('.theme-repliable'); return w ? [w] : []; } },
     { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b>. Prenons l’exemple de la <b>CPTS</b> : je clique dessus.',
       siPresent: 'cpts', bouton: 'Cliquer sur la CPTS',
-      avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(caseCpts(), 200); },
+      avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(caseCpts(), 200); await pointer(caseCpts()); },
       zone: () => [caseCpts()].filter(Boolean) },
     { titre: 'Une carte du territoire', texte: 'Pour les CPTS, les CLIC et les CRT, une <b>carte</b> s’ouvre : on choisit son territoire. Seuls ceux du <b>bassin hospitalier</b> choisi en haut de l’écran sont cliquables.',
       siPresent: 'cpts', bouton: 'Ouvrir une CPTS',
-      avant: async () => { if (window.openCptsMapModal) { window.openCptsMapModal(); await attendre(700); } },
+      avant: async () => { if (window.openCptsMapModal) { await cliquerSur(caseCpts()); window.openCptsMapModal(); await attendre(700); } },
       zone: () => [document.querySelector('#cpts-simple-modal .crt-s-box') || $('cpts-simple-modal')].filter(Boolean) },
     { titre: 'Le Mémo DAC', texte: 'Voici le <b>Mémo DAC</b> de la CPTS : ses missions, son public, son contact, son secteur… En haut, son <b>état de vérification</b> : brouillon, à valider ou validé avec la structure.', cible: 'Pour <b>tous les professionnels</b>.',
       siPresent: 'cpts',
-      avant: async () => { if (window.openCptsMapModal && !$('mf-page')) { window.openCptsMapModal(); await attendre(400); } if (window.openCptsFlyer) { window.openCptsFlyer(cptsDuBassin()); await attendre(1200); } },
+      avant: async () => {
+        const id = cptsDuBassin();
+        if (window.openCptsMapModal && !$('mf-page')) { window.openCptsMapModal(); await attendre(400); }
+        await cliquerSur(document.querySelector(`#cpts-simple-modal .cpts-s-zone[data-cpts="${id}"]:not([class*="-leg"])`));
+        if (window.openCptsFlyer) { window.openCptsFlyer(id); await attendre(1200); }
+      },
       zone: () => [$('mf-page')].filter(Boolean) },
     { titre: 'Les actions', texte: 'Le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
       siPresent: 'cpts',
+      avant: async () => { await pointer($('mf-actions')); },
       zone: () => [$('mf-actions')].filter(Boolean) },
     // Planche sans CPTS : on montre une structure quelconque
     { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b> : le détail de ses missions, son public, son contact…', cible: 'Pour <b>tous les professionnels</b>.',
@@ -154,7 +187,7 @@
       siAbsent: 'cpts',
       zone: () => [uneStructure()].filter(Boolean) },
     { titre: 'Et pour aller plus vite', texte: '« <b>Orienter par besoin</b> » vous guide pas à pas vers le bon acteur. Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !',
-      avant: async () => { fermerFenetres(); refermerTheme(); await quitterPleinEcran(); },
+      avant: async () => { cacherSouris(); fermerFenetres(); refermerTheme(); await quitterPleinEcran(); },
       zone: () => [$('btn-float-wizard')].filter(Boolean) }
   ];
 
@@ -166,8 +199,16 @@
     };
   }
 
-  let enCours = Promise.resolve();
-  function montrer() { enCours = enCours.then(afficherEtape).catch(() => {}); return enCours; }
+  // Une étape à la fois : les clics sur « Suivant » pendant un geste du guide sont ignorés
+  let occupe = false;
+  async function montrer() {
+    if (occupe) return;
+    occupe = true;
+    if (racine) racine.classList.add('tuto-attente');
+    try { await afficherEtape(); } catch (e) { /* étape suivante quand même */ }
+    occupe = false;
+    if (racine) racine.classList.remove('tuto-attente');
+  }
   async function afficherEtape() {
     if (!racine) return;
     const e = etapes[i];
@@ -200,6 +241,7 @@
     racine.innerHTML = `
       <div class="tuto-voile"></div>
       <div class="tuto-spot"></div>
+      <div class="tuto-souris" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2 L4 20 L9 15.5 L12.5 22.5 L15.5 21 L12 14 L18.5 14 Z" fill="#fff" stroke="#1E2A44" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
       <div class="tuto-guide" role="dialog" aria-modal="true" aria-labelledby="tuto-titre">
         <div class="tuto-bulle">
           <button type="button" class="tuto-fermer" aria-label="Fermer le tutoriel">×</button>
@@ -217,8 +259,8 @@
     document.body.appendChild(racine);
     racine.querySelector('.tuto-fermer').onclick = fermer;
     racine.querySelector('.tuto-passer').onclick = fermer;
-    racine.querySelector('.tuto-prec').onclick = () => { if (i > 0) { i--; montrer(); } };
-    racine.querySelector('.tuto-suiv').onclick = () => { if (i < etapes.length - 1) { i++; montrer(); } else fermer(); };
+    racine.querySelector('.tuto-prec').onclick = () => { if (!occupe && i > 0) { i--; montrer(); } };
+    racine.querySelector('.tuto-suiv').onclick = () => { if (occupe) return; if (i < etapes.length - 1) { i++; montrer(); } else fermer(); };
     document.addEventListener('keydown', clavier);
     window.addEventListener('resize', recadrer);
   }
