@@ -129,6 +129,12 @@
     return ids.find(id => !window.dansLeBassin || window.dansLeBassin(id)) || ids[0];
   }
   const caseCpts = () => visibles(tous('cpts'))[0] || tous('cpts')[0];
+  // le besoin (colonne de gauche) de la ligne où se trouve la case CPTS
+  function besoinCpts() {
+    const c = caseCpts();
+    const ligne = c && c.closest('.b5-row, .b1-row, .rad-row');
+    return ligne ? ligne.querySelector('.b5-crit, .b1-crit') : null;
+  }
   // (ré)affiche le Mémo DAC de la CPTS (utile aussi quand on revient en arrière)
   async function memoCpts() {
     fermerOrientation();
@@ -172,7 +178,11 @@
         await zoomer(0.6); await amener(themeOuvert, 120);
       },
       zone: () => { const w = themeOuvert && themeOuvert.closest('.theme-repliable'); return w ? [w] : []; } },
-    { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b>. Prenons l’exemple de la <b>CPTS</b> : je clique dessus.',
+    { titre: 'Un exemple de besoin', texte: 'Prenons un besoin : <b>« {besoinCpts} »</b>. On lit sa ligne de gauche à droite pour trouver les acteurs qui y répondent.',
+      siPresent: 'cpts',
+      avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(besoinCpts() || caseCpts(), 200); await pointer(besoinCpts()); },
+      zone: () => [besoinCpts()].filter(Boolean) },
+    { titre: 'Le Mémo DAC', texte: 'Sur cette ligne, on trouve la <b>CPTS</b>. Un clic sur une structure ouvre son <b>Mémo DAC</b> : je clique dessus.',
       siPresent: 'cpts', bouton: 'Cliquer sur la CPTS',
       avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(caseCpts(), 200); await pointer(caseCpts()); },
       zone: () => [caseCpts()].filter(Boolean) },
@@ -269,7 +279,7 @@
     const spot = racine.querySelector('.tuto-spot');
     if (els.length) {
       const u = union(els), m = 8;
-      const l = Math.max(6, u.left - m), t = Math.max(60, u.top - m);
+      const l = Math.max(4, u.left - m), t = Math.max(4, u.top - m);
       const r = Math.min(innerWidth - 6, u.right + m), b = Math.min(innerHeight - 6, u.bottom + m);
       Object.assign(spot.style, { display: 'block', left: l + 'px', top: t + 'px', width: Math.max(0, r - l) + 'px', height: Math.max(0, b - t) + 'px' });
       racine.classList.remove('tuto-sans-spot');
@@ -278,7 +288,8 @@
       racine.classList.add('tuto-sans-spot');
     }
     racine.querySelector('.tuto-titre').textContent = e.titre;
-    racine.querySelector('.tuto-texte').innerHTML = e.texte.replace('{moment}', echap(NOMS[planche] || '')) + (e.cible ? `<span class="tuto-cible">${e.cible}</span>` : '');
+    const nomBesoin = (besoinCpts() || {}).textContent || '';
+    racine.querySelector('.tuto-texte').innerHTML = e.texte.replace('{moment}', echap(NOMS[planche] || '')).replace('{besoinCpts}', echap(nomBesoin.replace(/\s+/g, ' ').trim())) + (e.cible ? `<span class="tuto-cible">${e.cible}</span>` : '');
     racine.querySelector('.tuto-compteur').textContent = `${i + 1} / ${etapes.length}`;
     racine.querySelector('.tuto-prec').disabled = i === 0;
     racine.querySelector('.tuto-suiv').textContent = i === etapes.length - 1 ? 'Terminer' : (e.bouton || 'Suivant →');
