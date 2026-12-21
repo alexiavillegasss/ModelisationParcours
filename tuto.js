@@ -2,6 +2,8 @@
 // TUTORIEL : un guide (le monsieur du DAC) explique comment lire une planche.
 // - Se lance tout seul à la première visite, puis avec le bouton « ? Tutoriel ».
 // - Chaque étape éclaire une zone de l'écran (spot) et affiche une bulle.
+// - La planche s'ouvre en plein écran, puis le guide zoome sur les besoins, les étapes
+//   et les thématiques (il en ouvre une pour montrer qu'elles se déplient).
 // - Pour modifier les textes : tableau ETAPES_PLANCHE ci-dessous.
 // ========================================================
 (function () {
@@ -19,33 +21,32 @@
 
   // Zones à éclairer dans une planche (les classes changent selon la planche)
   const SEL = {
-    toit: '.roof-arrow-bar',
     besoins: '.b5-crit, .b1-crit, .b4-profil-col',
     acteurs: '.b5-ch-pill, .b1-ch-pill, .b4-hdr-pill',
+    bandeaux: '.theme-repliable.theme-replie > .b5-section-bar, .theme-repliable.theme-replie > .b1-section-bar',
     carte: '.sch-card'
   };
-
-  // Étapes affichées dans une planche. {moment} = nom du moment de vie.
-  const ETAPES_PLANCHE = [
-    { zone: 'toit', titre: 'Un moment de vie', texte: 'Cette planche correspond au moment de vie <b>« {moment} »</b>.' },
-    { zone: 'besoins', titre: 'La porte d’entrée : le besoin', texte: 'Dans la colonne de gauche, on trouve les <b>besoins</b> de la personne. C’est toujours par là que l’on entre : on part du besoin.' },
-    { zone: 'acteurs', titre: 'Les acteurs du parcours', texte: 'De gauche à droite, on trouve les <b>acteurs</b> (structures et dispositifs) qui agissent selon les <b>étapes du parcours</b>.' },
-    { zone: 'carte', titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b> : le détail de ses missions, son public, son contact…', cible: 'Pour <b>tous les professionnels</b>.' },
-    { zone: 'carte', titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).' },
-    { zone: '#btn-float-wizard', titre: 'Et pour aller plus vite', texte: '« <b>Orienter par besoin</b> » vous guide pas à pas vers le bon acteur. Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !' }
-  ];
+  const ZOOM_LECTURE = 0.9; // zoom utilisé pour montrer les besoins, les étapes, les structures
 
   let etapes = [], i = 0, racine = null;
+  let planche = PLANCHE_DEMO;      // planche montrée pendant le tutoriel
+  let ouvertParTuto = false;       // le tutoriel a ouvert le plein écran : il le referme à la fin
+  let themeOuvert = null;          // thématique ouverte pour la démonstration (refermée ensuite)
+  let depuisSynthese = false;      // lancé depuis la vue d'ensemble : on y revient à la fin
 
   const echap = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const attendre = ms => new Promise(r => setTimeout(r, ms));
+  const $ = id => document.getElementById(id);
+  const enPleinEcran = () => document.body.classList.contains('board-focus-active');
+  const board = () => $(planche);
 
-  function plancheCourante() {
+  // Planche la plus visible à l'écran (hors vue d'ensemble)
+  function plancheVisible() {
+    if (enPleinEcran() && window.currentFocusedBoard && NOMS[window.currentFocusedBoard]) return window.currentFocusedBoard;
     if (document.body.classList.contains('mode-synthetic-view')) return null;
-    // la planche la plus visible à l'écran
     let mieux = null, aire = 0;
     Object.keys(NOMS).forEach(k => {
-      const el = document.getElementById(k); if (!el) return;
+      const el = $(k); if (!el) return;
       const r = el.getBoundingClientRect();
       const w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0));
       const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
@@ -54,19 +55,81 @@
     return mieux;
   }
 
-  function elementsZone(zone, planche) {
-    if (zone.startsWith('#')) return [document.querySelector(zone)].filter(Boolean);
-    const board = document.getElementById(planche);
-    if (!board) return [];
-    const els = [...board.querySelectorAll(SEL[zone])].filter(e => e.getClientRects().length && e.offsetWidth);
-    if (zone === 'toit') return els.slice(0, 1);
-    if (zone === 'carte') {
-      // une structure visible à l'écran de préférence
-      const vue = els.find(e => { const r = e.getBoundingClientRect(); return r.top > 120 && r.bottom < innerHeight - 140 && r.left > 0 && r.right < innerWidth - 380; });
-      return [vue || els[0]].filter(Boolean);
-    }
-    return els;
+  // ---- Actions sur la planche en plein écran ----
+  // Quitte le plein écran ouvert par le tutoriel et revient à la vue de départ
+  async function quitterPleinEcran() {
+    if (ouvertParTuto && enPleinEcran() && window.closeBoardFocus) window.closeBoardFocus();
+    if (ouvertParTuto && depuisSynthese && window.zoomOnBoard) window.zoomOnBoard('all');
+    ouvertParTuto = false;
+    await attendre(500);
   }
+  async function ouvrirPleinEcran() {
+    if (!(enPleinEcran() && window.currentFocusedBoard === planche) && window.openBoardFocus) {
+      window.openBoardFocus(planche);
+      ouvertParTuto = true;
+      await attendre(500);
+    }
+  }
+  async function zoomer(echelle) {
+    if (window.fitBoardInFocus) window.fitBoardInFocus(echelle); // null = planche entière
+    await attendre(250);
+  }
+  // Fait défiler la fenêtre plein écran pour amener l'élément en haut à gauche
+  async function amener(el, marge) {
+    const sc = $('bfo-content-scroller');
+    if (!el || !sc) return;
+    const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    sc.scrollTop += r.top - s.top - (marge == null ? 60 : marge);
+    sc.scrollLeft += r.left - s.left - 30;
+    await attendre(250);
+  }
+  const visibles = els => els.filter(e => {
+    if (!e.getClientRects().length || !e.offsetWidth) return false;
+    const r = e.getBoundingClientRect();
+    return r.bottom > 60 && r.top < innerHeight - 10 && r.right > 0 && r.left < innerWidth;
+  });
+  const tous = cle => board() ? [...board().querySelectorAll(SEL[cle])].filter(e => e.getClientRects().length && e.offsetWidth) : [];
+  function refermerTheme() {
+    if (themeOuvert && themeOuvert.closest('.theme-repliable') && !themeOuvert.closest('.theme-replie')) themeOuvert.click();
+    themeOuvert = null;
+  }
+  function uneStructure() {
+    const els = visibles(tous('carte'));
+    return els.find(e => { const r = e.getBoundingClientRect(); return r.top > 130 && r.bottom < innerHeight - 150 && r.right < innerWidth - 420; }) || els[0];
+  }
+
+  // Étapes affichées dans une planche. {moment} = nom du moment de vie.
+  // avant() prépare l'écran (plein écran, zoom, défilement) ; zone() renvoie les éléments à éclairer.
+  const ETAPES_PLANCHE = [
+    { titre: 'Un moment de vie', texte: 'Cette planche correspond au moment de vie <b>« {moment} »</b>. La voici en entier.',
+      avant: async () => { refermerTheme(); await ouvrirPleinEcran(); await zoomer(null); $('bfo-content-scroller') && ($('bfo-content-scroller').scrollTop = 0); },
+      zone: () => [board()] },
+    { titre: 'La porte d’entrée : le besoin', texte: 'Dans la colonne de gauche, on trouve les <b>besoins</b> de la personne. C’est toujours par là que l’on entre : on part du besoin.',
+      avant: async () => { await zoomer(ZOOM_LECTURE); await amener(tous('besoins')[0], 120); },
+      zone: () => visibles(tous('besoins')) },
+    { titre: 'Les étapes du parcours', texte: 'De gauche à droite, on trouve les <b>étapes du parcours</b>, et dans chaque colonne les <b>acteurs</b> (structures et dispositifs) qui agissent à cette étape.',
+      avant: async () => { await zoomer(ZOOM_LECTURE); await amener(tous('acteurs')[0], 90); },
+      zone: () => visibles(tous('acteurs')) },
+    { titre: 'Les thématiques', texte: 'Plus bas, les <b>thématiques</b> (Alzheimer, protection juridique, soins palliatifs…) sont <b>repliées</b> pour alléger la planche. Chaque bandeau indique combien de besoins il contient.',
+      siPresent: 'bandeaux',
+      avant: async () => { refermerTheme(); await zoomer(0.6); await amener(tous('bandeaux')[0], 140); },
+      zone: () => visibles(tous('bandeaux')) },
+    { titre: 'Un clic pour ouvrir', texte: 'Il suffit de <b>cliquer sur un bandeau</b> pour ouvrir la thématique : ses besoins et ses acteurs apparaissent. Un nouveau clic la referme.',
+      siPresent: 'bandeaux',
+      avant: async () => {
+        if (!themeOuvert) { themeOuvert = tous('bandeaux')[0] || null; if (themeOuvert) { themeOuvert.click(); await attendre(450); } }
+        await zoomer(0.6); await amener(themeOuvert, 120);
+      },
+      zone: () => { const w = themeOuvert && themeOuvert.closest('.theme-repliable'); return w ? [w] : []; } },
+    { titre: 'Le Mémo DAC', texte: 'Cliquez sur une structure pour ouvrir son <b>Mémo DAC</b> : le détail de ses missions, son public, son contact…', cible: 'Pour <b>tous les professionnels</b>.',
+      avant: async () => { refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(tous('besoins')[0], 120); },
+      zone: () => [uneStructure()].filter(Boolean) },
+    { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
+      zone: () => [uneStructure()].filter(Boolean) },
+    { titre: 'Et pour aller plus vite', texte: '« <b>Orienter par besoin</b> » vous guide pas à pas vers le bon acteur. Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !',
+      avant: async () => { refermerTheme(); await quitterPleinEcran(); },
+      zone: () => [$('btn-float-wizard')].filter(Boolean) }
+  ];
 
   function union(els) {
     const rs = els.map(e => e.getBoundingClientRect());
@@ -76,19 +139,20 @@
     };
   }
 
-  async function montrer() {
+  let enCours = Promise.resolve();
+  function montrer() { enCours = enCours.then(afficherEtape).catch(() => {}); return enCours; }
+  async function afficherEtape() {
+    if (!racine) return;
     const e = etapes[i];
-    if (e.avant) { await e.avant(); }
-    const planche = plancheCourante();
-    const els = e.zone ? elementsZone(e.zone, planche) : [];
-    if (els[0] && !e.zone.startsWith('#')) {
-      els[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      await attendre(250);
-    }
+    racine.classList.add('tuto-attente');
+    if (e.avant) await e.avant();
+    if (!racine) return;
+    racine.classList.remove('tuto-attente');
+    const els = e.zone ? e.zone() : [];
     const spot = racine.querySelector('.tuto-spot');
     if (els.length) {
       const u = union(els), m = 8;
-      const l = Math.max(6, u.left - m), t = Math.max(70, u.top - m);
+      const l = Math.max(6, u.left - m), t = Math.max(60, u.top - m);
       const r = Math.min(innerWidth - 6, u.right + m), b = Math.min(innerHeight - 6, u.bottom + m);
       Object.assign(spot.style, { display: 'block', left: l + 'px', top: t + 'px', width: Math.max(0, r - l) + 'px', height: Math.max(0, b - t) + 'px' });
       racine.classList.remove('tuto-sans-spot');
@@ -96,9 +160,8 @@
       spot.style.display = 'none';
       racine.classList.add('tuto-sans-spot');
     }
-    const texte = e.texte.replace('{moment}', echap(NOMS[planche] || ''));
     racine.querySelector('.tuto-titre').textContent = e.titre;
-    racine.querySelector('.tuto-texte').innerHTML = texte + (e.cible ? `<span class="tuto-cible">${e.cible}</span>` : '');
+    racine.querySelector('.tuto-texte').innerHTML = e.texte.replace('{moment}', echap(NOMS[planche] || '')) + (e.cible ? `<span class="tuto-cible">${e.cible}</span>` : '');
     racine.querySelector('.tuto-compteur').textContent = `${i + 1} / ${etapes.length}`;
     racine.querySelector('.tuto-prec').disabled = i === 0;
     racine.querySelector('.tuto-suiv').textContent = i === etapes.length - 1 ? 'Terminer' : (e.bouton || 'Suivant →');
@@ -147,18 +210,23 @@
     window.removeEventListener('resize', recadrer);
     if (racine) racine.remove();
     racine = null;
+    refermerTheme();
+    quitterPleinEcran();
   }
 
   function lancer() {
     if (racine) fermer();
     document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
-    etapes = ETAPES_PLANCHE.slice();
-    if (!plancheCourante()) {
+    const vue = plancheVisible();
+    depuisSynthese = !vue;
+    planche = vue || PLANCHE_DEMO;
+    ouvertParTuto = false;
+    themeOuvert = null;
+    // Les étapes « thématiques » n'existent que sur les planches qui en ont
+    etapes = ETAPES_PLANCHE.filter(e => !e.siPresent || (board() && board().querySelector(SEL[e.siPresent])));
+    if (!vue) {
       // Depuis la vue d'ensemble : on présente d'abord les 4 moments de vie
-      etapes = [
-        { zone: '#synth-map', titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire ce schéma. Voici les <b>4 moments de vie</b> de la personne âgée. Un clic sur l’un d’eux ouvre sa planche. Je vous en ouvre une.', bouton: 'Ouvrir une planche' },
-        Object.assign({}, ETAPES_PLANCHE[0], { avant: async () => { if (plancheCourante() !== PLANCHE_DEMO && window.zoomOnBoard) { window.zoomOnBoard(PLANCHE_DEMO); await attendre(1300); } } })
-      ].concat(ETAPES_PLANCHE.slice(1));
+      etapes = [{ titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire ce schéma. Voici les <b>4 moments de vie</b> de la personne âgée. Un clic sur l’un d’eux ouvre sa planche. Je vous en ouvre une.', bouton: 'Ouvrir une planche', zone: () => [$('synth-map')].filter(Boolean) }].concat(etapes);
     }
     i = 0;
     construire();
