@@ -262,6 +262,26 @@
     };
   }
 
+  // ===== EXEMPLE FICTIF de fiche Actions (montré par le tutoriel, rien n'est enregistré) =====
+  function demoActions(zone) {
+    if (!zone || !meta) return;
+    const id = meta.id, avant = memos[id];
+    memos[id] = {
+      [COL_STATUT]: 'Préparé par le DAC', 'Date de rencontre': '',
+      [BLOCS[0].col]: 'Exemple : bonne entente entre médecins traitants et infirmiers libéraux',
+      [BLOCS[1].col]: 'Exemple : délais pour trouver un kinésithérapeute à domicile',
+      [BLOCS[2].col]: 'Exemple : mettre à jour l’annuaire des professionnels du territoire',
+      [BLOCS[3].col]: 'Exemple : repérer ensemble les situations complexes',
+      [COL_RUPTURES]: 'Exemple : retour à domicile sans aide en place',
+      [COL_ACTIONS]: 'Exemple : présenter le DAC en réunion de la CPTS | DAC | à fixer'
+    };
+    try { remplir(zone, null); } finally { if (avant) memos[id] = avant; else delete memos[id]; }
+    zone.querySelectorAll('input, textarea, select, .mc-pied button, #mc-ajout').forEach(el => { el.disabled = true; });
+    const but = zone.querySelector('.mc-but');
+    if (but) but.insertAdjacentHTML('afterend', '<p class="mc-alerte">Exemple fictif montré par le tutoriel : rien n’est enregistré.</p>');
+  }
+  window.demoActions = demoActions;
+
   // ===== MÉMO DAC D'UNE CPTS (fiche de présentation, comme les mémos des structures) =====
   function remplirFiche(zone, erreur, edition) {
     const id = meta.id;

@@ -4,7 +4,7 @@
 .tuto-sans-spot .tuto-voile { background: rgba(15, 23, 42, .55); }
 .tuto-spot { position: fixed; border-radius: 12px; pointer-events: none;
   box-shadow: 0 0 0 9999px rgba(15, 23, 42, .55); outline: 3px solid #F8B52F; outline-offset: 2px;
-  transition: left .3s, top .3s, width .3s, height .3s; }
+}
 .tuto-guide { position: fixed; right: 18px; bottom: 10px; display: flex; align-items: flex-end; gap: 0; max-width: calc(100vw - 36px); }
 .tuto-perso { width: 170px; height: auto; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
 .tuto-bulle { position: relative; background: #fff; border-radius: 16px; padding: 16px 18px 12px; width: 380px; max-width: calc(100vw - 210px);
