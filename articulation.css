@@ -53,7 +53,11 @@
   body.fa-impression #fiche-articulation { position: static; display: block; padding: 0; background: none; }
   body.fa-impression .fa-page { max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
   body.fa-impression .fa-actions { display: none; }
-  body.fa-impression .fa-logo { margin-left: auto; }
+  body.fa-impression .fa-logo { margin-left: auto; height: 46px; }
+  body.fa-impression .fa-haut { padding-bottom: 6px; }
+  body.fa-impression .fa-colonne h3 { min-height: 44px; padding: 5px 10px; font-size: 14px; }
+  body.fa-impression .fa-rubrique h4 { font-size: 13px; margin-bottom: 4px; }
+  body.fa-impression .fa-rubrique li > ul { margin-top: 3px; }
   body.fa-impression .fa-titre { font-size: 17px; margin-top: 10px; }
   body.fa-impression .fa-objectif { font-size: 14px; margin-bottom: 10px; }
   body.fa-impression .fa-rubrique { padding: 8px 12px 2px; }

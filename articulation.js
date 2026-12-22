@@ -12,6 +12,8 @@
   'use strict';
 
   const P = texte => ({ texte, cls: 'fa-clair' });
+  const PG = (texte, sous) => ({ texte, sous, cls: 'fa-clair fa-gras' });  // bleu clair, en gras
+  const G = texte => ({ texte, cls: 'fa-gras' });                          // bleu foncé, en gras
   const H = (texte, sous) => ({ texte, sous, cls: 'fa-hopital fa-gras' }); // proposition de l'hôpital
   const V = (texte, sous) => ({ texte, sous, cls: 'fa-ville fa-gras' });   // proposition de la ville
 
@@ -104,6 +106,50 @@
             { titre: "Besoin d'un outil commun notamment pour les personnes isolées", points: [] },
             { titre: "Améliorer la connaissance des outils de communication existants : messagerie sécurisée, mail sécurisé, coordination", cls: 'fa-hopital', points: [] },
             { titre: "Faire en sorte que le cercle de soins ait accès aux mêmes informations", cls: 'fa-ville', points: [] }
+          ] }
+        ]
+      },
+      'La Seyne': {
+        titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de La Seyne-sur-Mer",
+        objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
+        colonnes: [
+          { titre: "Garantir la continuité", rubriques: [
+            { titre: "Améliorer la collaboration entre les acteurs", points: [
+              "Avoir un référent unique et un numéro de téléphone dédié pour les services hospitaliers et les acteurs de la ville",
+              { texte: "Pouvoir solliciter l'EMPSA en direct", cls: 'fa-ville' },
+              P("Avoir courrier « feedback » pour s'assurer de la continuité de la PEC après hospitalisation en CSG"),
+              P("Proposer des réunions de concertation sur le territoire")
+            ] },
+            { titre: "Améliorer le repérage de la fragilité et de la perte d'autonomie à domicile", points: [
+              P("Pouvoir solliciter l'UMG via les MT/IDEL, services sociaux")
+            ] },
+            { titre: "Pouvoir compter sur un partage d'information sécurisé et actualisé", points: [
+              P("Accès aux données sociales pour les médecins de l'hôpital")
+            ] }
+          ] },
+          { titre: "Éviter les ruptures à l'hôpital", rubriques: [
+            { titre: "Aux urgences", points: [
+              PG("Pouvoir disposer d'un document d'adressage pour optimiser la prise en charge aux urgences avec", ["Traitement en cours", "DLU à jour", "Présence directives anticipées dans les dossiers", "Coordonnées personne ayant sollicité les urgences"]),
+              PG("Proposer un PERSONA « infection urinaire » : IPA libérale pourrait récupérer les résultats ECBU après sortie des urgences"),
+              V("Accès aux IGU")
+            ] },
+            { titre: "Prévenir les hospitalisations évitables", points: [
+              P("Utiliser davantage le court séjour gériatrique, montrer son efficacité aux MT")
+            ] },
+            { titre: "Anticiper les sorties d'hospitalisation", points: [
+              P("Organiser conjointement les sorties"),
+              P("Pouvoir compter sur un suivi structuré de la ville (ex. : TLC assistée à domicile)"),
+              P("Pouvoir disposer des aides nécessaires au retour à domicile")
+            ] }
+          ] },
+          { titre: "Améliorer l'utilisation des outils du numérique", rubriques: [
+            { points: [
+              G("Dossier partagé commun"),
+              PG("Accès au DMP pour les PH du CHITS"),
+              PG("Accès au volet social du DMP pour les professionnels de santé"),
+              V("Développer la TLC assistée"),
+              G("Tableau de bord de suivi des ruptures")
+            ] }
           ] }
         ]
       }
