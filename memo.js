@@ -46,7 +46,7 @@
   const MISSIONS_SOCLES = "Faciliter l'accès à un médecin traitant\nOrganiser les soins non programmés en ville\nOrganiser des parcours pluriprofessionnels autour du patient\nDévelopper des actions de prévention\nParticiper à la réponse aux crises sanitaires";
 
   const memos = {};          // mémos lus dans la base, par identifiant de CPTS
-  let colonneAdresse = true; // la colonne « Mémo – Adresse » existe-t-elle dans le Google Sheet ?
+  let colonneAdresse = false; // la colonne « Mémo – Adresse » existe-t-elle dans le Google Sheet ?
   let chargement = null;     // promesse de lecture en cours
   let chargeAvecCode = false; // la dernière lecture a-t-elle été faite avec le code DAC ?
   let courant = null;        // fiche affichée (identifiant)
@@ -64,6 +64,13 @@
   // ----- Actions : une ligne par action, « Action | Qui | Échéance » -----
   const actionsVersTexte = l => l.filter(a => a.action || a.qui || a.echeance).map(a => [a.action, a.qui, a.echeance].map(x => String(x || '').replace(/\|/g, '/').trim()).join(' | ')).join('\n');
   const texteVersActions = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const p = x.split('|').map(y => y.trim()); return { action: p[0] || '', qui: p[1] || '', echeance: p[2] || '' }; });
+
+  // « 6, boulevard X, 83400 Hyères - permanences… » -> { adresse: '6, boulevard X, 83400 Hyères', reste: 'permanences…' }
+  // (une adresse se reconnaît à son code postal suivi de la ville)
+  function separerAdresse(t) {
+    const m = String(t || '').trim().match(/^(?:(?:si[eè]ge|adresse)\s*:\s*)?([^\n]{0,140}?\b\d{5}\s+[A-ZÀ-Ý][^\n,;(—–]*?)(?:\s+[-—–]\s*|\s*[,;\n]\s*|\s*(?=\()|\s*$)([\s\S]*)$/i);
+    return m ? { adresse: m[1].trim(), reste: m[2].trim() } : { adresse: '', reste: String(t || '') };
+  }
 
   // ----- Échanges avec le pont -----
   async function chargerMemos(force) {
@@ -308,8 +315,11 @@
       qui: v('Qui peut solliciter la CPTS') || defaut.qui || '', horaires: v('Horaires') || defaut.horaires || '', equipe: v('Équipe') || defaut.equipe || '',
       partenaires: v('Partenaires relais') || defaut.partenaires || '', dac: v('Lien avec le DAC')
     };
-    // Adresse déjà connue de l'application, sauf si elle figure déjà dans « Autre contact »
-    val.adresse = v('Adresse') || (defaut.adresse && val.autre.indexOf(defaut.adresse) === -1 ? defaut.adresse : '');
+    // Adresse : colonne « Mémo – Adresse », sinon celle écrite au début de « Autre contact », sinon celle connue de l'application
+    const sep = separerAdresse(val.autre);
+    val.adresse = v('Adresse') || sep.adresse || defaut.adresse || '';
+    if (sep.adresse && sep.adresse === val.adresse) val.autre = sep.reste;
+    else if (val.adresse && val.autre.indexOf(val.adresse) === 0) val.autre = val.autre.slice(val.adresse.length).replace(/^[\s,;—–-]+/, '');
     const L = meta.cpts
       ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions de la CPTS' }
       : { sur: String(meta.type || 'Structure').toUpperCase(), sous: st.categorie || meta.sous || '', missions: 'Rôle et missions', qui: "MODE D'ACCÈS — QUI PEUT ORIENTER ?", quiPh: 'Ex. : sur orientation du médecin traitant…', actions: meta.actions ? 'Actions de la structure' : '' };
@@ -380,8 +390,10 @@
       $('mf-annuler').onclick = () => remplirFiche(zone, null, false);
       $('mf-save').onclick = async () => {
         const c = lire(), msg = $('mf-msg');
+        // Tant que la colonne « Mémo – Adresse » n'existe pas dans le Sheet, l'adresse est gardée au début de « Autre contact »
+        if (c[F('Adresse')] && !colonneAdresse) c[F('Autre contact')] = [c[F('Adresse')], c[F('Autre contact')]].filter(Boolean).join(' — ');
         msg.textContent = 'Enregistrement…';
-        try { await enregistrer(id, c); try { localStorage.removeItem(cleBrouillon('fiche-' + id)); } catch (e) { /* */ } remplirFiche(zone, null, false); $('mf-msg').textContent = c[F('Adresse')] && !colonneAdresse ? 'Mémo enregistré, sauf l’adresse : ajoutez la colonne « Mémo – Adresse » dans l’onglet « Mémos CPTS » du Google Sheet.' : 'Mémo enregistré dans la base ✓'; }
+        try { await enregistrer(id, c); try { localStorage.removeItem(cleBrouillon('fiche-' + id)); } catch (e) { /* */ } remplirFiche(zone, null, false); $('mf-msg').textContent = 'Mémo enregistré dans la base ✓'; }
         catch (err) { ecrireBrouillon('fiche-' + id, c); msg.textContent = 'Non enregistré (' + err.message + '). Le brouillon reste sur cet ordinateur.'; }
       };
     } else {
