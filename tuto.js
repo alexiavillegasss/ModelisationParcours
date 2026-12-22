@@ -124,6 +124,7 @@
   // ---- Démonstration avec une CPTS : carte des CPTS puis Mémo DAC ----
   const fermerFenetres = () => {
     if (window.closeCptsMapModal) window.closeCptsMapModal();
+    if (window.fermerFicheArticulation) window.fermerFicheArticulation();
     const f = $('pdf-modal'); if (f) f.classList.remove('open');
   };
   // une CPTS du bassin choisi (seules celles-ci sont cliquables sur la carte)
@@ -154,6 +155,7 @@
     const c = $('poster-canvas'); if (c) c.classList.remove('canvas-focused-mode');
   };
   const dansOrientation = sel => document.querySelector('#pathway-wizard ' + sel);
+  const boutonArticulation = () => board() && board().querySelector('.btn-roof-articulation');
   const boutonVisible = id => { const b = $(id); return b && b.offsetWidth ? b : null; };
   function uneStructure() {
     const els = visibles(tous('carte'));
@@ -242,6 +244,18 @@
     { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
       siAbsent: 'cpts',
       zone: () => [uneStructure()].filter(Boolean) },
+    { titre: 'La fiche articulation', texte: 'En haut de la planche, le bouton jaune « <b>Fiche articulation</b> » ouvre un résumé des <b>besoins d’articulation entre la ville et l’hôpital</b> et des propositions des acteurs.',
+      siArticulation: true, bouton: 'Ouvrir la fiche',
+      avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(boutonArticulation(), 60); await pointer(boutonArticulation()); },
+      zone: () => [boutonArticulation()].filter(Boolean) },
+    { titre: 'Une fiche par bassin', texte: 'Voici celle de la planche <b>« Accès à l’offre de soin de la filière gériatrique »</b>. Elle change selon le <b>bassin hospitalier</b> choisi en haut de l’écran. Le bouton « <b>Imprimer</b> » la sort sur une page A4.',
+      siArticulation: true,
+      avant: async () => {
+        // On montre toujours celle de l'accès à l'offre : elle est remplie pour les 3 bassins
+        if ($('fiche-articulation').hidden) { await cliquerSur(boutonArticulation()); window.ouvrirFicheArticulation('block-besoin-1'); await attendre(400); }
+        cacherSouris();
+      },
+      zone: () => [document.querySelector('#fiche-articulation .fa-page')].filter(Boolean) },
     { titre: 'Orienter par besoin', texte: 'Pour trouver le bon interlocuteur, il y a aussi « <b>Orienter par besoin</b> ». On tape un mot (chute, aidant, Alzheimer…) ou on choisit une situation.',
       siOrientation: true,
       avant: async () => {
@@ -404,7 +418,7 @@
     themeOuvert = null;
     // Les étapes « thématiques » n'existent que sur les planches qui en ont
     const present = cle => !!(board() && board().querySelector(SEL[cle]));
-    etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)) && (!e.siOrientation || (window.openWizard && $('btn-float-wizard')))
+    etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)) && (!e.siArticulation || (window.ouvrirFicheArticulation && boutonArticulation())) && (!e.siOrientation || (window.openWizard && $('btn-float-wizard')))
       && (!e.siStructures || (window.openStructureFlyer && document.querySelector('.sch-card[data-id="consult-memoire"]'))));
     if (!vue) {
       // Depuis la vue d'ensemble : on présente d'abord les 4 moments de vie

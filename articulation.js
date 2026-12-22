@@ -207,12 +207,16 @@
     const id = document.body.dataset.bassin || 'Toulon';
     afficher(planche, id, window.bassinNom ? window.bassinNom() : id);
     fenetre.hidden = false;
-    fenetre.querySelector('.fa-fermer').focus();
+    if (!tutoEnCours()) fenetre.querySelector('.fa-fermer').focus();
   }
 
+  // Pendant le tutoriel, c'est lui qui garde le clavier
+  const tutoEnCours = () => !!document.getElementById('tuto');
+
   function fermer() {
+    if (fenetre.hidden) return;
     fenetre.hidden = true;
-    if (retourFocus && retourFocus.focus) retourFocus.focus({ preventScroll: true });
+    if (!tutoEnCours() && retourFocus && retourFocus.focus) retourFocus.focus({ preventScroll: true });
   }
 
   function imprimer() {
@@ -251,7 +255,7 @@
     fenetre.querySelector('[data-imprimer]').onclick = imprimer;
     // Échap ferme la fiche sans quitter le plein écran de la planche ; Tab reste dans la fiche
     document.addEventListener('keydown', e => {
-      if (fenetre.hidden) return;
+      if (fenetre.hidden || tutoEnCours()) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fermer(); }
       if (e.key === 'Tab') {
         const b = [...fenetre.querySelectorAll('button')].filter(x => !x.hidden);
@@ -260,6 +264,10 @@
         b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
       }
     }, true);
+
+    // Utilisé par le tutoriel (tuto.js)
+    window.ouvrirFicheArticulation = ouvrir;
+    window.fermerFicheArticulation = fermer;
 
     document.querySelectorAll('.btn-roof-articulation').forEach(b => {
       b.addEventListener('click', e => { e.stopPropagation(); ouvrir(b.dataset.articulation); });
