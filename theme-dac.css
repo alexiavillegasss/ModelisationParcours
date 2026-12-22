@@ -573,3 +573,6 @@ html body .rep-ordre-v2 #rep-profil-3 .rep-p-tag, html body .rep-ordre-v2 #rep-p
 .synth-map .arrow { stroke-width: 3; }
 .synth-map-head { margin: 0; }
 .synth-map-head p { margin: 2px 0 0; }
+
+/* Vue d'ensemble : titre long de la carte « Accès à l'offre de soin de la filière gériatrique » */
+.synth-map svg text.t-box-long { font-size: 18px; letter-spacing: 0; }

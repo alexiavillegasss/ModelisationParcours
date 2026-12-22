@@ -15,7 +15,7 @@
 
   const NOMS = {
     'block-besoin-3': 'Maintien à domicile',
-    'block-besoin-1': 'Filière gériatrique',
+    'block-besoin-1': 'Accès à l\'offre de soin de la filière gériatrique',
     'block-besoin-2': "Sortie d'hospitalisation",
     'block-besoin-4': 'Entrée en établissement'
   };

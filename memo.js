@@ -46,6 +46,7 @@
   const MISSIONS_SOCLES = "Faciliter l'accès à un médecin traitant\nOrganiser les soins non programmés en ville\nOrganiser des parcours pluriprofessionnels autour du patient\nDévelopper des actions de prévention\nParticiper à la réponse aux crises sanitaires";
 
   const memos = {};          // mémos lus dans la base, par identifiant de CPTS
+  let colonneAdresse = true; // la colonne « Mémo – Adresse » existe-t-elle dans le Google Sheet ?
   let chargement = null;     // promesse de lecture en cours
   let chargeAvecCode = false; // la dernière lecture a-t-elle été faite avec le code DAC ?
   let courant = null;        // fiche affichée (identifiant)
@@ -75,6 +76,7 @@
       const r = await fetch(PONT + (avecCode ? '?action=memos&code=' + encodeURIComponent(code()) : '?action=memos-publics'));
       const d = await r.json();
       if (!d.ok) throw new Error(d.erreur || 'Lecture impossible');
+      if ((d.memos || []).length) colonneAdresse = F('Adresse') in d.memos[0];
       (d.memos || []).forEach(m => { if (m['Identifiant CPTS']) memos[m['Identifiant CPTS']] = m; });
       return true;
     })();
@@ -296,7 +298,7 @@
       ? { secteur: meta.territoire || '', missions: MISSIONS_SOCLES }
       : { public: st.public_cible || '', criteres: st.criteres || '', qui: st.mode_acces || '',
           missions: [st.role, st.description].filter(Boolean).join('\n'), autre: st.contact || '', secteur: st.secteur || '',
-          porteuse: st.porteuse || '', tel: st.tel || '', mail: st.mail || '', site: st.site || '', horaires: st.horaires || '',
+          porteuse: st.porteuse || '', tel: st.tel || '', mail: st.mail || '', site: st.site || '', adresse: st.adresse || '', horaires: st.horaires || '',
           equipe: st.equipe || '', partenaires: st.partenaires || '', niveau: st.niveau || '' };
     const val = {
       statut: v('Statut') || 'Brouillon DAC', porteuse: v('Structure porteuse') || defaut.porteuse || '', public: v('Public concerné') || defaut.public || '',
@@ -306,6 +308,8 @@
       qui: v('Qui peut solliciter la CPTS') || defaut.qui || '', horaires: v('Horaires') || defaut.horaires || '', equipe: v('Équipe') || defaut.equipe || '',
       partenaires: v('Partenaires relais') || defaut.partenaires || '', dac: v('Lien avec le DAC')
     };
+    // Adresse déjà connue de l'application, sauf si elle figure déjà dans « Autre contact »
+    val.adresse = v('Adresse') || (defaut.adresse && val.autre.indexOf(defaut.adresse) === -1 ? defaut.adresse : '');
     const L = meta.cpts
       ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions de la CPTS' }
       : { sur: String(meta.type || 'Structure').toUpperCase(), sous: st.categorie || meta.sous || '', missions: 'Rôle et missions', qui: "MODE D'ACCÈS — QUI PEUT ORIENTER ?", quiPh: 'Ex. : sur orientation du médecin traitant…', actions: meta.actions ? 'Actions de la structure' : '' };
@@ -336,8 +340,8 @@
       <div class="mf-infos">
         <div class="mf-case"><b>PUBLIC CONCERNÉ</b>${champ('public', val.public, 2, 'Ex. : toute la population du territoire') || (lignes(val.public).length > 1 ? puces(val.public) : (val.public ? esc(val.public) : vide))}</div>
         <div class="mf-case"><b>CONTACT</b>${edition
-          ? `${ligne1('tel', val.tel, 'Téléphone')}${ligne1('mail', val.mail, 'E-mail')}${ligne1('site', val.site, 'Site internet')}${ligne1('autre', val.autre, 'Autre contact, lieu…')}`
-          : (val.tel || val.mail || val.site || val.autre ? `${val.tel ? `<div>📞 ${esc(val.tel)}</div>` : ''}${val.mail ? `<div>✉ ${esc(val.mail)}</div>` : ''}${val.site ? `<div>🌐 ${esc(val.site)}</div>` : ''}${val.autre ? `<div>${esc(val.autre)}</div>` : ''}` : vide)}</div>
+          ? `${ligne1('tel', val.tel, 'Téléphone')}${ligne1('mail', val.mail, 'E-mail')}${ligne1('site', val.site, 'Site internet')}${ligne1('adresse', val.adresse, 'Adresse (n°, rue, code postal, ville)')}${ligne1('autre', val.autre, 'Autre contact, permanences…')}`
+          : (val.tel || val.mail || val.site || val.adresse || val.autre ? `${val.tel ? `<div>📞 ${esc(val.tel)}</div>` : ''}${val.mail ? `<div>✉ ${esc(val.mail)}</div>` : ''}${val.site ? `<div>🌐 ${esc(val.site)}</div>` : ''}${val.adresse ? `<div>📍 ${esc(val.adresse)}</div>` : ''}${val.autre ? `<div>${esc(val.autre)}</div>` : ''}` : vide)}</div>
         <div class="mf-case"><b>SECTEUR D'INTERVENTION</b>${champ('secteur', val.secteur, 2) || esc(val.secteur) || vide}</div>
       </div>
       <div class="mf-corps">
@@ -368,7 +372,7 @@
     if (edition) {
       const lire = () => {
         const c = { [COL_NOM]: meta.nom };
-        const map = { statut: 'Statut', porteuse: 'Structure porteuse', public: 'Public concerné', tel: 'Téléphone', mail: 'E-mail', site: 'Site internet', autre: 'Autre contact', secteur: "Secteur d'intervention", missions: 'Missions', criteres: "Critères d'accès", niveau: 'Niveau du CLIC', qui: 'Qui peut solliciter la CPTS', horaires: 'Horaires', equipe: 'Équipe', partenaires: 'Partenaires relais', dac: 'Lien avec le DAC' };
+        const map = { statut: 'Statut', porteuse: 'Structure porteuse', public: 'Public concerné', tel: 'Téléphone', mail: 'E-mail', site: 'Site internet', adresse: 'Adresse', autre: 'Autre contact', secteur: "Secteur d'intervention", missions: 'Missions', criteres: "Critères d'accès", niveau: 'Niveau du CLIC', qui: 'Qui peut solliciter la CPTS', horaires: 'Horaires', equipe: 'Équipe', partenaires: 'Partenaires relais', dac: 'Lien avec le DAC' };
         zone.querySelectorAll('.mf-input[data-k]').forEach(i => { c[F(map[i.dataset.k])] = i.value.trim(); });
         return c;
       };
@@ -377,7 +381,7 @@
       $('mf-save').onclick = async () => {
         const c = lire(), msg = $('mf-msg');
         msg.textContent = 'Enregistrement…';
-        try { await enregistrer(id, c); try { localStorage.removeItem(cleBrouillon('fiche-' + id)); } catch (e) { /* */ } remplirFiche(zone, null, false); $('mf-msg').textContent = 'Mémo enregistré dans la base ✓'; }
+        try { await enregistrer(id, c); try { localStorage.removeItem(cleBrouillon('fiche-' + id)); } catch (e) { /* */ } remplirFiche(zone, null, false); $('mf-msg').textContent = c[F('Adresse')] && !colonneAdresse ? 'Mémo enregistré, sauf l’adresse : ajoutez la colonne « Mémo – Adresse » dans l’onglet « Mémos CPTS » du Google Sheet.' : 'Mémo enregistré dans la base ✓'; }
         catch (err) { ecrireBrouillon('fiche-' + id, c); msg.textContent = 'Non enregistré (' + err.message + '). Le brouillon reste sur cet ordinateur.'; }
       };
     } else {

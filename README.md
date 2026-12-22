@@ -1,6 +1,6 @@
 # Modélisation du parcours Personnes Âgées — DAC Var Ouest
 
-Application web interactive qui présente le parcours des personnes âgées sur 4 **moments de vie** (Maintien à domicile, Filière gériatrique, Sortie d'hospitalisation, Entrée en établissement), pour les bassins hospitaliers de **Toulon**, **La Seyne-sur-Mer** et **Hyères** (Brignoles à venir).
+Application web interactive qui présente le parcours des personnes âgées sur 4 **moments de vie** (Maintien à domicile, Accès à l'offre de soin de la filière gériatrique, Sortie d'hospitalisation, Entrée en établissement), pour les bassins hospitaliers de **Toulon**, **La Seyne-sur-Mer** et **Hyères** (Brignoles à venir).
 
 ## Ouvrir l'application
 
@@ -28,6 +28,7 @@ La base de données est le **Google Sheet « BDD PARCOURS PA - DAC VO »** (acte
 | `bassin.js` | Sélecteur de bassin hospitalier (cases et cartes) |
 | `memo.js` / `memo.css` | Mémos DAC et fiches Actions (CPTS, CLIC, structures) |
 | `cpts_module.js`, `clic_module.js`, `crt_module.js` | Cartes des CPTS, des CLIC et des CRT |
+| `articulation.js` / `articulation.css` | Fiches articulation ville / hôpital (bouton en haut des planches) ; le texte des fiches est au début du fichier `.js` |
 | `reglages.js` | Mode ⚙ : propositions de modification, validation |
 | `wizard.js` | « Orienter par besoin » |
 | `tuto.js` / `tuto.css` | Tutoriel guidé |

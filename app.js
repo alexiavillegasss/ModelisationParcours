@@ -197,7 +197,7 @@ function setupZoomAndPan() {
       'transversal-reperage': ['eval', 'trans', 'coord'],
       // 3. Maintien à domicile
       'block-besoin-3': ['prev', 'info', 'aides', 'aides-plans', 'coord', 'soins', 'eval', 'trans'],
-      // 4. Offre de soins de la filière gériatrique
+      // 4. Accès à l'offre de soin de la filière gériatrique
       'block-besoin-1': ['geriatrie-amb', 'geriatrie-hosp', 'geriatrie-ssr'],
       // 5. Sortie d'hospitalisation
       'block-besoin-2': ['prev', 'info', 'aides', 'aides-plans', 'coord', 'soins', 'eval', 'trans'],
@@ -230,7 +230,7 @@ function setupZoomAndPan() {
         'transversal-prevention': 'Prévention',
         'transversal-reperage': 'Repérer',
         'block-besoin-3': 'Maintien à domicile',
-        'block-besoin-1': 'Filière gériatrique',
+        'block-besoin-1': 'Accès à l\'offre de soin de la filière gériatrique',
         'block-besoin-2': 'Sortie d\'hospitalisation',
         'block-besoin-4': 'Entrée en établissement'
       };
@@ -1038,7 +1038,7 @@ function openDrawer(struct) {
   const drawer = document.getElementById('structure-drawer');
 
   const besoinMap = {
-    'besoin-1': 'Offre de soin de la filière gériatrique',
+    'besoin-1': 'Accès à l\'offre de soin de la filière gériatrique',
     'besoin-2': "Sortie d'hospitalisation",
     'besoin-3': 'Maintien à domicile',
     'besoin-4': 'Entrée en établissement'
@@ -1676,7 +1676,7 @@ function setupBoardFocusSystem() {
   const scroller = document.getElementById('bfo-content-scroller');
   const titleText = document.getElementById('bfo-title-text');
   const titles = {
-    'block-besoin-1': 'OFFRE DE SOINS DE LA FILIÈRE GÉRIATRIQUE',
+    'block-besoin-1': 'ACCÈS À L\'OFFRE DE SOIN DE LA FILIÈRE GÉRIATRIQUE',
     'block-besoin-2': 'SORTIE D\'HOSPITALISATION',
     'block-besoin-3': 'MAINTIEN À DOMICILE',
     'block-besoin-4': 'ENTRÉE EN ÉTABLISSEMENT',

@@ -773,7 +773,7 @@
 
   function contexteDe(card) {
     const bloc = card.closest('.block-besoin');
-    const MOMENTS = { 'block-besoin-1': 'Accès à la filière gériatrique', 'block-besoin-2': "Sortie d'hospitalisation", 'block-besoin-3': 'Maintien à domicile', 'block-besoin-4': 'Entrée en établissement' };
+    const MOMENTS = { 'block-besoin-1': 'Accès à l\'offre de soin de la filière gériatrique', 'block-besoin-2': "Sortie d'hospitalisation", 'block-besoin-3': 'Maintien à domicile', 'block-besoin-4': 'Entrée en établissement' };
     const titre = bloc && MOMENTS[bloc.id] ? { textContent: MOMENTS[bloc.id] } : null;
     const ligne = card.closest('.b5-row, .b1-row, .b4-branch-row, .b4-lit-row-unified, .rad-row');
     const crit = ligne && ligne.querySelector('.b5-crit, .b1-crit, .b4-crit-tag, .b4-lit-crit-text');

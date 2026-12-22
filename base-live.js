@@ -15,7 +15,8 @@
   const MEMOIRE = 'bdd-parcours-pa';
   const DERNIERE_REPONSE_D_ORIGINE = 293; // R001 à R293 = contenu dessiné à la main dans les planches
   const BLOC_DU_MOMENT = {
-    'Maintien à domicile': 'block-besoin-3', 'Filière gériatrique': 'block-besoin-1',
+    'Maintien à domicile': 'block-besoin-3', 'Filière gériatrique': 'block-besoin-1', // nom utilisé dans le Google Sheet
+    "Accès à l'offre de soin de la filière gériatrique": 'block-besoin-1', // nom affiché dans l'outil
     "Sortie d'hospitalisation": 'block-besoin-2', 'Entrée en établissement': 'block-besoin-4'
   };
 

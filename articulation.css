@@ -1,0 +1,59 @@
+/* ===== Fiches articulation ville / hôpital (voir articulation.js) ===== */
+
+/* Bouton dans le bandeau-titre des planches, à côté de « Plein écran » */
+.roof-arrow-bar .btn-roof-articulation {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;
+  margin-right: 8px; padding: 4px 14px; border-radius: 16px; border: 1.5px solid #F8B52F;
+  background: #F8B52F; color: #1d2b45; font: 800 0.9rem "Open Sans", sans-serif; letter-spacing: 0;
+  cursor: pointer; box-shadow: 0 2px 5px rgba(0, 0, 0, .15);
+}
+.roof-arrow-bar .btn-roof-articulation:hover { background: #ffc957; border-color: #ffc957; }
+.btn-roof-articulation:focus-visible, .fa-btn:focus-visible { outline: 3px solid #73BED7; outline-offset: 2px; }
+
+/* Fenêtre (au-dessus du plein écran des planches) */
+#fiche-articulation { position: fixed; inset: 0; z-index: 30500; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(15, 23, 42, .6); font-family: "Open Sans", Arial, sans-serif; color: #1d2b45; }
+#fiche-articulation[hidden], #fiche-articulation [hidden] { display: none; }
+.fa-page { box-sizing: border-box; width: 100%; max-width: 1240px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 12px; padding: 22px 28px 26px; text-align: left; }
+.fa-haut { display: flex; align-items: center; gap: 20px; padding-bottom: 14px; border-bottom: 1px solid #d9e3f0; }
+.fa-actions { margin-left: auto; display: flex; gap: 8px; }
+.fa-sur { font-size: 19px; font-weight: 800; color: #3766AE; }
+.fa-sous { font-size: 14px; color: #5b6b85; margin-top: 2px; }
+.fa-logo { height: 58px; width: auto; }
+.fa-btn { font: 600 14px "Open Sans", sans-serif; min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid #3766AE; background: #fff; color: #3766AE; cursor: pointer; }
+.fa-btn:hover { background: #eaf1fa; }
+.fa-titre { margin: 18px 0 6px; font-size: 21px; line-height: 1.35; font-weight: 800; color: #3766AE; text-wrap: balance; }
+.fa-hopital { color: #2f8fb0; }
+.fa-ville { color: #4b8a28; }
+.fa-objectif { margin: 0 0 18px; font-size: 16px; font-weight: 700; color: #c8432b; }
+.fa-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fa-colonne { border: 1.5px solid #3766AE; border-radius: 10px; overflow: hidden; padding-bottom: 8px; }
+.fa-colonne h3 { display: flex; align-items: center; justify-content: center; min-height: 58px; box-sizing: border-box; margin: 0; padding: 8px 14px; background: #3766AE; color: #fff; font-size: 16px; line-height: 1.3; font-weight: 700; text-align: center; }
+.fa-rubrique { padding: 12px 16px 4px; }
+.fa-rubrique h4 { margin: 0 0 6px; font-size: 15px; line-height: 1.35; font-weight: 700; color: #24467a; }
+.fa-rubrique ul { margin: 0; padding-left: 18px; }
+.fa-rubrique li { margin-bottom: 5px; font-size: 14.5px; line-height: 1.4; color: #24467a; }
+.fa-rubrique li.fa-clair { color: #1b7db0; }
+.fa-vide { margin: 18px 0 4px; padding: 34px 20px; border: 1.5px dashed #9fb4d3; border-radius: 10px; text-align: center; font-size: 15px; }
+.fa-vide p { margin: 0 0 10px; }
+@media screen and (max-width: 860px) {
+  #fiche-articulation { padding: 8px; }
+  .fa-page { padding: 16px; }
+  .fa-haut { flex-wrap: wrap; } .fa-logo { order: -1; margin-left: auto; height: 44px; } .fa-haut > div:first-child { order: -2; flex: 1 1 60%; }
+  .fa-colonnes { grid-template-columns: 1fr; }
+}
+
+/* Impression : la fiche seule, sur une page A4 paysage */
+@media print {
+  html:has(body.fa-impression), body.fa-impression { height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; background: #fff !important; }
+  body.fa-impression > *:not(#fiche-articulation) { display: none !important; }
+  body.fa-impression #fiche-articulation { position: static; display: block; padding: 0; background: none; }
+  body.fa-impression .fa-page { max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
+  body.fa-impression .fa-actions { display: none; }
+  body.fa-impression .fa-logo { margin-left: auto; }
+  body.fa-impression .fa-titre { font-size: 17px; margin-top: 10px; }
+  body.fa-impression .fa-objectif { font-size: 14px; margin-bottom: 10px; }
+  body.fa-impression .fa-rubrique { padding: 8px 12px 2px; }
+  body.fa-impression .fa-rubrique li { font-size: 12.5px; margin-bottom: 3px; }
+  body.fa-impression #fiche-articulation * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

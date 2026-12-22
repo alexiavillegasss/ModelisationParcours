@@ -32,7 +32,7 @@
     },
     {
       blockId: 'block-besoin-1',
-      titre: 'Filière gériatrique',
+      titre: 'Accès à l\'offre de soin de la filière gériatrique',
       image: 'assets/illustrations/filiere.svg',   // illustration de l'animation Parcours PA
       phrase: "La personne a besoin d'un avis, d'un bilan ou de soins à l'hôpital.",
       icone: 'cross',

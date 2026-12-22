@@ -23,7 +23,7 @@ window.APP_INITIAL_DATA = {
     {
       "id": "besoin-1",
       "numero": 1,
-      "titre": "Besoin 1 : Filière gériatrique de l'hôpital",
+      "titre": "Besoin 1 : Accès à l'offre de soin de la filière gériatrique",
       "description": "Accès à l'offre de soins en gériatrie pour les PA de 60 ans et + / 75 ans et +.",
       "note_contexte": "Filière intra et extra hospitalière en réponse aux différents besoins de santé et de soins.",
       "color": "#2563eb",
