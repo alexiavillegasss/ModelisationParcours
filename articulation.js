@@ -4,13 +4,16 @@
 // Pour modifier une fiche : changer les textes dans FICHES ci-dessous.
 //   - une fiche = une planche + un bassin hospitalier
 //   - colonnes > rubriques (titre + points)
-//   - un point écrit P('…') s'affiche en bleu clair, comme sur le support d'origine
+//   - un point écrit P('…') s'affiche en bleu clair, H('…') en couleur hôpital, V('…') en couleur ville,
+//     comme sur les supports d'origine ; une rubrique peut aussi avoir une couleur (cls)
 // Un bassin sans fiche affiche « à compléter ».
 // ========================================================
 (function () {
   'use strict';
 
-  const P = texte => ({ texte, clair: true });
+  const P = texte => ({ texte, cls: 'fa-clair' });
+  const H = (texte, sous) => ({ texte, sous, cls: 'fa-hopital fa-gras' }); // proposition de l'hôpital
+  const V = (texte, sous) => ({ texte, sous, cls: 'fa-ville fa-gras' });   // proposition de la ville
 
   const NOMS = {
     'block-besoin-3': "Maintien à domicile",
@@ -70,6 +73,39 @@
             ] }
           ] }
         ]
+      },
+      'Hyères': {
+        titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Hyères",
+        objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
+        colonnes: [
+          { titre: "Garantir la continuité", rubriques: [
+            { titre: "Améliorer la collaboration entre les acteurs", points: [
+              "Avoir un référent unique et un numéro de téléphone dédié pour les services hospitaliers et les acteurs de la ville",
+              "Organiser des réunions cliniques"
+            ] },
+            { titre: "Améliorer le repérage de la fragilité et de la perte d'autonomie à domicile", cls: 'fa-clair', points: [
+              P("Projet SDIS pour les patients chuteurs"),
+              P("Améliorer le suivi à domicile après l'hospitalisation")
+            ] },
+            { titre: "Pouvoir compter sur un partage d'information sécurisé et actualisé", points: [] }
+          ] },
+          { titre: "Éviter les ruptures", rubriques: [
+            { titre: "Aux urgences", points: [
+              H("Optimiser la prise en charge aux urgences avec", ["DLU à jour", "Présence directives anticipées dans les dossiers", "GIR à jour"]),
+              V("Pouvoir joindre les IGU plus facilement")
+            ] },
+            { titre: "Anticiper les sorties d'hospitalisation", points: [
+              P("Pouvoir joindre le MT plus facilement"),
+              P("Pouvoir compter sur un suivi structuré de la ville"),
+              P("Pouvoir disposer des aides nécessaires au retour à domicile")
+            ] }
+          ] },
+          { titre: "Améliorer l'utilisation des outils du numérique", rubriques: [
+            { titre: "Besoin d'un outil commun notamment pour les personnes isolées", points: [] },
+            { titre: "Améliorer la connaissance des outils de communication existants : messagerie sécurisée, mail sécurisé, coordination", cls: 'fa-hopital', points: [] },
+            { titre: "Faire en sorte que le cercle de soins ait accès aux mêmes informations", cls: 'fa-ville', points: [] }
+          ] }
+        ]
       }
     },
     // Fiche à écrire : reprendre la même forme que ci-dessus ('Toulon': { titre, objectif, colonnes })
@@ -80,7 +116,7 @@
   let retourFocus = null;
 
   function htmlFiche(f) {
-    const point = p => typeof p === 'string' ? `<li>${p}</li>` : `<li class="fa-clair">${p.texte}</li>`;
+    const point = p => typeof p === 'string' ? `<li>${p}</li>` : `<li class="${p.cls}">${p.texte}${p.sous ? `<ul>${p.sous.map(x => `<li class="${p.cls}">${x}</li>`).join('')}</ul>` : ''}</li>`;
     return `
       <h2 class="fa-titre" id="fa-titre">${f.titre}</h2>
       <p class="fa-objectif">${f.objectif}</p>
@@ -90,7 +126,7 @@
             <h3>${c.titre}</h3>
             ${c.rubriques.map(r => `
               <div class="fa-rubrique">
-                ${r.titre ? `<h4>${r.titre}</h4>` : ''}
+                ${r.titre ? `<h4 class="${r.cls || ''}">${r.titre}</h4>` : ''}
                 ${r.points.length ? `<ul>${r.points.map(point).join('')}</ul>` : ''}
               </div>`).join('')}
           </section>`).join('')}

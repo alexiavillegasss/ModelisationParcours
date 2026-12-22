@@ -23,8 +23,6 @@
 .fa-btn { font: 600 14px "Open Sans", sans-serif; min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid #3766AE; background: #fff; color: #3766AE; cursor: pointer; }
 .fa-btn:hover { background: #eaf1fa; }
 .fa-titre { margin: 18px 0 6px; font-size: 21px; line-height: 1.35; font-weight: 800; color: #3766AE; text-wrap: balance; }
-.fa-hopital { color: #2f8fb0; }
-.fa-ville { color: #4b8a28; }
 .fa-objectif { margin: 0 0 18px; font-size: 16px; font-weight: 700; color: #c8432b; }
 .fa-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .fa-colonne { border: 1.5px solid #3766AE; border-radius: 10px; overflow: hidden; padding-bottom: 8px; }
@@ -33,7 +31,12 @@
 .fa-rubrique h4 { margin: 0 0 6px; font-size: 15px; line-height: 1.35; font-weight: 700; color: #24467a; }
 .fa-rubrique ul { margin: 0; padding-left: 18px; }
 .fa-rubrique li { margin-bottom: 5px; font-size: 14.5px; line-height: 1.4; color: #24467a; }
-.fa-rubrique li.fa-clair { color: #1b7db0; }
+#fiche-articulation .fa-clair { color: #2a72c8; }
+#fiche-articulation .fa-hopital { color: #17808f; }
+#fiche-articulation .fa-ville { color: #3f7d20; }
+.fa-rubrique li.fa-gras { font-weight: 700; }
+.fa-rubrique li > ul { margin-top: 5px; }
+.fa-vide .fa-btn { margin: 4px; }
 .fa-vide { margin: 18px 0 4px; padding: 34px 20px; border: 1.5px dashed #9fb4d3; border-radius: 10px; text-align: center; font-size: 15px; }
 .fa-vide p { margin: 0 0 10px; }
 @media screen and (max-width: 860px) {
