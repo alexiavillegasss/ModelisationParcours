@@ -5,7 +5,10 @@
 // - La planche s'ouvre en plein écran, puis le guide zoome sur les besoins, les étapes
 //   et les thématiques (il en ouvre une pour montrer qu'elles se déplient).
 // - Une souris virtuelle se déplace et « clique » pour montrer les gestes à faire.
-// - Pour modifier les textes : tableau ETAPES_PLANCHE ci-dessous.
+// - Ordre : accueil (bassin, recherche) → planche (besoins, étapes, légende, thématiques,
+//   Mémo DAC, fiche actions communes, flyer/CASSI, fiche articulation) → orienter par besoin
+//   → proposer une modification.
+// - Pour modifier les textes : tableaux ETAPES_ACCUEIL et ETAPES_PLANCHE ci-dessous.
 // ========================================================
 (function () {
   'use strict';
@@ -162,6 +165,21 @@
     return els.find(e => { const r = e.getBoundingClientRect(); return r.top > 130 && r.bottom < innerHeight - 150 && r.right < innerWidth - 420; }) || els[0];
   }
 
+  // Étapes de présentation du haut de l'écran (avant d'ouvrir une planche)
+  // la légende du plein écran (.bfo-persistent-legend) ou, sinon, celle du haut de page
+  const chipsLegende = () => {
+    const l = [...document.querySelectorAll('.bfo-persistent-legend .legend-chip')].filter(e => e.offsetWidth);
+    return l.length ? l : [...document.querySelectorAll('#top-persistent-legend .legend-chip')].filter(e => e.offsetWidth);
+  };
+  const ETAPES_ACCUEIL = [
+    { titre: 'Choisir son bassin hospitalier', texte: 'Tout en haut, on choisit le <b>bassin hospitalier</b> : Toulon, La Seyne-sur-Mer ou Hyères (Brignoles est à venir). Les structures affichées, les cartes et les fiches articulation s’adaptent au bassin choisi.', cible: 'Les cases en <b>pointillés orange</b> ont été trouvées par recherche et restent à vérifier.',
+      avant: async () => { fermerFenetres(); await quitterPleinEcran(); await pointer(document.querySelector('#bassin-choix .bassin-btn.actif') || $('bassin-choix')); },
+      zone: () => [$('bassin-choix')].filter(Boolean) },
+    { titre: 'Rechercher', texte: 'La <b>barre de recherche</b> trouve un besoin ou une structure dans toutes les planches : tapez par exemple « aidants », « Alzheimer » ou « CLIC ».',
+      avant: async () => { await quitterPleinEcran(); await pointer($('schema-search')); },
+      zone: () => [$('schema-search') && $('schema-search').closest('.ctrl-search')].filter(Boolean) }
+  ];
+
   // Étapes affichées dans une planche. {moment} = nom du moment de vie.
   // avant() prépare l'écran (plein écran, zoom, défilement) ; zone() renvoie les éléments à éclairer.
   const ETAPES_PLANCHE = [
@@ -174,6 +192,9 @@
     { titre: 'Les étapes du parcours', texte: 'De gauche à droite, on trouve les <b>étapes du parcours</b>, et dans chaque colonne les <b>acteurs</b> (structures et dispositifs) qui agissent à cette étape.',
       avant: async () => { await zoomer(ZOOM_LECTURE); await amener(tous('acteurs')[0], 90); },
       zone: () => visibles(tous('acteurs')) },
+    { titre: 'La légende des couleurs', texte: 'La <b>couleur</b> d’une case indique le rôle de l’acteur : prévention, information, mise en place des aides et des soins, coordination, filière gériatrique… La légende reste toujours en haut de l’écran.',
+      avant: async () => { cacherSouris(); await zoomer(ZOOM_LECTURE); },
+      zone: () => chipsLegende() },
     { titre: 'Les thématiques', texte: 'Plus bas, les <b>thématiques</b> (Alzheimer, protection juridique, soins palliatifs…) sont <b>repliées</b> pour alléger la planche. Chaque bandeau indique combien de besoins il contient.',
       siPresent: 'bandeaux',
       avant: async () => { fermerFenetres(); refermerTheme(); await zoomer(0.6); await amener(tous('bandeaux')[0], 140); },
@@ -206,7 +227,7 @@
         if (window.openCptsFlyer) { window.openCptsFlyer(id); await attendre(1200); }
       },
       zone: () => [$('mf-page')].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions de la CPTS »</b> ouvre la <b>fiche actions communes</b> : ce qui marche bien, ce qui est à améliorer, les situations de rupture, les actions communes avec le DAC et la charte d’engagement… Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
+    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions de la CPTS »</b> ouvre la <b>fiche actions communes</b>. C’est notre outil de travail : nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
@@ -214,7 +235,7 @@
         if (b) { await cliquerSur(b); b.click(); await attendre(700); }
       },
       zone: () => [document.querySelector('#cpts-s-flyer-content .mc-wrap')].filter(Boolean) },
-    { titre: 'Une fois connecté', texte: 'Avec le code, on accède à la <b>fiche actions communes</b> : on la complète pendant la rencontre, puis on l’enregistre dans la base. Voici un <b>exemple fictif</b>.', cible: 'Réservé à <b>l’équipe du DAC</b>.',
+    { titre: 'Une fois connecté', texte: 'Avec le code, on accède à la <b>fiche actions communes</b> : les plus et les moins du territoire, les situations de rupture (sans nom de patient) et « <b>Quelles actions communes avec le DAC ?</b> ». On l’enregistre ensuite dans la base. Voici un <b>exemple fictif</b>.', cible: 'Réservé à <b>l’équipe du DAC</b>.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
@@ -241,7 +262,7 @@
       siAbsent: 'cpts',
       avant: async () => { refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(tous('besoins')[0], 120); },
       zone: () => [uneStructure()].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions »</b> montre les actions effectuées ou en cours avec la structure. C’est notre outil de travail : nous le complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
+    { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions de la structure »</b> ouvre la <b>fiche actions communes</b> : les plus, les moins, les situations de rupture et les actions communes avec le DAC. Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
       siAbsent: 'cpts',
       zone: () => [uneStructure()].filter(Boolean) },
     { titre: 'La fiche articulation', texte: 'En haut de la planche, le bouton jaune « <b>Fiche articulation</b> » ouvre un résumé des <b>besoins d’articulation entre la ville et l’hôpital</b> et des propositions des acteurs.',
@@ -256,6 +277,23 @@
         cacherSouris();
       },
       zone: () => [document.querySelector('#fiche-articulation .fa-page')].filter(Boolean) },
+    { titre: 'Deux volets', texte: 'La fiche a deux onglets : la <b>coordination clinique</b> (autour de la personne et de son parcours) et la <b>coordination territoriale</b> (l’organisation de l’offre sur le territoire). Un clic sur un onglet change de volet.',
+      siArticulation: true,
+      avant: async () => {
+        if ($('fiche-articulation').hidden) { window.ouvrirFicheArticulation('block-besoin-1'); await attendre(400); }
+        const autre = document.querySelector('#fiche-articulation .fa-onglet:not(.actif)');
+        if (autre) { await cliquerSur(autre); autre.click(); await attendre(300); }
+      },
+      zone: () => [document.querySelector('#fiche-articulation .fa-onglets')].filter(Boolean) },
+    { titre: 'Les actions prioritaires', texte: 'Un clic sur une action la passe en <b>rouge</b> : c’est une <b>action prioritaire</b>, comme l’indique la légende. Un second clic l’enlève. Les priorités restent en rouge à l’impression.', cible: 'Les priorités sont enregistrées <b>sur votre ordinateur</b>.',
+      siArticulation: true,
+      avant: async () => {
+        if ($('fiche-articulation').hidden) { window.ouvrirFicheArticulation('block-besoin-1'); await attendre(400); }
+        // démonstration seulement : la couleur est ajoutée à l'écran, rien n'est enregistré
+        const a = document.querySelector('#fiche-articulation .fa-action:not(.fa-prio)');
+        if (a) { await cliquerSur(a); a.classList.add('fa-prio'); }
+      },
+      zone: () => [document.querySelector('#fiche-articulation .fa-legende'), document.querySelector('#fiche-articulation .fa-prio')].filter(Boolean) },
     { titre: 'Orienter par besoin', texte: 'Pour trouver le bon interlocuteur, il y a aussi « <b>Orienter par besoin</b> ». On tape un mot (chute, aidant, Alzheimer…) ou on choisit une situation.',
       siOrientation: true,
       avant: async () => {
@@ -286,6 +324,9 @@
         if (b) { await cliquerSur(b); b.click(); await attendre(1600); }
       },
       zone: () => { const l = visibles([...document.querySelectorAll('.wizard-row-highlight')]); return l.length ? l : visibles([...document.querySelectorAll('.wizard-highlight')]); } },
+    { titre: 'Proposer une modification', texte: 'Une information manque ou n’est plus à jour ? Le bouton « <b>⚙ Proposer une modification</b> » permet de signaler une correction ou un ajout. L’équipe du DAC la vérifie avant de l’intégrer.',
+      avant: async () => { fermerFenetres(); refermerTheme(); fermerOrientation(); effacerParcours(); await quitterPleinEcran(); await pointer($('btn-reglages')); },
+      zone: () => [$('btn-reglages')].filter(b => b && b.offsetWidth) },
     { titre: 'À vous de jouer !', texte: 'Pour revoir ce tutoriel, cliquez sur « <b>? Tutoriel</b> » en haut de l’écran. Bonne visite !',
       avant: async () => { cacherSouris(); fermerFenetres(); refermerTheme(); fermerOrientation(); effacerParcours(); await quitterPleinEcran(); },
       zone: () => [$('btn-tuto')].filter(Boolean) }
@@ -420,9 +461,13 @@
     const present = cle => !!(board() && board().querySelector(SEL[cle]));
     etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)) && (!e.siArticulation || (window.ouvrirFicheArticulation && boutonArticulation())) && (!e.siOrientation || (window.openWizard && $('btn-float-wizard')))
       && (!e.siStructures || (window.openStructureFlyer && document.querySelector('.sch-card[data-id="consult-memoire"]'))));
+    // Présentation de l'écran (bassin, recherche, légende) avant la planche
+    etapes = ETAPES_ACCUEIL.concat(etapes);
     if (!vue) {
       // Depuis la vue d'ensemble : on présente d'abord les 4 moments de vie
-      etapes = [{ titre: 'Bonjour !', texte: 'Je vais vous montrer comment lire ce schéma. Voici les <b>4 moments de vie</b> de la personne âgée. Un clic sur l’un d’eux ouvre sa planche. Je vous en ouvre une.', bouton: 'Ouvrir une planche', zone: () => [$('synth-map')].filter(Boolean) }].concat(etapes);
+      etapes = [{ titre: 'Bonjour !', texte: 'Je vais vous montrer comment utiliser cet outil. Voici les <b>4 moments de vie</b> de la personne âgée : un clic sur l’un d’eux ouvre sa planche. Mais d’abord, le haut de l’écran.', zone: () => [$('synth-map')].filter(Boolean) }].concat(etapes);
+    } else {
+      etapes = [{ titre: 'Bonjour !', texte: 'Je vais vous montrer comment utiliser cet outil, en commençant par le <b>haut de l’écran</b>, puis la planche <b>« {moment} »</b>.', zone: () => [] }].concat(etapes);
     }
     i = 0;
     construire();
