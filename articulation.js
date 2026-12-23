@@ -119,6 +119,57 @@
           ] }
         ]
       },
+      'Hyères|territoriale': {
+        titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Hyères",
+        objectif: "Une coordination territoriale pour un écosystème cohérent et réactif qui réduise les disparités territoriales",
+        colonnes: [
+          { titre: "Améliorer l'accès à l'offre", rubriques: [
+            { titre: "Mieux connaître l'offre hospitalière", points: [
+              { texte: "Les critères d'admission", cls: 'fa-ville' },
+              { texte: "Le territoire d'intervention", cls: 'fa-ville' },
+              { texte: "Les modalités de sollicitations", cls: 'fa-ville' },
+              { texte: "Le fonctionnement des dispositifs", cls: 'fa-ville' },
+              { texte: "Les disponibilités des structures et des professionnels en temps réel", cls: 'fa-ville' }
+            ] },
+            { titre: "Améliorer le niveau de l'offre hospitalière", points: [
+              P("Disposer d'une EMG extra-hospitalière"),
+              P("Disposer d'un CRT"),
+              P("Augmenter les capacités en SMR « gériatriques », URCC"),
+              P("Harmoniser les critères d'orientation"),
+              P("Réduire les inégalités territoriales d'accès aux expertises gériatriques"),
+              P("Pouvoir compter sur des soins infirmiers plus facilement : IDEL, SSIAD")
+            ] },
+            { titre: "Pallier l'absence de transport sanitaire qui rend difficile l'accès aux dispositifs proposés par René Sabran et le COS Beau Séjour", points: [
+              P("Proposer la mise en place de transport à la demande sur la commune de Collobrières (à l'instar de Bormes-les-Mimosas et Le Lavandou)")
+            ] }
+          ] },
+          { titre: "Améliorer l'organisation du cadre d'intervention des services hospitaliers", rubriques: [
+            { titre: "Anticiper les demandes de mesures de protection juridique", points: [] },
+            { titre: "Éviter le recours aux urgences", points: [
+              PG("Améliorer l'efficience du recours aux urgences"),
+              PG("Proposer des filières gérontologiques (orthogériatrie, géronto-psy, neuro, cardiologie)")
+            ] },
+            { titre: "Mieux articuler les services hospitaliers pour les entrées/sorties avec :", points: [
+              "Les médecins traitants",
+              "Les services sociaux du conseil départemental dont le service APA",
+              "Les délégués mandataires judiciaires",
+              "Les deux services d'HAD (mieux connaître les attentes de chacun)"
+            ] }
+          ] },
+          { titre: "Déployer les outils du numérique", rubriques: [
+            { points: [
+              "Déployer des outils numériques interopérables",
+              "Favoriser l'accès au Dossier Médical Partagé (DMP)",
+              "Favoriser l'utilisation d'AZUREZO",
+              "Utiliser la messagerie sécurisée de santé",
+              "Développer la télésanté",
+              "Proposer un annuaire de ressources",
+              "Proposer des tableaux de bord territoriaux",
+              "Standardisation des parcours : formulaires d'adressage communs"
+            ] }
+          ] }
+        ]
+      },
       'Hyères|clinique': {
         titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Hyères",
         objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
