@@ -154,7 +154,7 @@
     ca.href = c.cassi || window.CASSI_DEFAULT_URL || 'https://annuaire-intelligent.sante-paca.fr/annuaire';
     ca.style.setProperty('display', 'inline-flex', 'important');
     const titre = mode => {
-      $('clic-titre').textContent = (mode === 'actions' ? 'Actions — ' : 'Mémo DAC — ') + c.nom;
+      $('clic-titre').textContent = (mode === 'actions' ? 'FICHE ACTIONS COMMUNES — ' : 'Mémo DAC — ') + c.nom;
       $('clic-sous').textContent = "Centre local d'information et de coordination gérontologique";
     };
     titre('fiche');

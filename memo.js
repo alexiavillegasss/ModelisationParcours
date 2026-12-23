@@ -33,6 +33,14 @@
     { col: 'Ce que la CPTS va faire avec les partenaires', titre: 'Avec les partenaires', aide: 'Ce que {qui} va faire avec ses partenaires', cls: 'mc-part' },
     { col: "Ce qu'on peut faire ensemble (DAC)", titre: 'Ensemble avec le DAC', aide: "Ce qu'on peut faire ensemble", cls: 'mc-dac' }
   ];
+  // Les blocs « Avec les partenaires » et « Ensemble avec le DAC » ne sont plus affichés
+  // (les colonnes restent dans le Google Sheet, rien n'est effacé)
+  const BLOCS_AFFICHES = BLOCS.slice(0, 2);
+  const TITRE_FICHE = 'FICHE ACTIONS COMMUNES';
+  const TITRE_ACTIONS = 'Quelles actions communes avec le DAC ?';
+  // Charte d'engagement à télécharger en bas de la fiche : mettre ici le chemin du fichier
+  // (ex. 'assets/documents/Charte engagement.pdf'). Vide = bouton « bientôt disponible ».
+  const CHARTE = '';
   const COL_RUPTURES = 'Situations de rupture remontées';
   const COL_ACTIONS = 'Actions';
   const COL_NOM = 'Nom (CPTS ou structure)';
@@ -123,7 +131,7 @@
     courant = id;
     const f = fenetreActeur();
     f.style.display = 'flex';
-    document.getElementById('memo-o-titre').textContent = 'Actions — ' + meta.nom;
+    document.getElementById('memo-o-titre').textContent = TITRE_FICHE + ' — ' + meta.nom;
     document.getElementById('memo-o-sous').textContent = meta.sous;
     afficher(document.getElementById('memo-o-contenu'));
   }
@@ -152,7 +160,7 @@
 
   function titreCpts(mode) {
     const t = document.getElementById('cpts-s-header-title'), sub = document.getElementById('cpts-s-header-sub');
-    if (t) t.textContent = (mode === 'fiche' ? 'Mémo DAC — ' : 'Actions — ') + meta.nom;
+    if (t) t.textContent = (mode === 'fiche' ? 'Mémo DAC — ' : TITRE_FICHE + ' — ') + meta.nom;
     if (sub) sub.textContent = meta.sous;
   }
 
@@ -224,13 +232,13 @@
         <span class="mc-maj">${maj} · <a href="#" id="mc-deco">Changer d'utilisateur</a></span>
       </div>
       <div class="mc-grille">
-        ${BLOCS.map((b, i) => `<label class="mc-bloc ${b.cls}"><span class="mc-titre">${esc(b.titre)}</span><span class="mc-aide">${esc(aide(b.aide))}</span>
+        ${BLOCS_AFFICHES.map((b, i) => `<label class="mc-bloc ${b.cls}"><span class="mc-titre">${esc(b.titre)}</span><span class="mc-aide">${esc(aide(b.aide))}</span>
           <textarea data-col="${esc(b.col)}" rows="5" placeholder="Une idée par ligne">${esc(m[b.col] || '')}</textarea></label>`).join('')}
       </div>
       <label class="mc-bloc mc-rupt"><span class="mc-titre">Situations de rupture remontées</span><span class="mc-aide">Situations du territoire où le parcours se rompt (sans nom de patient)</span>
         <textarea data-col="${esc(COL_RUPTURES)}" rows="4" placeholder="Une situation par ligne">${esc(m[COL_RUPTURES] || '')}</textarea></label>
       <div class="mc-bloc mc-act">
-        <span class="mc-titre">Quelles actions ?</span>
+        <span class="mc-titre">${esc(TITRE_ACTIONS)}</span>
         <table class="mc-table"><thead><tr><th>Action</th><th>Qui</th><th>Échéance</th><th></th></tr></thead>
           <tbody id="mc-actions">${actions.map(ligneAction).join('')}</tbody></table>
         <button type="button" class="mc-btn" id="mc-ajout">+ Ajouter une action</button>
@@ -240,6 +248,11 @@
         <button type="button" class="mc-btn" id="mc-print">Imprimer le mémo</button>
         ${meta.cpts || meta.actions ? `<button type="button" class="mc-btn" id="mc-flyer">← Mémo DAC ${meta.cpts ? 'de la CPTS' : ''}</button>` : ''}
         <span class="mc-msg" id="mc-msg"></span>
+      </div>
+      <div class="mc-charte">
+        <span><strong>Charte d'engagement</strong></span>
+        ${CHARTE ? `<a class="mc-btn" href="${esc(CHARTE)}" download target="_blank" rel="noopener">⬇ Télécharger la charte d'engagement</a>`
+                 : `<span class="mc-btn mc-btn-off" aria-disabled="true">Charte d'engagement : bientôt disponible</span>`}
       </div></div>`;
 
     const form = document.getElementById('mc-form');
@@ -279,8 +292,6 @@
       [COL_STATUT]: 'Préparé par le DAC', 'Date de rencontre': '',
       [BLOCS[0].col]: 'Exemple : bonne entente entre médecins traitants et infirmiers libéraux',
       [BLOCS[1].col]: 'Exemple : délais pour trouver un kinésithérapeute à domicile',
-      [BLOCS[2].col]: 'Exemple : mettre à jour l’annuaire des professionnels du territoire',
-      [BLOCS[3].col]: 'Exemple : repérer ensemble les situations complexes',
       [COL_RUPTURES]: 'Exemple : retour à domicile sans aide en place',
       [COL_ACTIONS]: 'Exemple : présenter le DAC en réunion de la CPTS | DAC | à fixer'
     };
@@ -438,19 +449,19 @@
     const actions = texteVersActions(c[COL_ACTIONS]);
     const w = window.open('', '_blank');
     if (!w) { alert("Autorisez l'ouverture de fenêtres pour imprimer le mémo."); return; }
-    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Actions — ${esc(cpts.name)}</title>
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${TITRE_FICHE} — ${esc(cpts.name)}</title>
       <style>body{font:11pt/1.45 "Open Sans",Arial,sans-serif;color:#16223a;margin:18mm}h1{font-size:18pt;color:#3766AE;margin:0 0 2pt}
       .sous{color:#5a6780;margin:0 0 10pt}.but{border-left:4px solid #EA5F45;padding:6pt 10pt;background:#fdf1ee;margin:0 0 12pt}
       .grille{display:grid;grid-template-columns:1fr 1fr;gap:10pt}.b{border:1px solid #dfe5ef;border-radius:6pt;padding:8pt 10pt;break-inside:avoid}
       h2{font-size:12pt;margin:0 0 4pt;color:#3766AE}ul{margin:0;padding-left:14pt}.vide{color:#9aa5b8;font-style:italic;margin:0}
       table{width:100%;border-collapse:collapse;margin-top:4pt}th,td{border:1px solid #dfe5ef;padding:4pt 6pt;text-align:left;vertical-align:top}th{background:#eef3fb}
       .meta{font-size:9.5pt;color:#5a6780;margin-top:14pt}</style></head><body>
-      <h1>Actions — ${esc(cpts.name)}</h1>
+      <h1>${TITRE_FICHE} — ${esc(cpts.name)}</h1>
       <p class="sous">${esc(cpts.territoire)} · Statut : ${esc(c[COL_STATUT])}${c['Date de rencontre'] ? ' · Rencontre du ' + esc(c['Date de rencontre'].split('-').reverse().join('/')) : ''}</p>
       <div class="but"><strong>But des rencontres :</strong> ${esc(BUT)}</div>
-      <div class="grille">${BLOCS.map(b => `<div class="b"><h2>${esc(b.titre)}</h2>${liste(c[b.col])}</div>`).join('')}</div>
+      <div class="grille">${BLOCS_AFFICHES.map(b => `<div class="b"><h2>${esc(b.titre)}</h2>${liste(c[b.col])}</div>`).join('')}</div>
       <div class="b" style="margin-top:10pt"><h2>Situations de rupture remontées</h2>${liste(c[COL_RUPTURES])}</div>
-      <div class="b" style="margin-top:10pt"><h2>Quelles actions ?</h2>${actions.length ? `<table><tr><th>Action</th><th>Qui</th><th>Échéance</th></tr>${actions.map(a => `<tr><td>${esc(a.action)}</td><td>${esc(a.qui)}</td><td>${esc(a.echeance)}</td></tr>`).join('')}</table>` : '<p class="vide">À compléter</p>'}</div>
+      <div class="b" style="margin-top:10pt"><h2>${esc(TITRE_ACTIONS)}</h2>${actions.length ? `<table><tr><th>Action</th><th>Qui</th><th>Échéance</th></tr>${actions.map(a => `<tr><td>${esc(a.action)}</td><td>${esc(a.qui)}</td><td>${esc(a.echeance)}</td></tr>`).join('')}</table>` : '<p class="vide">À compléter</p>'}</div>
       <p class="meta">DAC Var Ouest · mémo préparé pour la rencontre${meta.cpts ? ' avec la CPTS' : ''}, à valider ensemble.</p>
       </body></html>`);
     w.document.close();

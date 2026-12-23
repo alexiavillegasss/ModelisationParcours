@@ -97,3 +97,8 @@ textarea.mf-input { resize: vertical; }
 .clic-btn:hover { border-color: #3766AE; color: #3766AE; }
 .clic-btn i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.15); }
 #clic-vue-memo { padding: 0; }
+
+/* Charte d'engagement, tout en bas de la fiche actions communes */
+.mc-charte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 12px 14px; border: 1.5px dashed #3766AE; border-radius: 8px; background: #f3f7fc; color: #16223a; }
+.mc-charte a.mc-btn { text-decoration: none; }
+.mc-btn-off { opacity: .6; cursor: default; font-style: italic; }

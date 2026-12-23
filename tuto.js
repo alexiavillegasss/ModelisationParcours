@@ -206,7 +206,7 @@
         if (window.openCptsFlyer) { window.openCptsFlyer(id); await attendre(1200); }
       },
       zone: () => [$('mf-page')].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions de la CPTS »</b> ouvre la fiche de suivi : ce qui marche bien, ce qui est à améliorer, les situations de rupture, les actions décidées ensemble… Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
+    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions de la CPTS »</b> ouvre la <b>fiche actions communes</b> : ce qui marche bien, ce qui est à améliorer, les situations de rupture, les actions communes avec le DAC et la charte d’engagement… Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
@@ -214,7 +214,7 @@
         if (b) { await cliquerSur(b); b.click(); await attendre(700); }
       },
       zone: () => [document.querySelector('#cpts-s-flyer-content .mc-wrap')].filter(Boolean) },
-    { titre: 'Une fois connecté', texte: 'Avec le code, on accède à la fiche <b>Actions</b> : on la complète pendant la rencontre, puis on l’enregistre dans la base. Voici un <b>exemple fictif</b>.', cible: 'Réservé à <b>l’équipe du DAC</b>.',
+    { titre: 'Une fois connecté', texte: 'Avec le code, on accède à la <b>fiche actions communes</b> : on la complète pendant la rencontre, puis on l’enregistre dans la base. Voici un <b>exemple fictif</b>.', cible: 'Réservé à <b>l’équipe du DAC</b>.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
