@@ -2,11 +2,12 @@
 // FICHES ARTICULATION (ville / hôpital)
 // Bouton « Fiche articulation » en haut des planches, à côté de « Plein écran ».
 // Pour modifier une fiche : changer les textes dans FICHES ci-dessous.
-//   - une fiche = une planche + un bassin hospitalier
+//   - une fiche = une planche + un bassin hospitalier + un volet (onglet) :
+//     clé 'Bassin|clinique' (coordination clinique) ou 'Bassin|territoriale' (coordination territoriale)
 //   - colonnes > rubriques (titre + points)
 //   - un point écrit P('…') s'affiche en bleu clair, H('…') en couleur hôpital, V('…') en couleur ville,
 //     comme sur les supports d'origine ; une rubrique peut aussi avoir une couleur (cls)
-// Un bassin sans fiche affiche « à compléter ».
+// Un onglet sans fiche affiche « à compléter ».
 // ========================================================
 (function () {
   'use strict';
@@ -24,7 +25,7 @@
 
   const FICHES = {
     'block-besoin-1': {
-      'Toulon': {
+      'Toulon|territoriale': {
         titre: "Les besoins d'articulation ville/hôpital et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Toulon",
         objectif: "Pour une coordination territoriale pour un écosystème cohérent et réactif qui réduise les disparités territoriales",
         colonnes: [
@@ -76,7 +77,7 @@
           ] }
         ]
       },
-      'Hyères': {
+      'Hyères|clinique': {
         titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Hyères",
         objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
         colonnes: [
@@ -109,7 +110,7 @@
           ] }
         ]
       },
-      'La Seyne': {
+      'La Seyne|clinique': {
         titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de La Seyne-sur-Mer",
         objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
         colonnes: [
@@ -154,12 +155,21 @@
         ]
       }
     },
-    // Fiche à écrire : reprendre la même forme que ci-dessus ('Toulon': { titre, objectif, colonnes })
+    // Fiche à écrire : reprendre la même forme que ci-dessus ('Toulon|clinique': { titre, objectif, colonnes })
     'block-besoin-3': {}
   };
 
+  // Les deux onglets de chaque fiche
+  const VOLETS = [
+    { id: 'clinique', nom: 'Coordination clinique' },
+    { id: 'territoriale', nom: 'Coordination territoriale' }
+  ];
+  const nomVolet = v => (VOLETS.find(x => x.id === v) || VOLETS[0]).nom;
+  const fiche = (planche, bassin, volet) => (FICHES[planche] || {})[bassin + '|' + volet];
+
   let fenetre = null;
   let retourFocus = null;
+  let courant = { planche: '', bassin: '', nom: '', volet: 'clinique' };
 
   function htmlFiche(f) {
     const point = p => typeof p === 'string' ? `<li>${p}</li>` : `<li class="${p.cls}">${p.texte}${p.sous ? `<ul>${p.sous.map(x => `<li class="${p.cls}">${x}</li>`).join('')}</ul>` : ''}</li>`;
@@ -179,33 +189,43 @@
       </div>`;
   }
 
-  function htmlVide(planche, bassin) {
-    const autres = Object.keys(FICHES[planche] || {});
+  function htmlVide(planche, bassin, volet) {
+    // autres bassins qui ont déjà une fiche pour ce volet
+    const autres = Object.keys(FICHES[planche] || {}).filter(k => k.endsWith('|' + volet)).map(k => k.split('|')[0]);
     return `
-      <h2 class="fa-titre" id="fa-titre">Les besoins d'articulation ville/hôpital</h2>
+      <h2 class="fa-titre" id="fa-titre">Les besoins d'articulation ville/hôpital — ${nomVolet(volet).toLowerCase()}</h2>
       <div class="fa-vide">
         <p><b>Fiche à compléter</b></p>
-        <p>Le contenu de cette fiche n'est pas encore renseigné pour le bassin hospitalier de ${bassin}.</p>
+        <p>Le volet « ${nomVolet(volet)} » n'est pas encore renseigné pour le bassin hospitalier de ${bassin}.</p>
         ${autres.map(b => `<button type="button" class="fa-btn" data-voir="${b}">Voir la fiche du bassin de ${b}</button>`).join('')}
       </div>`;
   }
 
-  function afficher(planche, idBassin, nomBassin) {
-    const f = (FICHES[planche] || {})[idBassin];
+  function afficher(planche, idBassin, nomBassin, volet) {
+    courant = { planche, bassin: idBassin, nom: nomBassin, volet };
+    const f = fiche(planche, idBassin, volet);
     fenetre.querySelector('.fa-planche').textContent = NOMS[planche] || '';
     fenetre.querySelector('.fa-bassin').textContent = 'Bassin hospitalier de ' + nomBassin;
-    fenetre.querySelector('.fa-corps').innerHTML = f ? htmlFiche(f) : htmlVide(planche, nomBassin);
+    fenetre.querySelectorAll('.fa-onglet').forEach(o => {
+      const actif = o.dataset.volet === volet;
+      o.classList.toggle('actif', actif);
+      o.setAttribute('aria-selected', actif ? 'true' : 'false');
+      o.classList.toggle('vide', !fiche(planche, idBassin, o.dataset.volet));
+    });
+    fenetre.querySelector('.fa-corps').innerHTML = f ? htmlFiche(f) : htmlVide(planche, nomBassin, volet);
     fenetre.querySelector('[data-imprimer]').hidden = !f;
     fenetre.querySelectorAll('[data-voir]').forEach(b => {
-      b.onclick = () => { afficher(planche, b.dataset.voir, b.dataset.voir); fenetre.querySelector('.fa-fermer').focus(); };
+      b.onclick = () => { afficher(planche, b.dataset.voir, b.dataset.voir, volet); fenetre.querySelector('.fa-fermer').focus(); };
     });
     fenetre.querySelector('.fa-page').scrollTop = 0;
   }
 
-  function ouvrir(planche) {
+  function ouvrir(planche, volet) {
     retourFocus = document.activeElement;
     const id = document.body.dataset.bassin || 'Toulon';
-    afficher(planche, id, window.bassinNom ? window.bassinNom() : id);
+    // par défaut : le premier onglet déjà rempli pour ce bassin
+    const v = volet || (VOLETS.find(x => fiche(planche, id, x.id)) || VOLETS[0]).id;
+    afficher(planche, id, window.bassinNom ? window.bassinNom() : id, v);
     fenetre.hidden = false;
     if (!tutoEnCours()) fenetre.querySelector('.fa-fermer').focus();
   }
@@ -246,13 +266,19 @@
           </div>
           <img class="fa-logo" src="assets/logo_dac_complet.png" alt="DAC Var Ouest">
         </div>
-        <div class="fa-corps"></div>
+        <div class="fa-onglets" role="tablist" aria-label="Volets de la fiche">
+          ${VOLETS.map(v => `<button type="button" class="fa-onglet" role="tab" data-volet="${v.id}">${v.nom}</button>`).join('')}
+        </div>
+        <div class="fa-corps" role="tabpanel"></div>
       </div>`;
     document.body.appendChild(fenetre);
 
     fenetre.addEventListener('click', e => { if (e.target === fenetre) fermer(); });
     fenetre.querySelector('.fa-fermer').onclick = fermer;
     fenetre.querySelector('[data-imprimer]').onclick = imprimer;
+    fenetre.querySelectorAll('.fa-onglet').forEach(o => {
+      o.onclick = () => afficher(courant.planche, courant.bassin, courant.nom, o.dataset.volet);
+    });
     // Échap ferme la fiche sans quitter le plein écran de la planche ; Tab reste dans la fiche
     document.addEventListener('keydown', e => {
       if (fenetre.hidden || tutoEnCours()) return;

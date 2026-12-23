@@ -37,6 +37,15 @@
 .fa-rubrique li.fa-gras { font-weight: 700; }
 .fa-rubrique li > ul { margin-top: 5px; }
 .fa-vide .fa-btn { margin: 4px; }
+/* Onglets : coordination clinique / coordination territoriale */
+.fa-onglets { display: flex; gap: 6px; margin-top: 16px; border-bottom: 2px solid #3766AE; }
+.fa-onglet { font: 700 15px "Open Sans", sans-serif; min-height: 42px; padding: 8px 20px; border: 1.5px solid #3766AE; border-bottom: none;
+  border-radius: 10px 10px 0 0; background: #fff; color: #3766AE; cursor: pointer; margin-bottom: -2px; }
+.fa-onglet:hover { background: #eaf1fa; }
+.fa-onglet.actif { background: #3766AE; color: #fff; }
+.fa-onglet.vide:not(.actif) { color: #7d8ca5; border-color: #b8c6dc; border-style: dashed; }
+.fa-onglet.vide::after { content: " · à compléter"; font-weight: 400; font-size: 13px; }
+.fa-onglet:focus-visible { outline: 3px solid #73BED7; outline-offset: 2px; }
 .fa-vide { margin: 18px 0 4px; padding: 34px 20px; border: 1.5px dashed #9fb4d3; border-radius: 10px; text-align: center; font-size: 15px; }
 .fa-vide p { margin: 0 0 10px; }
 @media screen and (max-width: 860px) {
@@ -52,7 +61,7 @@
   body.fa-impression > *:not(#fiche-articulation) { display: none !important; }
   body.fa-impression #fiche-articulation { position: static; display: block; padding: 0; background: none; }
   body.fa-impression .fa-page { max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
-  body.fa-impression .fa-actions { display: none; }
+  body.fa-impression .fa-actions, body.fa-impression .fa-onglets { display: none; }
   body.fa-impression .fa-logo { margin-left: auto; height: 46px; }
   body.fa-impression .fa-haut { padding-bottom: 6px; }
   body.fa-impression .fa-colonne h3 { min-height: 44px; padding: 5px 10px; font-size: 14px; }
