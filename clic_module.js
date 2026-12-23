@@ -45,7 +45,19 @@
       } },
     // Absent de la légende de l'image : pas de ligne de légende cliquable (legende: null)
     { id: 'clic-vallee-gapeau', bassin: 'Toulon', nom: 'CLIC Vallée du Gapeau', type: 'CLIC', couleur: '#2596BE', legende: null },
-    { id: 'ccas-toulon', bassin: 'Toulon', nom: 'CLIC – CCAS de Toulon', type: 'CLIC', couleur: '#F6DF32', legende: 171, secteur: 'Toulon' },
+    { id: 'ccas-toulon', bassin: 'Toulon', nom: 'CLIC – CCAS de Toulon', type: 'CLIC', couleur: '#F6DF32', legende: 171, secteur: 'Toulon',
+      flyer: 'CLIC de Toulon - flyer.pdf',
+      // Pré-remplissage du Mémo DAC : flyer du CLIC de Toulon (à valider avec lui)
+      infos: {
+        porteuse: 'Service du Centre Communal d’Action Sociale (CCAS) de la Ville de Toulon ; service gratuit',
+        public_cible: 'Personnes âgées et/ou handicapées, leurs familles et leurs proches\nLes professionnels du champ sanitaire, social et médico-social',
+        tel: '04 94 24 65 25', mail: 'clic@ccas-toulon.fr',
+        adresse: 'CCAS de Toulon, 100 rue des Remparts, 83000 Toulon',
+        secteur: 'Ville de Toulon',
+        role: "Écouter, évaluer le besoin et répondre à la demande\nFaciliter les démarches, informer sur les droits (dont PCH)\nOrienter vers les professionnels\nPrévenir et accompagner la perte d'autonomie, aider au maintien à domicile\nActions de prévention : conférences et ateliers (gymnastique cérébrale, gymnastique douce, bien vieillir, informatique…)\nInscription sur le registre canicule\nDépôt sur place des dossiers APA, aide sociale, minimum vieillesse",
+        mode_acces: 'Avec ou sans rendez-vous\nLa personne, sa famille, ses proches ou les professionnels',
+        horaires: '8h30-12h00 et 13h45-17h00'
+      } },
     { id: 'ccas-la-seyne', bassin: 'La Seyne-sur-Mer', nom: 'CLIC – CCAS de La Seyne-sur-Mer', type: 'CLIC', couleur: '#FBD33F', legende: 200, secteur: 'La Seyne-sur-Mer' }
   ];
 
