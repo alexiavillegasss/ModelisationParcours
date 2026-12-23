@@ -77,6 +77,48 @@
           ] }
         ]
       },
+      'Toulon|clinique': {
+        titre: "Les besoins d'articulation et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Toulon",
+        objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
+        colonnes: [
+          { titre: "Garantir la continuité", rubriques: [
+            { titre: "Améliorer la collaboration entre les acteurs", points: [
+              "Avoir un référent unique et un numéro de téléphone dédié pour les services hospitaliers et les acteurs de la ville",
+              "Organiser des réunions cliniques"
+            ] },
+            { titre: "Améliorer le repérage de la fragilité et de la perte d'autonomie à domicile", points: [
+              P("Anticiper la perte d'autonomie et les troubles cognitifs (MT)"),
+              { texte: "Projet SDIS (relevage)", cls: 'fa-ville' }
+            ] },
+            { titre: "Pouvoir compter sur un partage d'information sécurisé et actualisé", points: [] }
+          ] },
+          { titre: "Éviter les ruptures à l'hôpital", rubriques: [
+            { titre: "Aux urgences", points: [
+              P("Optimiser les liens avec les partenaires/adresseurs (éviter intermédiaire Régulation)"),
+              P("Réévaluer la situation sociale plus rapidement suite au signalement des urgences"),
+              { texte: "Optimiser la prise en charge aux urgences avec", sous: ["DLU à jour", "Présence directives anticipées dans les dossiers", "GIR à jour"], cls: 'fa-clair' },
+              { texte: "Joindre plus facilement les IGU", cls: 'fa-ville' }
+            ] },
+            { titre: "Prévenir les hospitalisations évitables", points: [
+              P("Utiliser davantage le court séjour gériatrique"),
+              P("Avoir accès aux avis spécialisés plus facilement pour les MT")
+            ] },
+            { titre: "Anticiper les sorties d'hospitalisation", points: [
+              P("Pouvoir joindre le MT plus facilement"),
+              P("Pouvoir compter sur un suivi structuré de la ville"),
+              P("Pouvoir disposer des aides nécessaires au retour à domicile"),
+              P("Sortie patient dialysé difficile")
+            ] }
+          ] },
+          { titre: "Améliorer l'utilisation des outils du numérique", rubriques: [
+            { points: [
+              G("Dossier partagé commun"),
+              G("Développer la TLC assistée"),
+              G("Tableau de bord de suivi des ruptures")
+            ] }
+          ] }
+        ]
+      },
       'Hyères|clinique': {
         titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de Hyères",
         objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
