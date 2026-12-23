@@ -1,0 +1,57 @@
+/* ===== Accueil et Espace DAC (voir accueil.js) ===== */
+
+/* --- Outils de travail : visibles seulement en Espace DAC --- */
+body:not(.espace-dac) #btn-export-csv,
+body:not(.espace-dac) #btn-export-json,
+body:not(.espace-dac) #mf-actions,
+body:not(.espace-dac) #mf-edit,
+body:not(.espace-dac) #pdf-modal-actions,
+body:not(.espace-dac) #fiche-articulation .fa-legende { display: none !important; }
+body:not(.espace-dac) #fiche-articulation .fa-action { cursor: default; }
+body:not(.espace-dac) #fiche-articulation .fa-action:hover { background: none; }
+
+/* --- Bouton « Espace DAC » --- */
+#btn-espace-dac { gap: 6px; white-space: nowrap; }
+#btn-espace-dac small { font-weight: 400; opacity: .85; }
+#btn-espace-dac.actif { background: #3766AE; color: #fff; border-color: #3766AE; }
+#btn-espace-dac .ed-pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #F8B52F; }
+#ed-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 99000; max-width: min(620px, calc(100vw - 32px));
+  padding: 12px 18px; border-radius: 10px; background: #1E2A44; color: #fff; font: 15px/1.45 "Open Sans", Arial, sans-serif;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+#ed-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* --- Le titre en haut à gauche rouvre l'accueil --- */
+.ac-titre-cliquable { cursor: pointer; }
+.ac-titre-cliquable:hover .app-title { text-decoration: underline; }
+.ac-titre-cliquable:focus-visible { outline: 3px solid #73BED7; outline-offset: 3px; border-radius: 4px; }
+
+/* --- Écran d'accueil --- */
+#accueil { position: fixed; inset: 0; z-index: 90000; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(15, 23, 42, .62); font-family: "Open Sans", Arial, sans-serif; }
+#accueil[hidden] { display: none; }
+.ac-carte { box-sizing: border-box; width: 100%; max-width: 860px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 18px;
+  padding: 30px 36px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.3); border-top: 6px solid #3766AE; }
+.ac-logo { height: 64px; width: auto; }
+.ac-carte h1 { margin: 10px 0 4px; font: 800 30px/1.2 "Montserrat", "Open Sans", sans-serif; color: #3766AE; }
+.ac-sous { margin: 0; font-size: 17px; color: #5b6b85; }
+.ac-question { margin: 24px 0 14px; font-size: 20px; font-weight: 700; color: #1E2A44; }
+.ac-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ac-porte { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 20px; border-radius: 14px; cursor: pointer;
+  border: 2px solid #c9d6ea; background: #f6f9fd; font-family: inherit; color: #1E2A44; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.ac-porte:hover, .ac-porte:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(55,102,174,.2); border-color: #3766AE; outline: none; }
+.ac-orienter { border-color: #EA5F45; background: #fdf3f1; }
+.ac-orienter:hover, .ac-orienter:focus-visible { border-color: #EA5F45; box-shadow: 0 10px 24px rgba(234,95,69,.22); }
+.ac-icone { font-size: 42px; line-height: 1; }
+.ac-porte-titre { font-size: 21px; font-weight: 800; color: #3766AE; }
+.ac-orienter .ac-porte-titre { color: #c8432b; }
+.ac-porte-texte { font-size: 16px; line-height: 1.45; color: #34445e; }
+.ac-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding-top: 14px;
+  border-top: 1px solid #e3eaf4; font-size: 15px; color: #5b6b85; }
+.ac-lien { border: none; background: none; font: 600 15px "Open Sans", sans-serif; color: #3766AE; cursor: pointer; padding: 6px 4px; text-decoration: underline; }
+.ac-case { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.ac-case input { width: 17px; height: 17px; }
+@media (max-width: 700px) {
+  .ac-choix { grid-template-columns: 1fr; }
+  .ac-carte { padding: 22px 18px 16px; }
+  .ac-carte h1 { font-size: 24px; }
+}

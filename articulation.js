@@ -358,6 +358,8 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const cleAction = texte => [courant.planche, courant.bassin, courant.volet, String(texte).replace(/<[^>]*>/g, '')].join('|');
   function basculer(el) {
+    // la priorisation est un outil de travail : seulement en Espace DAC
+    if (window.espaceDac && !window.espaceDac()) return;
     const cle = el.dataset.cle;
     if (prioritaires.has(cle)) prioritaires.delete(cle); else prioritaires.add(cle);
     const oui = prioritaires.has(cle);

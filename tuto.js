@@ -1,6 +1,7 @@
 // ========================================================
 // TUTORIEL : une guide (une professionnelle du DAC) explique comment lire une planche.
-// - Se lance tout seul à la première visite, puis avec le bouton « ? Tutoriel ».
+// - Se lance depuis l'écran d'accueil ou avec le bouton « ? Tutoriel ».
+// - Les étapes siDac (fiche actions communes, priorisation) ne s'affichent qu'en Espace DAC.
 // - Chaque étape éclaire une zone de l'écran (spot) et affiche une bulle.
 // - La planche s'ouvre en plein écran, puis le guide zoome sur les besoins, les étapes
 //   et les thématiques (il en ouvre une pour montrer qu'elles se déplient).
@@ -175,6 +176,9 @@
     { titre: 'Choisir son bassin hospitalier', texte: 'Tout en haut, on choisit le <b>bassin hospitalier</b> : Toulon, La Seyne-sur-Mer ou Hyères (Brignoles est à venir). Les structures affichées, les cartes et les fiches articulation s’adaptent au bassin choisi.', cible: 'Les cases en <b>pointillés orange</b> ont été trouvées par recherche et restent à vérifier.',
       avant: async () => { fermerFenetres(); await quitterPleinEcran(); await pointer(document.querySelector('#bassin-choix .bassin-btn.actif') || $('bassin-choix')); },
       zone: () => [$('bassin-choix')].filter(Boolean) },
+    { titre: 'Deux façons d’utiliser l’outil', texte: 'Par défaut, l’outil montre <b>qui fait quoi</b> dans le parcours, pour tous les professionnels et les usagers. Le bouton « <b>Espace DAC</b> » affiche en plus les outils de travail de l’équipe : fiches actions communes, priorisation des articulations, exports.', cible: 'Un clic sur le titre en haut à gauche ramène à l’<b>écran d’accueil</b>.',
+      avant: async () => { await quitterPleinEcran(); await pointer($('btn-espace-dac')); },
+      zone: () => [$('btn-espace-dac')].filter(b => b && b.offsetWidth) },
     { titre: 'Rechercher', texte: 'La <b>barre de recherche</b> trouve un besoin ou une structure dans toutes les planches : tapez par exemple « aidants », « Alzheimer » ou « CLIC ».',
       avant: async () => { await quitterPleinEcran(); await pointer($('schema-search')); },
       zone: () => [$('schema-search') && $('schema-search').closest('.ctrl-search')].filter(Boolean) }
@@ -227,7 +231,7 @@
         if (window.openCptsFlyer) { window.openCptsFlyer(id); await attendre(1200); }
       },
       zone: () => [$('mf-page')].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions communes »</b> ouvre la <b>fiche actions communes</b>. C’est notre outil de travail : nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
+    { siDac: true, titre: 'Les actions', texte: 'Un clic sur <b>« Actions communes »</b> ouvre la <b>fiche actions communes</b>. C’est notre outil de travail : nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
@@ -235,7 +239,7 @@
         if (b) { await cliquerSur(b); b.click(); await attendre(700); }
       },
       zone: () => [document.querySelector('#cpts-s-flyer-content .mc-wrap')].filter(Boolean) },
-    { titre: 'Une fois connecté', texte: 'Avec le code, on accède à la <b>fiche actions communes</b> : les plus et les moins du territoire, les situations de rupture (sans nom de patient) et « <b>Quelles actions communes avec le DAC ?</b> ». On l’enregistre ensuite dans la base. Voici un <b>exemple fictif</b>.', cible: 'Réservé à <b>l’équipe du DAC</b>.',
+    { siDac: true, titre: 'Une fois connecté', texte: 'Avec le code, on accède à la <b>fiche actions communes</b> : les plus et les moins du territoire, les situations de rupture (sans nom de patient) et « <b>Quelles actions communes avec le DAC ?</b> ». On l’enregistre ensuite dans la base. Voici un <b>exemple fictif</b>.', cible: 'Réservé à <b>l’équipe du DAC</b>.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
@@ -258,7 +262,7 @@
       siAbsent: 'cpts',
       avant: async () => { refermerTheme(); await zoomer(ZOOM_LECTURE); await amener(tous('besoins')[0], 120); },
       zone: () => [uneStructure()].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions de la structure »</b> ouvre la <b>fiche actions communes</b> : les plus, les moins, les situations de rupture et les actions communes avec le DAC. Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
+    { siDac: true, titre: 'Les actions', texte: 'Dans le Mémo DAC, le bouton <b>« Actions de la structure »</b> ouvre la <b>fiche actions communes</b> : les plus, les moins, les situations de rupture et les actions communes avec le DAC. Nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Pour <b>l’équipe du DAC</b> (accès protégé).',
       siAbsent: 'cpts',
       zone: () => [uneStructure()].filter(Boolean) },
     { titre: 'La fiche articulation', texte: 'En haut de la planche, le bouton jaune « <b>Fiche articulation</b> » ouvre un résumé des <b>besoins d’articulation entre la ville et l’hôpital</b> et des propositions des acteurs.',
@@ -281,7 +285,7 @@
         if (autre) { await cliquerSur(autre); autre.click(); await attendre(300); }
       },
       zone: () => [document.querySelector('#fiche-articulation .fa-onglets')].filter(Boolean) },
-    { titre: 'Les actions prioritaires', texte: 'Un clic sur une action la passe en <b>rouge</b> : c’est une <b>action prioritaire</b>, comme l’indique la légende. Un second clic l’enlève. Les priorités restent en rouge à l’impression.', cible: 'Les priorités sont enregistrées <b>sur votre ordinateur</b>.',
+    { siDac: true, titre: 'Les actions prioritaires', texte: 'Un clic sur une action la passe en <b>rouge</b> : c’est une <b>action prioritaire</b>, comme l’indique la légende. Un second clic l’enlève. Les priorités restent en rouge à l’impression.', cible: 'Les priorités sont enregistrées <b>sur votre ordinateur</b>.',
       siArticulation: true,
       avant: async () => {
         if ($('fiche-articulation').hidden) { window.ouvrirFicheArticulation('block-besoin-1'); await attendre(400); }
@@ -456,6 +460,7 @@
     // Les étapes « thématiques » n'existent que sur les planches qui en ont
     const present = cle => !!(board() && board().querySelector(SEL[cle]));
     etapes = ETAPES_PLANCHE.filter(e => (!e.siPresent || present(e.siPresent)) && (!e.siAbsent || !present(e.siAbsent)) && (!e.siArticulation || (window.ouvrirFicheArticulation && boutonArticulation())) && (!e.siOrientation || (window.openWizard && $('btn-float-wizard')))
+      && (!e.siDac || document.body.classList.contains('espace-dac'))
       && (!e.siStructures || (window.openStructureFlyer && document.querySelector('.sch-card[data-id="consult-memoire"]'))));
     // Présentation de l'écran (bassin, recherche, légende) avant la planche
     etapes = ETAPES_ACCUEIL.concat(etapes);
@@ -484,9 +489,8 @@
       b.onclick = lancer;
       zone.parentNode.insertBefore(b, zone.nextSibling);
     }
-    let vu = false;
-    try { vu = localStorage.getItem(CLE_VU) === '1'; } catch (e) { vu = true; }
-    if (!vu) setTimeout(lancer, 1500);
+    // Plus de lancement automatique : l'écran d'accueil (accueil.js) propose le tutoriel
+    window.lancerTutoriel = lancer;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

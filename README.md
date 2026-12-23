@@ -32,6 +32,7 @@ La base de données est le **Google Sheet « BDD PARCOURS PA - DAC VO »** (acte
 | `reglages.js` | Mode ⚙ : propositions de modification, validation |
 | `wizard.js` | « Orienter par besoin » |
 | `tuto.js` / `tuto.css` | Tutoriel guidé |
+| `accueil.js` / `accueil.css` | Écran d'accueil (2 portes d'entrée) et bouton « Espace DAC » (outils de travail de l'équipe) |
 | `synth-map.js` | Vue d'ensemble des 4 moments de vie |
 | `lisibilite.js`, `fleches.js`, `rad-fleches.js`, `prioca.js`, `aides-autonomie.js`, `dispositifs.js` | Mise en forme des planches (flèches, couleurs, bandeaux) |
 | `styles.css`, `index.css`, `theme-dac.css` et autres `.css` | Apparence (charte du DAC) |
