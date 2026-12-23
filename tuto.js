@@ -189,7 +189,7 @@
     { titre: 'La porte d’entrée : le besoin', texte: 'Dans la colonne de gauche, on trouve les <b>besoins</b> de la personne. C’est toujours par là que l’on entre : on part du besoin.',
       avant: async () => { await zoomer(ZOOM_LECTURE); await amener(tous('besoins')[0], 120); },
       zone: () => visibles(tous('besoins')) },
-    { titre: 'Les étapes du parcours', texte: 'De gauche à droite, on trouve les <b>étapes du parcours</b>, et dans chaque colonne les <b>acteurs</b> (structures et dispositifs) qui agissent à cette étape.',
+    { titre: 'Les étapes du parcours', texte: 'De gauche à droite, on trouve les <b>étapes du parcours</b>, et dans chaque colonne les <b>acteurs</b> (structures et dispositifs) qui agissent à cette étape. C’est grâce à ce choix de visuel que l’on sait <b>qui fait quoi, à quel moment</b>.',
       avant: async () => { await zoomer(ZOOM_LECTURE); await amener(tous('acteurs')[0], 90); },
       zone: () => visibles(tous('acteurs')) },
     { titre: 'La légende des couleurs', texte: 'La <b>couleur</b> d’une case indique le rôle de l’acteur : prévention, information, mise en place des aides et des soins, coordination, filière gériatrique… La légende reste toujours en haut de l’écran.',
@@ -227,7 +227,7 @@
         if (window.openCptsFlyer) { window.openCptsFlyer(id); await attendre(1200); }
       },
       zone: () => [$('mf-page')].filter(Boolean) },
-    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions de la CPTS »</b> ouvre la <b>fiche actions communes</b>. C’est notre outil de travail : nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
+    { titre: 'Les actions', texte: 'Un clic sur <b>« Actions communes »</b> ouvre la <b>fiche actions communes</b>. C’est notre outil de travail : nous la complétons lors de nos rencontres avec les partenaires.', cible: 'Réservé à <b>l’équipe du DAC</b> : on se connecte avec son prénom et le code d’accès.',
       siPresent: 'cpts',
       avant: async () => {
         await memoCpts();
@@ -246,14 +246,10 @@
         await attendre(200);
       },
       zone: () => [document.querySelector('#cpts-s-flyer-content #mc-form')].filter(Boolean) },
-    { titre: 'Un Mémo DAC vérifié', texte: 'Certaines structures ont déjà un <b>Mémo DAC officiel</b>, vérifié avec elles. Exemple : la <b>Consultation mémoire</b> de l’hôpital.',
-      siStructures: true,
-      avant: async () => { cacherSouris(); fermerFenetres(); if (window.openStructureFlyer) { window.openStructureFlyer('consult-memoire'); await attendre(1200); } },
-      zone: () => [document.querySelector('#pdf-modal.open .modal-content') || document.querySelector('#pdf-modal.open')].filter(Boolean) },
-    { titre: 'Flyer et fiche CASSI', texte: 'En haut du Mémo DAC : « <b>Flyer structure</b> » ouvre la plaquette de la structure quand elle existe, et « <b>Fiche CASSI</b> » renvoie vers l’annuaire régional de santé.',
+    { titre: 'Flyer et fiche CASSI', texte: 'Voici le Mémo DAC de la <b>Consultation mémoire</b> de l’hôpital. En haut : « <b>Flyer structure</b> » ouvre la plaquette de la structure quand elle existe, et « <b>Fiche CASSI</b> » renvoie vers l’annuaire régional de santé.',
       siStructures: true,
       avant: async () => {
-        if (!document.querySelector('#pdf-modal.open') && window.openStructureFlyer) { window.openStructureFlyer('consult-memoire'); await attendre(1200); }
+        if (!document.querySelector('#pdf-modal.open') && window.openStructureFlyer) { cacherSouris(); fermerFenetres(); window.openStructureFlyer('consult-memoire'); await attendre(1200); }
         await pointer(boutonVisible('pdf-modal-structure-flyer')); await attendre(300); await pointer(boutonVisible('pdf-modal-cassi'));
       },
       zone: () => ['pdf-modal-structure-flyer', 'pdf-modal-cassi'].map(boutonVisible).filter(Boolean) },

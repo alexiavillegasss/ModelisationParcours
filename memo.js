@@ -9,7 +9,7 @@
 //       (window.ficheMemo, appelé par app.js). Les structures qui ont déjà un
 //       flyer officiel vérifié (ex. CHITS) gardent leur flyer figé.
 //     Sans code, on ne voit que les mémos « Validé… » (action memos-publics du pont).
-//  2. les ACTIONS : le bilan de la rencontre. Bouton « Actions de la CPTS »
+//  2. les ACTIONS : le bilan de la rencontre. Bouton « Actions communes »
 //     dans le mémo, ou, en mode réglages ⚙, bouton « Actions de la structure »
 //     (ou « du dispositif »…) sur n'importe quelle case (window.openMemo).
 // La fiche « Actions » contient :
@@ -332,7 +332,7 @@
     if (sep.adresse && sep.adresse === val.adresse) val.autre = sep.reste;
     else if (val.adresse && val.autre.indexOf(val.adresse) === 0) val.autre = val.autre.slice(val.adresse.length).replace(/^[\s,;—–-]+/, '');
     const L = meta.cpts
-      ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions de la CPTS' }
+      ? { sur: 'COMMUNAUTÉ PROFESSIONNELLE TERRITORIALE DE SANTÉ', sous: "L'offre de services des acteurs de la ville", missions: 'Les missions de la CPTS', qui: 'QUI PEUT SOLLICITER LA CPTS ?', quiPh: 'Ex. : médecins, IDEL, patients…', actions: 'Actions communes' }
       : { sur: String(meta.type || 'Structure').toUpperCase(), sous: st.categorie || meta.sous || '', missions: 'Rôle et missions', qui: "MODE D'ACCÈS — QUI PEUT ORIENTER ?", quiPh: 'Ex. : sur orientation du médecin traitant…', actions: meta.actions ? 'Actions de la structure' : '' };
     const STATUTS_MEMO = statutsMemo();
     const lignes = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
