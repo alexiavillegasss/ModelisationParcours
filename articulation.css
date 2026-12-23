@@ -23,7 +23,7 @@
 .fa-btn { font: 600 14px "Open Sans", sans-serif; min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid #3766AE; background: #fff; color: #3766AE; cursor: pointer; }
 .fa-btn:hover { background: #eaf1fa; }
 .fa-titre { margin: 18px 0 6px; font-size: 21px; line-height: 1.35; font-weight: 800; color: #3766AE; text-wrap: balance; }
-.fa-objectif { margin: 0 0 18px; font-size: 16px; font-weight: 700; color: #c8432b; }
+.fa-objectif { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #3766AE; }
 .fa-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .fa-colonne { border: 1.5px solid #3766AE; border-radius: 10px; overflow: hidden; padding-bottom: 8px; }
 .fa-colonne h3 { display: flex; align-items: center; justify-content: center; min-height: 58px; box-sizing: border-box; margin: 0; padding: 8px 14px; background: #3766AE; color: #fff; font-size: 16px; line-height: 1.3; font-weight: 700; text-align: center; }
@@ -31,9 +31,18 @@
 .fa-rubrique h4 { margin: 0 0 6px; font-size: 15px; line-height: 1.35; font-weight: 700; color: #24467a; }
 .fa-rubrique ul { margin: 0; padding-left: 18px; }
 .fa-rubrique li { margin-bottom: 5px; font-size: 14.5px; line-height: 1.4; color: #24467a; }
-#fiche-articulation .fa-clair { color: #2a72c8; }
-#fiche-articulation .fa-hopital { color: #17808f; }
-#fiche-articulation .fa-ville { color: #3f7d20; }
+/* Tout en bleu : les anciennes couleurs (clair / hôpital / ville) sont neutralisées */
+#fiche-articulation .fa-clair, #fiche-articulation .fa-hopital, #fiche-articulation .fa-ville { color: inherit; }
+.fa-titre .fa-hopital, .fa-titre .fa-ville { color: #3766AE !important; }
+/* Légende et actions prioritaires (en rouge) */
+.fa-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 0 0 16px; padding: 8px 14px; background: #f3f7fc; border-radius: 8px; font-size: 14px; }
+.fa-legende-item { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #d0312d; }
+.fa-pastille { width: 14px; height: 14px; border-radius: 3px; background: #d0312d; }
+.fa-legende-aide { color: #5b6b85; font-style: italic; }
+.fa-action { cursor: pointer; border-radius: 4px; }
+.fa-action:hover { background: #eaf1fa; }
+.fa-action:focus-visible { outline: 2px solid #73BED7; outline-offset: 1px; }
+#fiche-articulation .fa-prio, #fiche-articulation .fa-prio li { color: #d0312d; font-weight: 700; }
 .fa-rubrique li.fa-gras { font-weight: 700; }
 .fa-rubrique li > ul { margin-top: 5px; }
 .fa-vide .fa-btn { margin: 4px; }
@@ -61,7 +70,8 @@
   body.fa-impression > *:not(#fiche-articulation) { display: none !important; }
   body.fa-impression #fiche-articulation { position: static; display: block; padding: 0; background: none; }
   body.fa-impression .fa-page { max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
-  body.fa-impression .fa-actions, body.fa-impression .fa-onglets { display: none; }
+  body.fa-impression .fa-actions, body.fa-impression .fa-onglets, body.fa-impression .fa-legende-aide { display: none; }
+  body.fa-impression .fa-legende { margin-bottom: 8px; padding: 4px 10px; }
   body.fa-impression .fa-logo { margin-left: auto; height: 46px; }
   body.fa-impression .fa-haut { padding-bottom: 6px; }
   body.fa-impression .fa-colonne h3 { min-height: 44px; padding: 5px 10px; font-size: 14px; }

@@ -311,17 +311,28 @@
   let courant = { planche: '', bassin: '', nom: '', volet: 'clinique' };
 
   function htmlFiche(f) {
-    const point = p => typeof p === 'string' ? `<li>${p}</li>` : `<li class="${p.cls}">${p.texte}${p.sous ? `<ul>${p.sous.map(x => `<li class="${p.cls}">${x}</li>`).join('')}</ul>` : ''}</li>`;
+    // chaque action peut être cliquée pour la marquer « prioritaire » (en rouge)
+    const action = (texte, cls) => {
+      const cle = cleAction(texte);
+      return `class="fa-action ${cls || ''}${prioritaires.has(cle) ? ' fa-prio' : ''}" data-cle="${esc(cle)}" tabindex="0" role="button" aria-pressed="${prioritaires.has(cle)}"`;
+    };
+    const point = p => typeof p === 'string'
+      ? `<li ${action(p)}>${p}</li>`
+      : `<li ${action(p.texte, p.cls)}>${p.texte}${p.sous ? `<ul>${p.sous.map(x => `<li class="${p.cls}">${x}</li>`).join('')}</ul>` : ''}</li>`;
     return `
       <h2 class="fa-titre" id="fa-titre">${f.titre}</h2>
       <p class="fa-objectif">${f.objectif}</p>
+      <div class="fa-legende">
+        <span class="fa-legende-item"><i class="fa-pastille"></i>Action prioritaire</span>
+        <span class="fa-legende-aide">Cliquez sur une action pour la marquer (ou la démarquer) comme prioritaire.</span>
+      </div>
       <div class="fa-colonnes">
         ${f.colonnes.map(c => `
           <section class="fa-colonne">
             <h3>${c.titre}</h3>
             ${c.rubriques.map(r => `
               <div class="fa-rubrique">
-                ${r.titre ? `<h4 class="${r.cls || ''}">${r.titre}</h4>` : ''}
+                ${r.titre ? (r.points.length ? `<h4 class="${r.cls || ''}">${r.titre}</h4>` : `<h4 ${action(r.titre, r.cls)}>${r.titre}</h4>`) : ''}
                 ${r.points.length ? `<ul>${r.points.map(point).join('')}</ul>` : ''}
               </div>`).join('')}
           </section>`).join('')}
@@ -338,6 +349,21 @@
         <p>Le volet « ${nomVolet(volet)} » n'est pas encore renseigné pour le bassin hospitalier de ${bassin}.</p>
         ${autres.map(b => `<button type="button" class="fa-btn" data-voir="${b}">Voir la fiche du bassin de ${b}</button>`).join('')}
       </div>`;
+  }
+
+  // ---- Actions prioritaires : enregistrées dans ce navigateur ----
+  const CLE_STOCKAGE = 'fiche-articulation-prioritaires';
+  let prioritaires = new Set();
+  try { prioritaires = new Set(JSON.parse(localStorage.getItem(CLE_STOCKAGE) || '[]')); } catch (e) {}
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cleAction = texte => [courant.planche, courant.bassin, courant.volet, String(texte).replace(/<[^>]*>/g, '')].join('|');
+  function basculer(el) {
+    const cle = el.dataset.cle;
+    if (prioritaires.has(cle)) prioritaires.delete(cle); else prioritaires.add(cle);
+    const oui = prioritaires.has(cle);
+    el.classList.toggle('fa-prio', oui);
+    el.setAttribute('aria-pressed', oui);
+    try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify([...prioritaires])); } catch (e) {}
   }
 
   function afficher(planche, idBassin, nomBassin, volet) {
@@ -415,6 +441,15 @@
     fenetre.addEventListener('click', e => { if (e.target === fenetre) fermer(); });
     fenetre.querySelector('.fa-fermer').onclick = fermer;
     fenetre.querySelector('[data-imprimer]').onclick = imprimer;
+    const corps = fenetre.querySelector('.fa-corps');
+    corps.addEventListener('click', e => {
+      const el = e.target.closest('.fa-action');
+      if (el && corps.contains(el)) basculer(el);
+    });
+    corps.addEventListener('keydown', e => {
+      const el = e.target.closest('.fa-action');
+      if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); basculer(el); }
+    });
     fenetre.querySelectorAll('.fa-onglet').forEach(o => {
       o.onclick = () => afficher(courant.planche, courant.bassin, courant.nom, o.dataset.volet);
     });
@@ -423,7 +458,7 @@
       if (fenetre.hidden || tutoEnCours()) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fermer(); }
       if (e.key === 'Tab') {
-        const b = [...fenetre.querySelectorAll('button')].filter(x => !x.hidden);
+        const b = [...fenetre.querySelectorAll('button, .fa-action')].filter(x => !x.hidden);
         const i = b.indexOf(document.activeElement);
         e.preventDefault();
         b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
