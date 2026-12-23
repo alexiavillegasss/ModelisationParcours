@@ -203,6 +203,52 @@
           ] }
         ]
       },
+      'La Seyne|territoriale': {
+        titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de La Seyne-sur-Mer",
+        objectif: "Pour une coordination territoriale/organisationnelle pour un écosystème cohérent et réactif qui réduise les disparités territoriales",
+        colonnes: [
+          { titre: "Améliorer l'accès à l'offre", rubriques: [
+            { titre: "Mieux connaître l'offre hospitalière", points: [
+              V("Les critères d'admission"),
+              V("Le territoire d'intervention"),
+              V("Les modalités de sollicitations"),
+              V("Le fonctionnement des dispositifs"),
+              V("Les disponibilités des structures et des professionnels en temps réel")
+            ] },
+            { titre: "Améliorer le niveau de l'offre", cls: 'fa-clair', points: [
+              P("Renforcer la hotline et créer une EMG extra-hospitalière, si besoin mutualisant les gériatres du CHITS"),
+              P("Pouvoir compter sur des soins infirmiers plus facilement : IDEL, SSIAD"),
+              P("Créer une HDJ gériatrique"),
+              P("Redimensionner les locaux du service des urgences")
+            ] }
+          ] },
+          { titre: "Améliorer l'organisation du cadre d'intervention des services hospitaliers", rubriques: [
+            { titre: "Anticiper les demandes de mesures de protection juridique", points: [] },
+            { titre: "Éviter le recours aux urgences", points: [
+              P("Améliorer l'efficience du recours aux urgences"),
+              P("Proposer des filières gérontologiques (orthogériatrie, géronto-psy, neuro, cardiologie)")
+            ] },
+            { titre: "Mieux articuler les services hospitaliers avec :", points: [
+              P("Les médecins traitants"),
+              P("Les services sociaux du conseil départemental dont le service APA"),
+              P("Les délégués mandataires judiciaires"),
+              P("L'HAD")
+            ] }
+          ] },
+          { titre: "Déployer les outils du numérique", rubriques: [
+            { points: [
+              "Déployer des outils numériques interopérables",
+              "Favoriser l'accès au Dossier Médical Partagé (DMP)",
+              "Favoriser l'utilisation d'AZUREZO",
+              "Utiliser la messagerie sécurisée de santé",
+              "Développer la télésanté",
+              "Proposer un annuaire de ressources",
+              "Proposer des tableaux de bord territoriaux",
+              "Standardisation des parcours : formulaires d'adressage communs"
+            ] }
+          ] }
+        ]
+      },
       'La Seyne|clinique': {
         titre: "Les besoins et les propositions des acteurs de la filière gériatrique (<span class=\"fa-hopital\">hôpital</span>/<span class=\"fa-ville\">ville</span>) du bassin hospitalier de La Seyne-sur-Mer",
         objectif: "Pour une coordination clinique centrée sur les besoins de la personne âgée et la continuité de son parcours",
