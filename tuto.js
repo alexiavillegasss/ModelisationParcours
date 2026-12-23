@@ -1,5 +1,5 @@
 // ========================================================
-// TUTORIEL : un guide (le monsieur du DAC) explique comment lire une planche.
+// TUTORIEL : une guide (une professionnelle du DAC) explique comment lire une planche.
 // - Se lance tout seul à la première visite, puis avec le bouton « ? Tutoriel ».
 // - Chaque étape éclaire une zone de l'écran (spot) et affiche une bulle.
 // - La planche s'ouvre en plein écran, puis le guide zoome sur les besoins, les étapes
@@ -416,7 +416,7 @@
             <button type="button" class="tuto-suiv">Suivant →</button>
           </div>
         </div>
-        <img class="tuto-perso" src="assets/illustrations/guide.svg" alt="">
+        <img class="tuto-perso" src="assets/illustrations/guide.svg?v=20261223_1600" alt="">
       </div>`;
     document.body.appendChild(racine);
     racine.querySelector('.tuto-fermer').onclick = fermer;
