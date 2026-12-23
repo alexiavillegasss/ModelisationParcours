@@ -6,21 +6,21 @@
   box-shadow: 0 0 0 9999px rgba(15, 23, 42, .55); outline: 3px solid #F8B52F; outline-offset: 2px;
 }
 .tuto-guide { position: fixed; right: 18px; bottom: 10px; display: flex; align-items: flex-end; gap: 0; max-width: calc(100vw - 36px); }
-.tuto-perso { width: 180px; height: auto; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
-.tuto-bulle { position: relative; background: #fff; border-radius: 16px; padding: 20px 24px 16px; width: 500px; max-width: calc(100vw - 220px);
+.tuto-perso { width: 210px; height: auto; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.tuto-bulle { position: relative; background: #fff; border-radius: 16px; padding: 24px 30px 20px; width: 640px; max-width: calc(100vw - 250px);
   margin-bottom: 120px; box-shadow: 0 10px 30px rgba(0,0,0,.25); border-top: 5px solid #3766AE; }
 .tuto-bulle::after { content: ''; position: absolute; right: -14px; bottom: 26px; border: 10px solid transparent; border-left: 16px solid #fff; }
-.tuto-titre { font-size: 19px; font-weight: 800; color: #3766AE; margin: 0 26px 6px 0; }
-.tuto-texte { font-size: 16px; line-height: 1.55; color: #1f2d3d; }
+.tuto-titre { font-size: 24px; font-weight: 800; color: #3766AE; margin: 0 26px 6px 0; }
+.tuto-texte { font-size: 19px; line-height: 1.55; color: #1f2d3d; }
 .tuto-texte b { color: #1E2A44; }
-.tuto-cible { display: block; margin-top: 8px; padding: 5px 9px; border-radius: 8px; background: #fef5df; color: #7a5600; font-size: 14.5px; }
+.tuto-cible { display: block; margin-top: 8px; padding: 5px 9px; border-radius: 8px; background: #fef5df; color: #7a5600; font-size: 17px; }
 .tuto-pied { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-.tuto-compteur { white-space: nowrap; font-size: 13px; color: #6b7a8c; margin-right: auto; }
-.tuto-pied button { white-space: nowrap; font: inherit; font-size: 15px; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid #c7d3e3; background: #fff; color: #3766AE; }
+.tuto-compteur { white-space: nowrap; font-size: 15px; color: #6b7a8c; margin-right: auto; }
+.tuto-pied button { white-space: nowrap; font: inherit; font-size: 17px; border-radius: 10px; padding: 10px 18px; cursor: pointer; border: 1px solid #c7d3e3; background: #fff; color: #3766AE; }
 .tuto-pied .tuto-passer { border: none; color: #6b7a8c; text-decoration: underline; padding: 6px 4px; }
 .tuto-pied .tuto-suiv { background: #3766AE; border-color: #3766AE; color: #fff; font-weight: 700; }
 .tuto-pied button:disabled { opacity: .4; cursor: default; }
-.tuto-fermer { position: absolute; top: 8px; right: 10px; border: none; background: none; font-size: 22px; line-height: 1; color: #6b7a8c; cursor: pointer; }
+.tuto-fermer { position: absolute; top: 10px; right: 12px; border: none; background: none; font-size: 28px; line-height: 1; color: #6b7a8c; cursor: pointer; }
 #btn-tuto .tuto-rond { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: #F8B52F; color: #1E2A44;
   font-weight: 800; font-size: 12px; align-items: center; justify-content: center; margin-right: 4px; }
 /* Bouton « Actions » dans la fenêtre du Mémo DAC d'une structure */
