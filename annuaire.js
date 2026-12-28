@@ -47,7 +47,8 @@
   // n'apparaît qu'une fois, sous son nom principal (« ARCA Sud »).
   // Exception : les offres réellement différentes pour la personne restent détaillées.
   const GARDER_DETAIL = ['EHPAD', 'Plateforme de répit', 'Service autonomie à domicile - Aide et soins'];
-  const NOMS_PRINCIPAUX = { 'SIAO-115': 'SIAO 115', 'SIAO - 115': 'SIAO 115', 'Département du Var': 'Département du Var (Conseil départemental)' };
+  const NOMS_PRINCIPAUX = { 'SIAO-115': 'SIAO 115', 'SIAO - 115': 'SIAO 115', 'Département du Var': 'Département du Var (Conseil départemental)',
+    'Communauté 360 Niveau 1': 'Communauté 360', 'Communauté 360 Niveau 2': 'Communauté 360' };
   const nomPrincipal = a => {
     const nom = String(a.Nom || '').trim();
     const i = nom.indexOf(' : ');
