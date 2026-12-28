@@ -9,6 +9,8 @@
 // - Une structure apparaît si sa colonne « Bassin(s) hospitalier(s) » contient
 //   le bassin choisi, ou « Tous les bassins ».
 // - Coordonnées : colonne « Contact / site » de l'onglet Acteurs.
+// - Seules les structures qu'on peut appeler : colonne « Dans l'annuaire » (Oui / Non) de l'onglet Acteurs.
+// - Le CLIC est remplacé par la liste des CLIC du bassin (clic_module.js), avec leur téléphone.
 // - Statut « À vérifier » : visible seulement en Espace DAC (avec la mention « à vérifier »).
 // - « Entrée en établissement » : une ligne par besoin, « besoin → structure(s) ».
 // ========================================================
@@ -78,6 +80,8 @@
   const estCcas = a => /^ccas$/i.test(String(a.Sigle || '').trim()) || /^centre communal d.action sociale$/i.test(String(a.Nom || '').trim());
   // le DAC lui-même est cité en pied de plaquette (« Une situation complexe ? »)
   const estDacActeur = a => /^dac$/i.test(String(a.Sigle || '').trim()) || /^dispositif d.appui à la coordination/i.test(String(a.Nom || '').trim());
+  const estClic = a => /^clic$/i.test(String(a.Sigle || '').trim()) || /^centre local d.i.?n?formation et (de )?coordination/i.test(String(a.Nom || '').trim());
+  const clicsDuBassin = b => (window.CLIC_LISTE || []).filter(c => String(c.bassin || '').indexOf(b) === 0);
   const estCpts = a => /^cpts$/i.test(String(a.Sigle || '').trim()) || /^communaut[ée] professionnelle territoriale de sant[ée]$/i.test(String(a.Nom || '').trim());
 
   // ---------- Construction des données ----------
@@ -94,6 +98,10 @@
     const sansContact = new Set();
     const garder = a => {
       if (!a || !dansBassin(a, b) || estDacActeur(a)) return false;
+      // Seulement les structures qu'on appelle : colonne « Dans l'annuaire » = Oui
+      // (si la colonne est vide : on écarte les professionnels, ex. « Juge des tutelles »)
+      const choix = String(a["Dans l'annuaire"] || '').trim().toLowerCase();
+      if (choix === 'non' || (!choix && a.Type === 'Professionnel')) return false;
       return String(a.Statut || '').trim() !== 'À vérifier' || voirAVerifier;
     };
 
@@ -106,6 +114,12 @@
           const a = acteurs[r['ID acteur, aide ou outil']];
           if (!garder(a)) return;
           // CCAS et CPTS : à leur première apparition, la liste de ceux du bassin
+          if (estClic(a) && clicsDuBassin(b).length) {
+            if (places.has('liste:clic')) return;
+            places.add('liste:clic');
+            clicsDuBassin(b).forEach(c => lignes.push({ id: 'liste:clic' + c.id, nom: c.nom, detail: c.secteur || '', contact: (c.infos && c.infos.tel) || '' }));
+            return;
+          }
           if (estCcas(a) || estCpts(a)) {
             const cle = estCcas(a) ? 'liste:ccas' : 'liste:cpts';
             if (places.has(cle)) return;
@@ -116,7 +130,7 @@
             return;
           }
           const principal = nomPrincipal(a);
-          const cle = principal ? 'nom:' + principal.toLowerCase() : a.ID;
+          const cle = 'nom:' + (principal || nomActeur(a)).toLowerCase(); // une seule ligne par nom affiché
           if (places.has(cle)) return;
           places.add(cle);
           // contact : celui du service, ou à défaut celui d'un autre service de la même structure

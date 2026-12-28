@@ -172,4 +172,5 @@
   function fermer() { const m = $('clic-modal'); if (m) m.style.display = 'none'; }
 
   window.openClicMapModal = ouvrir;
+  window.CLIC_LISTE = CLIC; // utilisé par l'annuaire (annuaire.js)
 })();
