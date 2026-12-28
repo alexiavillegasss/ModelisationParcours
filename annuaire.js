@@ -3,8 +3,7 @@
 // - Construit à partir de la base Google Sheet (onglets Besoins, Réponses, Acteurs),
 //   donc toujours à jour (sauf l'encadré « Près de chez vous » : listes COMMUNES et CPTS_BASSIN).
 // - Classement : moment de vie → besoin du référentiel → structures (nom + contact).
-// - Chaque structure n'apparaît qu'UNE fois, au premier besoin où elle répond ;
-//   « Aussi : » rappelle ses autres thématiques.
+// - Chaque structure n'apparaît qu'UNE fois, au premier besoin où elle répond.
 // - Le CCAS et la CPTS ne sont pas dans les listes : ils ont leur encadré « Près de chez vous »
 //   (un CCAS par commune du bassin, les CPTS du bassin).
 // - Une structure apparaît si sa colonne « Bassin(s) hospitalier(s) » contient
@@ -90,7 +89,7 @@
 
   // ---------- Construction des données ----------
   // Chaque structure n'apparaît qu'UNE fois : au premier besoin où elle répond
-  // (dans l'ordre des moments de vie). Une ligne « Aussi : » rappelle ses autres thématiques.
+  // (dans l'ordre des moments de vie).
   function donnees(b) {
     const base = window.BDD && window.BDD.base;
     if (!base) return null;
@@ -105,14 +104,6 @@
       return String(a.Statut || '').trim() !== 'À vérifier' || voirAVerifier;
     };
 
-    // toutes les thématiques où intervient chaque structure
-    const themesDe = {};
-    const theme = bes => String(bes['Catégorie / thématique'] || bes.Besoin || '').replace(/\s*\(.*?\)/g, '').trim();
-    tousBesoins.forEach(bes => reponses.filter(r => r['ID besoin'] === bes.ID).forEach(r => {
-      const id = r['ID acteur, aide ou outil'];
-      (themesDe[id] = themesDe[id] || []).indexOf(theme(bes)) === -1 && themesDe[id].push(theme(bes));
-    }));
-
     const places = new Set();
     const sections = MOMENTS.map(m => {
       const besoins = tousBesoins.filter(x => String(x['Moment de vie']).trim() === m.cle);
@@ -123,8 +114,7 @@
           if (!garder(a) || places.has(a.ID)) return;
           places.add(a.ID);
           if (!String(a['Contact / site'] || '').trim()) sansContact.add(a.ID);
-          const aussi = (themesDe[a.ID] || []).filter(t => t !== theme(bes)).slice(0, 3);
-          lignes.push({ id: a.ID, nom: nomActeur(a), contact: String(a['Contact / site'] || '').trim(), aussi,
+          lignes.push({ id: a.ID, nom: nomActeur(a), contact: String(a['Contact / site'] || '').trim(),
             aVerifier: String(a.Statut || '').trim() === 'À vérifier' });
         });
         return { titre: String(bes.Besoin || '').trim(), lignes };
@@ -135,7 +125,7 @@
   }
 
   // ---------- Affichage ----------
-  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}${l.aussi && l.aussi.length ? `<small class="an-aussi">Aussi : ${l.aussi.map(esc).join(' · ')}</small>` : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
+  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
 
 
   function htmlPlaquette(b) {
@@ -171,7 +161,7 @@
           </div>
           <img class="an-logo" src="assets/logo_dac_complet.png" alt="DAC Var Ouest">
         </header>
-        <p class="an-intro">Chaque structure n’apparaît qu’<b>une fois</b>, classée par <b>moment de vie</b> de la personne âgée puis par <b>besoin</b>, comme dans le référentiel « Parcours des personnes âgées » du DAC Var Ouest. La mention « Aussi » indique ses autres domaines d’intervention.</p>
+        <p class="an-intro">Repérez la <b>situation</b> de la personne âgée, puis le <b>besoin</b> : vous trouverez la structure à contacter.</p>
         ${estDac() && d.sansContact ? `<p class="an-alerte no-print">Espace DAC : <b>${d.sansContact} structure${d.sansContact > 1 ? 's' : ''} sans coordonnées</b> dans ce bassin. À compléter dans la base (onglet Acteurs, colonne « Contact / site »).</p>` : ''}
         ${htmlProximite(b)}
         <div class="an-colonnes">${sections}</div>
