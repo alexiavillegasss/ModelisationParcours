@@ -1,16 +1,16 @@
 // ========================================================
 // ANNUAIRE « Qui appeler ? » — plaquette à imprimer, par bassin hospitalier
 // - Construit à partir de la base Google Sheet (onglets Besoins, Réponses, Acteurs),
-//   donc toujours à jour : rien n'est écrit à la main ici.
+//   donc toujours à jour (sauf l'encadré « Près de chez vous » : listes COMMUNES et CPTS_BASSIN).
 // - Classement : moment de vie → besoin du référentiel → structures (nom + contact).
+// - Chaque structure n'apparaît qu'UNE fois, au premier besoin où elle répond ;
+//   « Aussi : » rappelle ses autres thématiques.
+// - Le CCAS et la CPTS ne sont pas dans les listes : ils ont leur encadré « Près de chez vous »
+//   (un CCAS par commune du bassin, les CPTS du bassin).
 // - Une structure apparaît si sa colonne « Bassin(s) hospitalier(s) » contient
 //   le bassin choisi, ou « Tous les bassins ».
 // - Coordonnées : colonne « Contact / site » de l'onglet Acteurs.
 // - Statut « À vérifier » : visible seulement en Espace DAC (avec la mention « à vérifier »).
-// - Un besoin de « Sortie d'hospitalisation » qui a exactement les mêmes contacts
-//   qu'un besoin déjà listé n'est pas répété : un renvoi le remplace.
-// - Deux besoins d'un même moment qui ont exactement les mêmes contacts sont réunis
-//   sous un seul titre (ex. « Dépistage · Bilan de santé »).
 // - « Entrée en établissement » : une ligne par besoin, « besoin → structure(s) ».
 // ========================================================
 (function () {
@@ -48,61 +48,94 @@
   const contact = t => esc(t).replace(/(https?:\/\/[^\s–,;]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
 
   // ---------- Construction des données ----------
+  // ---------- Contacts de proximité : CCAS et CPTS du bassin ----------
+  // Communes par bassin : onglet « Territoires » du Google Sheet. Les communes notées
+  // « Bassin de La Seyne ? » y sont rangées ici dans le bassin de La Seyne-sur-Mer.
+  const COMMUNES = {
+    'Toulon': ['Toulon', 'La Garde', 'La Valette-du-Var', 'Le Pradet', 'Le Revest-les-Eaux', 'La Cadière-d’Azur', 'Le Beausset', 'Le Castellet', 'Signes', 'Riboux', 'Évenos', 'Belgentier', 'La Farlède', 'Solliès-Pont', 'Solliès-Toucas', 'Solliès-Ville'],
+    'La Seyne': ['La Seyne-sur-Mer', 'Six-Fours-les-Plages', 'Saint-Mandrier-sur-Mer', 'Ollioules', 'Sanary-sur-Mer', 'Bandol', 'Saint-Cyr-sur-Mer'],
+    'Hyères': ['Hyères', 'Carqueiranne', 'La Crau', 'La Londe-les-Maures', 'Bormes-les-Mimosas', 'Le Lavandou', 'Collobrières', 'Pierrefeu-du-Var', 'Cuers']
+  };
+  // CPTS par bassin : même répartition que les cartes (bassin.js)
+  const CPTS_BASSIN = {
+    'Toulon': ['cpts-toulon-littoral', 'cpts-vallee-gapeau', 'cpts-var-provence-med', 'cpts-lsto'],
+    'La Seyne': ['cpts-lsto', 'cpts-var-ouest'],
+    'Hyères': ['cpts-var-provence-med']
+  };
+  // Ces deux structures « génériques » sont listées une fois, dans l'encadré de proximité
+  const estCcas = a => /^ccas$/i.test(String(a.Sigle || '').trim()) || /^centre communal d.action sociale$/i.test(String(a.Nom || '').trim());
+  // le DAC lui-même est cité en pied de plaquette (« Une situation complexe ? »)
+  const estDacActeur = a => /^dac$/i.test(String(a.Sigle || '').trim()) || /^dispositif d.appui à la coordination/i.test(String(a.Nom || '').trim());
+  const estCpts = a => /^cpts$/i.test(String(a.Sigle || '').trim()) || /^communaut[ée] professionnelle territoriale de sant[ée]$/i.test(String(a.Nom || '').trim());
+
+  function htmlProximite(b) {
+    const cpts = (typeof CPTS_DATA_OFFICIAL !== 'undefined' ? CPTS_BASSIN[b] || [] : []).map(id => CPTS_DATA_OFFICIAL[id]).filter(Boolean);
+    return `
+      <section class="an-proximite">
+        <h2>Près de chez vous</h2>
+        <div class="an-prox-grille">
+          <div class="an-prox-bloc">
+            <h3>Le CCAS de votre commune</h3>
+            <p>Centre communal d’action sociale : prévention, lutte contre l’isolement, aide aux dossiers (APA, aides sociales, caisses de retraite). Dans les petites communes, adressez-vous à la mairie.</p>
+            <ul class="an-communes">${(COMMUNES[b] || []).map(c => `<li>CCAS ${esc(/^Le /.test(c) ? 'du ' + c.slice(3) : /^Les /.test(c) ? 'des ' + c.slice(4) : 'de ' + c)}</li>`).join('')}</ul>
+          </div>
+          <div class="an-prox-bloc">
+            <h3>La CPTS de votre secteur</h3>
+            <p>Communauté professionnelle territoriale de santé : aide à trouver un médecin traitant ou un professionnel de santé libéral.</p>
+            <ul class="an-cpts">${cpts.map(c => `<li><b>${esc(c.name)}</b><span>${esc(c.territoire || '')}</span></li>`).join('')}</ul>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  // ---------- Construction des données ----------
+  // Chaque structure n'apparaît qu'UNE fois : au premier besoin où elle répond
+  // (dans l'ordre des moments de vie). Une ligne « Aussi : » rappelle ses autres thématiques.
   function donnees(b) {
     const base = window.BDD && window.BDD.base;
     if (!base) return null;
     const acteurs = {};
     (base['Acteurs'] || []).forEach(a => { acteurs[a.ID] = a; });
     const reponses = base['Réponses'] || [];
+    const tousBesoins = base['Besoins'] || [];
     const voirAVerifier = estDac();
     const sansContact = new Set();
+    const garder = a => {
+      if (!a || !dansBassin(a, b) || estCcas(a) || estCpts(a) || estDacActeur(a)) return false;
+      return String(a.Statut || '').trim() !== 'À vérifier' || voirAVerifier;
+    };
 
+    // toutes les thématiques où intervient chaque structure
+    const themesDe = {};
+    const theme = bes => String(bes['Catégorie / thématique'] || bes.Besoin || '').replace(/\s*\(.*?\)/g, '').trim();
+    tousBesoins.forEach(bes => reponses.filter(r => r['ID besoin'] === bes.ID).forEach(r => {
+      const id = r['ID acteur, aide ou outil'];
+      (themesDe[id] = themesDe[id] || []).indexOf(theme(bes)) === -1 && themesDe[id].push(theme(bes));
+    }));
+
+    const places = new Set();
     const sections = MOMENTS.map(m => {
-      const besoins = (base['Besoins'] || []).filter(x => String(x['Moment de vie']).trim() === m.cle);
+      const besoins = tousBesoins.filter(x => String(x['Moment de vie']).trim() === m.cle);
       const liste = besoins.map(bes => {
-        const vus = new Set();
         const lignes = [];
         reponses.filter(r => r['ID besoin'] === bes.ID).forEach(r => {
           const a = acteurs[r['ID acteur, aide ou outil']];
-          if (!a || vus.has(a.ID) || !dansBassin(a, b)) return;
-          const aVerifier = String(a.Statut || '').trim() === 'À vérifier';
-          if (aVerifier && !voirAVerifier) return;
-          vus.add(a.ID);
+          if (!garder(a) || places.has(a.ID)) return;
+          places.add(a.ID);
           if (!String(a['Contact / site'] || '').trim()) sansContact.add(a.ID);
-          lignes.push({ id: a.ID, nom: nomActeur(a), contact: String(a['Contact / site'] || '').trim(), aVerifier });
+          const aussi = (themesDe[a.ID] || []).filter(t => t !== theme(bes)).slice(0, 3);
+          lignes.push({ id: a.ID, nom: nomActeur(a), contact: String(a['Contact / site'] || '').trim(), aussi,
+            aVerifier: String(a.Statut || '').trim() === 'À vérifier' });
         });
-        return { titre: String(bes.Besoin || '').trim(), theme: String(bes['Catégorie / thématique'] || '').trim(), lignes };
+        return { titre: String(bes.Besoin || '').trim(), lignes };
       }).filter(x => x.lignes.length);
       return Object.assign({}, m, { besoins: liste });
-    });
-
-    // Pas de doublon : même besoin, mêmes contacts qu'un moment déjà listé → renvoi
-    const dejaVus = {};
-    sections.forEach(s => {
-      s.renvois = [];
-      s.besoins = s.besoins.filter(x => {
-        const cle = x.titre.toLowerCase() + '|' + x.lignes.map(l => l.id).sort().join(',');
-        if (dejaVus[cle]) { s.renvois.push({ titre: x.titre, vers: dejaVus[cle] }); return false; }
-        dejaVus[cle] = s.nom;
-        return true;
-      });
-    });
-    // Même moment, mêmes contacts : un seul titre « Besoin A · Besoin B »
-    sections.forEach(s => {
-      const fusion = [];
-      s.besoins.forEach(x => {
-        const cle = x.lignes.map(l => l.id).sort().join(',');
-        const meme = fusion.find(y => y.cle === cle);
-        if (meme) meme.titre += ' · ' + x.titre;
-        else fusion.push(Object.assign({ cle }, x));
-      });
-      s.besoins = fusion;
     });
     return { sections, sansContact: sansContact.size };
   }
 
   // ---------- Affichage ----------
-  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
+  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}${l.aussi && l.aussi.length ? `<small class="an-aussi">Aussi : ${l.aussi.map(esc).join(' · ')}</small>` : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
 
 
   function htmlPlaquette(b) {
@@ -113,7 +146,7 @@
         <p>L'annuaire se construit à partir de la base du DAC. Vérifiez la connexion internet, puis rouvrez l'annuaire dans quelques secondes.</p></div>`;
     }
     const date = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    const sections = d.sections.filter(s => s.besoins.length || s.renvois.length).map(s => `
+    const sections = d.sections.filter(s => s.besoins.length).map(s => `
       <section class="an-moment" style="--an-c:${s.couleur}">
         <header class="an-moment-titre">
           <img src="${s.icone}" alt="">
@@ -126,7 +159,6 @@
             <h3>${esc(x.titre)}</h3>
             ${htmlLignes(x.lignes)}
           </div>`).join('')}
-        ${s.renvois.length ? `<p class="an-renvoi"><b>Mêmes contacts que dans « ${esc(s.renvois[0].vers)} » pour :</b> ${s.renvois.map(r => esc(r.titre)).join(' · ')}.</p>` : ''}
       </section>`).join('');
 
     return `
@@ -139,8 +171,9 @@
           </div>
           <img class="an-logo" src="assets/logo_dac_complet.png" alt="DAC Var Ouest">
         </header>
-        <p class="an-intro">Les structures sont classées par <b>moment de vie</b> de la personne âgée, puis par <b>besoin</b>, comme dans le référentiel « Parcours des personnes âgées » du DAC Var Ouest.</p>
+        <p class="an-intro">Chaque structure n’apparaît qu’<b>une fois</b>, classée par <b>moment de vie</b> de la personne âgée puis par <b>besoin</b>, comme dans le référentiel « Parcours des personnes âgées » du DAC Var Ouest. La mention « Aussi » indique ses autres domaines d’intervention.</p>
         ${estDac() && d.sansContact ? `<p class="an-alerte no-print">Espace DAC : <b>${d.sansContact} structure${d.sansContact > 1 ? 's' : ''} sans coordonnées</b> dans ce bassin. À compléter dans la base (onglet Acteurs, colonne « Contact / site »).</p>` : ''}
+        ${htmlProximite(b)}
         <div class="an-colonnes">${sections}</div>
         <footer class="an-pied">
           <span>Plaquette réalisée à partir du référentiel Parcours PA du DAC Var Ouest · Version ${esc(date)}</span>
