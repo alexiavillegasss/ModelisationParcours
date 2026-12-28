@@ -43,6 +43,19 @@
     const nom = String(a.Nom || '').trim(), sigle = String(a.Sigle || '').trim();
     return sigle && nom.toLowerCase().indexOf(sigle.toLowerCase()) === -1 ? `${nom} (${sigle})` : nom || sigle || a.ID;
   };
+  // Une structure découpée en services (« ARCA Sud : Formations », « ARCA Sud : Information… »)
+  // n'apparaît qu'une fois, sous son nom principal (« ARCA Sud »).
+  // Exception : les offres réellement différentes pour la personne restent détaillées.
+  const GARDER_DETAIL = ['EHPAD', 'Plateforme de répit', 'Service autonomie à domicile - Aide et soins'];
+  const NOMS_PRINCIPAUX = { 'SIAO-115': 'SIAO 115', 'SIAO - 115': 'SIAO 115', 'Département du Var': 'Département du Var (Conseil départemental)' };
+  const nomPrincipal = a => {
+    const nom = String(a.Nom || '').trim();
+    const i = nom.indexOf(' : ');
+    if (i === -1) return NOMS_PRINCIPAUX[nom] || null;
+    const tete = nom.slice(0, i).trim();
+    if (GARDER_DETAIL.indexOf(tete) !== -1) return null;
+    return NOMS_PRINCIPAUX[tete] || tete;
+  };
   // « Contact / site » : les liens deviennent cliquables (affichés sans https://)
   const contact = t => esc(t).replace(/(https?:\/\/[^\s–,;]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
 
@@ -111,10 +124,19 @@
         const lignes = [];
         reponses.filter(r => r['ID besoin'] === bes.ID).forEach(r => {
           const a = acteurs[r['ID acteur, aide ou outil']];
-          if (!garder(a) || places.has(a.ID)) return;
-          places.add(a.ID);
-          if (!String(a['Contact / site'] || '').trim()) sansContact.add(a.ID);
-          lignes.push({ id: a.ID, nom: nomActeur(a), contact: String(a['Contact / site'] || '').trim(),
+          if (!garder(a)) return;
+          const principal = nomPrincipal(a);
+          const cle = principal ? 'nom:' + principal.toLowerCase() : a.ID;
+          if (places.has(cle)) return;
+          places.add(cle);
+          // contact : celui du service, ou à défaut celui d'un autre service de la même structure
+          let tel = String(a['Contact / site'] || '').trim();
+          if (!tel && principal) {
+            const frere = Object.values(acteurs).find(x => nomPrincipal(x) === principal && String(x['Contact / site'] || '').trim());
+            if (frere) tel = String(frere['Contact / site']).trim();
+          }
+          if (!tel) sansContact.add(cle);
+          lignes.push({ id: cle, nom: principal || nomActeur(a), contact: tel,
             aVerifier: String(a.Statut || '').trim() === 'À vérifier' });
         });
         return { titre: String(bes.Besoin || '').trim(), lignes };
