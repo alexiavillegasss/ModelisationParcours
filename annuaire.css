@@ -1,0 +1,61 @@
+/* ===== Annuaire « Qui appeler ? » (voir annuaire.js) ===== */
+#annuaire { position: fixed; inset: 0; z-index: 30500; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(15, 23, 42, .62); font-family: "Open Sans", Arial, sans-serif; }
+#annuaire[hidden] { display: none; }
+.an-fenetre { display: flex; flex-direction: column; width: 100%; max-width: 1060px; height: 100%; background: #eef2f8; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.an-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #dbe3ef; }
+.an-barre-titre { font-weight: 800; font-size: 17px; color: #3766AE; margin-right: 6px; }
+.an-onglets { display: flex; gap: 6px; flex-wrap: wrap; margin-right: auto; }
+.an-onglet, .an-btn { font: 600 14px "Open Sans", sans-serif; min-height: 36px; padding: 6px 14px; border-radius: 18px; border: 1.5px solid #3766AE; background: #fff; color: #3766AE; cursor: pointer; }
+.an-onglet.actif { background: #3766AE; color: #fff; }
+.an-btn-main { background: #3766AE; color: #fff; border-radius: 8px; }
+.an-onglet:focus-visible, .an-btn:focus-visible, .an-fermer:focus-visible { outline: 3px solid #73BED7; outline-offset: 2px; }
+.an-fermer { border: none; background: none; font-size: 28px; line-height: 1; color: #5b6b85; cursor: pointer; padding: 0 6px; }
+.an-defile { flex: 1; overflow-y: auto; padding: 20px; }
+.an-vide { max-width: 560px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 12px; text-align: center; color: #1E2A44; }
+
+/* --- La plaquette --- */
+.an-page { box-sizing: border-box; max-width: 210mm; margin: 0 auto; background: #fff; padding: 14mm 12mm 10mm; color: #1E2A44; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.an-entete { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 14px; background: #3766AE; color: #fff; }
+.an-sur { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #F8B52F; }
+.an-entete h1 { margin: 2px 0; font: 800 24px/1.2 "Montserrat", "Open Sans", sans-serif; }
+.an-bassin { margin: 0; font-size: 15px; font-weight: 600; }
+.an-logo { height: 54px; width: auto; background: #fff; border-radius: 8px; padding: 4px 6px; }
+.an-intro { margin: 10px 2px 4px; font-size: 12.5px; color: #34445e; }
+.an-alerte { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #fef5df; color: #7a5600; font-size: 13px; }
+.an-colonnes { margin-top: 10px; } /* une colonne à l'écran, deux à l'impression */
+.an-moment { margin-bottom: 4mm; }
+.an-moment-titre { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: var(--an-c); color: #fff; break-after: avoid; }
+.an-moment-titre img { width: 38px; height: 38px; background: #fff; border-radius: 50%; padding: 4px; box-sizing: border-box; flex: none; }
+.an-moment-titre h2 { margin: 0; font: 800 15px/1.2 "Montserrat", "Open Sans", sans-serif; }
+.an-moment-titre p { margin: 1px 0 0; font-size: 11.5px; opacity: .95; }
+.an-besoin { break-inside: avoid; margin: 0 0 6px; }
+.an-besoin h3 { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 3px; font-size: 12.5px; font-weight: 800; color: #1E2A44; }
+.an-besoin h3::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--an-c); transform: translateY(-1px); }
+.an-besoin ul { list-style: none; margin: 0; padding: 0; }
+.an-besoin li { display: flex; justify-content: space-between; gap: 8px; padding: 2.5px 8px; font-size: 11.5px; line-height: 1.35; }
+.an-besoin li:nth-child(odd) { background: #e9edf3; }
+.an-nom { flex: 1; }
+.an-contact { flex: none; max-width: 48%; text-align: right; font-weight: 700; white-space: normal; }
+.an-contact a { color: #3766AE; }
+.an-verif .an-nom em { color: #b4610e; font-style: italic; font-weight: 600; }
+.an-renvoi { margin: 4px 0 0; padding: 6px 8px; border-left: 3px solid var(--an-c); background: #f6f8fb; font-size: 11px; color: #34445e; }
+.an-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 8mm; padding-top: 3mm; border-top: 2px solid #3766AE; font-size: 11px; color: #34445e; }
+
+@media (max-width: 760px) {
+  .an-page { padding: 16px 12px; }
+  .an-entete h1 { font-size: 19px; }
+}
+
+/* --- Impression : seulement la plaquette, en A4 --- */
+@media print {
+  @page { size: A4; margin: 8mm; }
+  body.an-impression > *:not(#annuaire) { display: none !important; }
+  body.an-impression #annuaire { position: static; display: block; padding: 0; background: none; }
+  body.an-impression .an-fenetre { display: block; height: auto; max-width: none; border-radius: 0; box-shadow: none; background: none; }
+  body.an-impression .an-barre, body.an-impression .no-print { display: none !important; }
+  body.an-impression .an-defile { overflow: visible; padding: 0; }
+  body.an-impression .an-page { max-width: none; padding: 0; box-shadow: none; }
+  body.an-impression .an-colonnes { column-count: 2; column-gap: 8mm; }
+  body.an-impression * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
