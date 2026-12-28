@@ -9,6 +9,11 @@
 // - Statut « À vérifier » : visible seulement en Espace DAC (avec la mention « à vérifier »).
 // - Un besoin de « Sortie d'hospitalisation » qui a exactement les mêmes contacts
 //   qu'un besoin déjà listé n'est pas répété : un renvoi le remplace.
+// - Deux versions (choix dans la barre, mémorisé) :
+//   Version 1 = un sous-titre par besoin ;
+//   Version 2 = un sous-titre par thématique (colonne « Catégorie / thématique »),
+//   les besoins en petit dessous. Quelques thématiques sont renommées ou réunies
+//   pour la plaquette (THEMES_V2) ; la base n'est pas modifiée.
 // ========================================================
 (function () {
   'use strict';
@@ -29,8 +34,33 @@
     { id: 'Hyères', nom: 'Hyères' }
   ];
 
+  // Version 2 : libellés de thématiques plus lisibles / réunis (affichage seulement)
+  const THEMES_V2 = {
+    'Filière gériatrique': {
+      'Hospitalisation programmée': 'Hospitalisation',
+      'Hospitalisation non programmée': 'Hospitalisation',
+      'Avis gériatrique ou spécialisé': 'Avis et expertises spécialisés',
+      'Oncogériatrie': 'Avis et expertises spécialisés',
+      'Handicap': 'Avis et expertises spécialisés',
+      'Santé mentale': 'Avis et expertises spécialisés'
+    },
+    'Entrée en établissement': {
+      '60 ans et +': 'Personnes de 60 ans et plus',
+      '65 ans et +': 'Personnes âgées en précarité (65 ans et plus)',
+      'PHV 50 ans et +': 'Personnes handicapées vieillissantes (50 ans et plus)',
+      'Types de lits en EHPAD': 'Les types d’accueil en EHPAD'
+    }
+  };
+  const themeV2 = (moment, theme) => {
+    const t = THEMES_V2[moment] || {};
+    const cle = Object.keys(t).find(k => theme === k || theme.indexOf(k) === 0);
+    return cle ? t[cle] : theme;
+  };
+
   let fenetre = null;
   let bassin = 'Toulon';
+  let version = '1';
+  try { version = localStorage.getItem('annuaire-version') === '2' ? '2' : '1'; } catch (e) { /* */ }
 
   const estDac = () => document.body.classList.contains('espace-dac');
   const dansBassin = (acteur, b) => {
@@ -88,6 +118,29 @@
   }
 
   // ---------- Affichage ----------
+  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
+
+  // Version 2 : thématique en sous-titre, besoins en petit dessous
+  function htmlThemes(s) {
+    const groupes = [];
+    s.besoins.forEach(x => {
+      const nom = themeV2(s.cle, x.theme || x.titre);
+      let g = groupes.find(y => y.nom === nom);
+      if (!g) { g = { nom, besoins: [] }; groupes.push(g); }
+      g.besoins.push(x);
+    });
+    return groupes.map(g => {
+      // peu de structures par besoin : une ligne « besoin → structures »
+      const seul = g.besoins.length === 1 && g.besoins[0].titre.toLowerCase() === g.nom.toLowerCase();
+      const compact = !seul && g.besoins.every(x => x.lignes.length <= 2 && x.lignes.every(l => !l.contact));
+      return `<div class="an-besoin an-theme">
+        <h3>${esc(g.nom)}</h3>
+        ${compact
+          ? `<ul class="an-compact">${g.besoins.map(x => `<li><span class="an-sous">${esc(x.titre)}</span><span class="an-nom">${x.lignes.map(l => esc(l.nom) + (l.aVerifier ? ' <em>· à vérifier</em>' : '')).join(' · ')}</span></li>`).join('')}</ul>`
+          : g.besoins.map(x => `${seul ? '' : `<h4>${esc(x.titre)}</h4>`}${htmlLignes(x.lignes)}`).join('')}
+      </div>`;
+    }).join('');
+  }
   function htmlPlaquette(b) {
     const d = donnees(b);
     const nomBassin = (BASSINS.find(x => x.id === b) || BASSINS[0]).nom;
@@ -102,10 +155,10 @@
           <img src="${s.icone}" alt="">
           <div><h2>${esc(s.nom)}</h2><p>${esc(s.sous)}</p></div>
         </header>
-        ${s.besoins.map(x => `
+        ${version === '2' ? htmlThemes(s) : s.besoins.map(x => `
           <div class="an-besoin">
             <h3>${esc(x.titre)}</h3>
-            <ul>${x.lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>
+            ${htmlLignes(x.lignes)}
           </div>`).join('')}
         ${s.renvois.length ? `<p class="an-renvoi"><b>Mêmes contacts que dans « ${esc(s.renvois[0].vers)} » pour :</b> ${s.renvois.map(r => esc(r.titre)).join(' · ')}.</p>` : ''}
       </section>`).join('');
@@ -136,6 +189,11 @@
       o.classList.toggle('actif', actif);
       o.setAttribute('aria-pressed', String(actif));
     });
+    fenetre.querySelectorAll('.an-version').forEach(o => {
+      const actif = o.dataset.version === version;
+      o.classList.toggle('actif', actif);
+      o.setAttribute('aria-pressed', String(actif));
+    });
     fenetre.querySelector('.an-corps').innerHTML = htmlPlaquette(bassin);
     fenetre.querySelector('.an-defile').scrollTop = 0;
   }
@@ -148,6 +206,10 @@
       <div class="an-fenetre" role="dialog" aria-modal="true" aria-label="Annuaire">
         <div class="an-barre">
           <span class="an-barre-titre">📒 Annuaire</span>
+          <div class="an-versions" role="group" aria-label="Version de l'annuaire">
+            <button type="button" class="an-version" data-version="1" title="Un sous-titre par besoin">Annuaire 1 · par besoin</button>
+            <button type="button" class="an-version" data-version="2" title="Un sous-titre par thématique, les besoins regroupés dessous">Annuaire 2 · par thématique</button>
+          </div>
           <div class="an-onglets" role="group" aria-label="Bassin hospitalier">
             ${BASSINS.map(b => `<button type="button" class="an-onglet" data-bassin="${b.id}">${b.nom}</button>`).join('')}
           </div>
@@ -157,6 +219,11 @@
         <div class="an-defile"><div class="an-corps"></div></div>
       </div>`;
     document.body.appendChild(fenetre);
+    fenetre.querySelectorAll('.an-version').forEach(o => { o.onclick = () => {
+      version = o.dataset.version;
+      try { localStorage.setItem('annuaire-version', version); } catch (e) { /* */ }
+      afficher();
+    }; });
     fenetre.querySelectorAll('.an-onglet').forEach(o => { o.onclick = () => { bassin = o.dataset.bassin; afficher(); }; });
     fenetre.querySelector('.an-fermer').onclick = fermer;
     fenetre.querySelector('[data-imprimer]').onclick = imprimer;

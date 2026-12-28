@@ -6,6 +6,11 @@
 .an-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #dbe3ef; }
 .an-barre-titre { font-weight: 800; font-size: 17px; color: #3766AE; margin-right: 6px; }
 .an-onglets { display: flex; gap: 6px; flex-wrap: wrap; margin-right: auto; }
+.an-versions { display: inline-flex; border: 1.5px solid #3766AE; border-radius: 8px; overflow: hidden; }
+.an-version { font: 600 13.5px "Open Sans", sans-serif; min-height: 34px; padding: 5px 12px; border: none; background: #fff; color: #3766AE; cursor: pointer; }
+.an-version + .an-version { border-left: 1.5px solid #3766AE; }
+.an-version.actif { background: #F8B52F; color: #1E2A44; }
+.an-version:focus-visible { outline: 3px solid #73BED7; outline-offset: -3px; }
 .an-onglet, .an-btn { font: 600 14px "Open Sans", sans-serif; min-height: 36px; padding: 6px 14px; border-radius: 18px; border: 1.5px solid #3766AE; background: #fff; color: #3766AE; cursor: pointer; }
 .an-onglet.actif { background: #3766AE; color: #fff; }
 .an-btn-main { background: #3766AE; color: #fff; border-radius: 8px; }
@@ -39,6 +44,11 @@
 .an-contact { flex: none; max-width: 48%; text-align: right; font-weight: 700; white-space: normal; }
 .an-contact a { color: #3766AE; }
 .an-verif .an-nom em { color: #b4610e; font-style: italic; font-weight: 600; }
+.an-theme h3 { font-size: 13px; text-transform: none; }
+.an-theme h4 { margin: 4px 0 1px 15px; font-size: 11px; font-weight: 700; font-style: italic; color: #4a5d7e; }
+.an-theme ul { margin-left: 0; }
+.an-compact li { display: grid; grid-template-columns: 44% 1fr; gap: 8px; }
+.an-compact .an-sous { font-size: 11px; font-style: italic; font-weight: 600; color: #4a5d7e; }
 .an-renvoi { margin: 4px 0 0; padding: 6px 8px; border-left: 3px solid var(--an-c); background: #f6f8fb; font-size: 11px; color: #34445e; }
 .an-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 8mm; padding-top: 3mm; border-top: 2px solid #3766AE; font-size: 11px; color: #34445e; }
 
