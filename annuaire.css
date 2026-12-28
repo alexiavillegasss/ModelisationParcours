@@ -43,17 +43,7 @@
 .an-compact li { display: grid; grid-template-columns: 50% 1fr; gap: 8px; padding: 3px 8px; font-size: 11.5px; line-height: 1.35; }
 .an-compact li:nth-child(odd) { background: #e9edf3; }
 .an-compact .an-sous { font-weight: 700; color: #1E2A44; }
-/* Près de chez vous : CCAS et CPTS du bassin */
-.an-proximite { margin: 10px 0 4px; padding: 8px 10px 10px; border: 2px solid #3766AE; border-radius: 12px; break-inside: avoid; }
-.an-proximite h2 { margin: 0 0 6px; font: 800 15px/1.2 "Montserrat", "Open Sans", sans-serif; color: #3766AE; }
-.an-prox-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.an-prox-bloc h3 { margin: 0 0 2px; font-size: 12.5px; font-weight: 800; color: #1E2A44; }
-.an-prox-bloc p { margin: 0 0 4px; font-size: 10.5px; color: #34445e; }
-.an-communes { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 8px; }
-.an-communes li, .an-cpts li { font-size: 11px; padding: 1.5px 6px; break-inside: avoid; }
-.an-communes li:nth-child(odd), .an-cpts li:nth-child(odd) { background: #e9edf3; }
-.an-cpts { list-style: none; margin: 0; padding: 0; }
-.an-cpts li span { display: block; font-size: 10px; color: #5b6b85; }
+.an-detail { display: block; font-size: 10px; color: #5b6b85; }
 .an-renvoi { margin: 4px 0 0; padding: 6px 8px; border-left: 3px solid var(--an-c); background: #f6f8fb; font-size: 11px; color: #34445e; }
 .an-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 8mm; padding-top: 3mm; border-top: 2px solid #3766AE; font-size: 11px; color: #34445e; }
 

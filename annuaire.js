@@ -1,11 +1,11 @@
 // ========================================================
 // ANNUAIRE « Qui appeler ? » — plaquette à imprimer, par bassin hospitalier
 // - Construit à partir de la base Google Sheet (onglets Besoins, Réponses, Acteurs),
-//   donc toujours à jour (sauf l'encadré « Près de chez vous » : listes COMMUNES et CPTS_BASSIN).
+//   donc toujours à jour (sauf les listes COMMUNES et CPTS_BASSIN, pour les CCAS et les CPTS).
 // - Classement : moment de vie → besoin du référentiel → structures (nom + contact).
 // - Chaque structure n'apparaît qu'UNE fois, au premier besoin où elle répond.
-// - Le CCAS et la CPTS ne sont pas dans les listes : ils ont leur encadré « Près de chez vous »
-//   (un CCAS par commune du bassin, les CPTS du bassin).
+// - Le CCAS et la CPTS sont remplacés, au premier besoin où ils apparaissent, par la liste
+//   des CCAS des communes du bassin et des CPTS du bassin (listes COMMUNES et CPTS_BASSIN).
 // - Une structure apparaît si sa colonne « Bassin(s) hospitalier(s) » contient
 //   le bassin choisi, ou « Tous les bassins ».
 // - Coordonnées : colonne « Contact / site » de l'onglet Acteurs.
@@ -59,8 +59,7 @@
   // « Contact / site » : les liens deviennent cliquables (affichés sans https://)
   const contact = t => esc(t).replace(/(https?:\/\/[^\s–,;]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
 
-  // ---------- Construction des données ----------
-  // ---------- Contacts de proximité : CCAS et CPTS du bassin ----------
+  // ---------- CCAS et CPTS du bassin ----------
   // Communes par bassin : onglet « Territoires » du Google Sheet. Les communes notées
   // « Bassin de La Seyne ? » y sont rangées ici dans le bassin de La Seyne-sur-Mer.
   const COMMUNES = {
@@ -74,31 +73,11 @@
     'La Seyne': ['cpts-lsto', 'cpts-var-ouest'],
     'Hyères': ['cpts-var-provence-med']
   };
-  // Ces deux structures « génériques » sont listées une fois, dans l'encadré de proximité
+  // Ces deux structures « génériques » sont remplacées par la liste de celles du bassin
   const estCcas = a => /^ccas$/i.test(String(a.Sigle || '').trim()) || /^centre communal d.action sociale$/i.test(String(a.Nom || '').trim());
   // le DAC lui-même est cité en pied de plaquette (« Une situation complexe ? »)
   const estDacActeur = a => /^dac$/i.test(String(a.Sigle || '').trim()) || /^dispositif d.appui à la coordination/i.test(String(a.Nom || '').trim());
   const estCpts = a => /^cpts$/i.test(String(a.Sigle || '').trim()) || /^communaut[ée] professionnelle territoriale de sant[ée]$/i.test(String(a.Nom || '').trim());
-
-  function htmlProximite(b) {
-    const cpts = (typeof CPTS_DATA_OFFICIAL !== 'undefined' ? CPTS_BASSIN[b] || [] : []).map(id => CPTS_DATA_OFFICIAL[id]).filter(Boolean);
-    return `
-      <section class="an-proximite">
-        <h2>Près de chez vous</h2>
-        <div class="an-prox-grille">
-          <div class="an-prox-bloc">
-            <h3>Le CCAS de votre commune</h3>
-            <p>Centre communal d’action sociale : prévention, lutte contre l’isolement, aide aux dossiers (APA, aides sociales, caisses de retraite). Dans les petites communes, adressez-vous à la mairie.</p>
-            <ul class="an-communes">${(COMMUNES[b] || []).map(c => `<li>CCAS ${esc(/^Le /.test(c) ? 'du ' + c.slice(3) : /^Les /.test(c) ? 'des ' + c.slice(4) : 'de ' + c)}</li>`).join('')}</ul>
-          </div>
-          <div class="an-prox-bloc">
-            <h3>La CPTS de votre secteur</h3>
-            <p>Communauté professionnelle territoriale de santé : aide à trouver un médecin traitant ou un professionnel de santé libéral.</p>
-            <ul class="an-cpts">${cpts.map(c => `<li><b>${esc(c.name)}</b><span>${esc(c.territoire || '')}</span></li>`).join('')}</ul>
-          </div>
-        </div>
-      </section>`;
-  }
 
   // ---------- Construction des données ----------
   // Chaque structure n'apparaît qu'UNE fois : au premier besoin où elle répond
@@ -113,7 +92,7 @@
     const voirAVerifier = estDac();
     const sansContact = new Set();
     const garder = a => {
-      if (!a || !dansBassin(a, b) || estCcas(a) || estCpts(a) || estDacActeur(a)) return false;
+      if (!a || !dansBassin(a, b) || estDacActeur(a)) return false;
       return String(a.Statut || '').trim() !== 'À vérifier' || voirAVerifier;
     };
 
@@ -125,6 +104,16 @@
         reponses.filter(r => r['ID besoin'] === bes.ID).forEach(r => {
           const a = acteurs[r['ID acteur, aide ou outil']];
           if (!garder(a)) return;
+          // CCAS et CPTS : à leur première apparition, la liste de ceux du bassin
+          if (estCcas(a) || estCpts(a)) {
+            const cle = estCcas(a) ? 'liste:ccas' : 'liste:cpts';
+            if (places.has(cle)) return;
+            places.add(cle);
+            if (estCcas(a)) (COMMUNES[b] || []).forEach(c => lignes.push({ id: cle + c, nom: 'CCAS ' + (/^Le /.test(c) ? 'du ' + c.slice(3) : /^Les /.test(c) ? 'des ' + c.slice(4) : /^[AEIOUYÉÈÊÂÎÔH]/i.test(c) ? 'd’' + c : 'de ' + c), contact: '' }));
+            else (typeof CPTS_DATA_OFFICIAL !== 'undefined' ? CPTS_BASSIN[b] || [] : []).map(id => CPTS_DATA_OFFICIAL[id]).filter(Boolean)
+              .forEach(c => lignes.push({ id: cle + c.name, nom: c.name, detail: c.territoire, contact: '' }));
+            return;
+          }
           const principal = nomPrincipal(a);
           const cle = principal ? 'nom:' + principal.toLowerCase() : a.ID;
           if (places.has(cle)) return;
@@ -147,7 +136,7 @@
   }
 
   // ---------- Affichage ----------
-  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
+  const htmlLignes = lignes => `<ul>${lignes.map(l => `<li${l.aVerifier ? ' class="an-verif"' : ''}><span class="an-nom">${esc(l.nom)}${l.aVerifier ? ' <em>· à vérifier</em>' : ''}${l.detail ? `<small class="an-detail">${esc(l.detail)}</small>` : ''}</span><span class="an-contact">${contact(l.contact)}</span></li>`).join('')}</ul>`;
 
 
   function htmlPlaquette(b) {
@@ -185,7 +174,6 @@
         </header>
         <p class="an-intro">Repérez la <b>situation</b> de la personne âgée, puis le <b>besoin</b> : vous trouverez la structure à contacter.</p>
         ${estDac() && d.sansContact ? `<p class="an-alerte no-print">Espace DAC : <b>${d.sansContact} structure${d.sansContact > 1 ? 's' : ''} sans coordonnées</b> dans ce bassin. À compléter dans la base (onglet Acteurs, colonne « Contact / site »).</p>` : ''}
-        ${htmlProximite(b)}
         <div class="an-colonnes">${sections}</div>
         <footer class="an-pied">
           <span>Plaquette réalisée à partir du référentiel Parcours PA du DAC Var Ouest · Version ${esc(date)}</span>
