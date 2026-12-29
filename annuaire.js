@@ -25,7 +25,9 @@
     { cle: 'Maintien à domicile', nom: 'Maintien à domicile', sous: 'La personne vit chez elle et a besoin de soutien', icone: 'assets/illustrations/domicile.svg', couleur: '#F8B52F' },
     { cle: 'Filière gériatrique', nom: "Accès à l'offre de soin de la filière gériatrique", sous: "Elle a besoin d'une offre de soins", icone: 'assets/illustrations/filiere.svg', couleur: '#3766AE' },
     { cle: "Sortie d'hospitalisation", nom: "Sortie d'hospitalisation", sous: 'Elle rentre chez elle après une hospitalisation', icone: 'assets/illustrations/ambulance.svg', couleur: '#EA5F45' },
-    { cle: 'Entrée en établissement', nom: 'Entrée en établissement', sous: "Quand le domicile n'est plus possible", icone: 'assets/illustrations/etablissement.svg', couleur: '#73BED7', compact: true }
+    { cle: 'Entrée en établissement', nom: 'Entrée en établissement', sous: "Quand le domicile n'est plus possible", icone: 'assets/illustrations/etablissement.svg', couleur: '#73BED7',
+      // Pas de liste d'établissements : renvoi vers la page EHPAD du site du DAC Var Ouest
+      renvoi: { titre: 'Trouver un EHPAD sur le territoire', nom: 'La liste des EHPAD du territoire, par commune, avec leur fiche ViaTrajectoire', url: 'https://dac-varouest.fr/index.php/ressources/minformer/ehpad/', chemin: 'dac-varouest.fr › Ressources › M’informer › EHPAD' } }
   ];
   const BASSINS = [
     { id: 'Toulon', nom: 'Toulon' },
@@ -63,7 +65,7 @@
   const contact = t => {
     // « 04 94 14 50 00 (standard CHITS) » : la précision entre parenthèses passe en petit dessous
     const m = String(t || '').match(/^(.*?)\s*\(([^()]+)\)\s*$/);
-    const lien = x => esc(x).replace(/(https?:\/\/[^\s–,;]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
+    const lien = x => esc(x).replace(/(https?:\/\/[^\s–,;]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</a>`); // on affiche seulement le site
     return m && m[1].indexOf('(') === -1 ? `${lien(m[1])}<small class="an-detail">${esc(m[2])}</small>` : lien(t);
   };
 
@@ -167,6 +169,7 @@
         });
         return { titre: String(bes.Besoin || '').trim(), lignes };
       }).filter(x => x.lignes.length);
+      if (m.renvoi) return Object.assign({}, m, { besoins: [{ titre: m.renvoi.titre, lignes: [{ id: 'renvoi', nom: m.renvoi.nom, detail: m.renvoi.chemin, contact: m.renvoi.url }] }] });
       return Object.assign({}, m, { besoins: liste });
     });
     return { sections, sansContact: sansContact.size };
