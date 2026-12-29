@@ -20,11 +20,12 @@
 .an-legende-face { margin: 14px 0 6px; font: 700 13px "Open Sans", sans-serif; color: #3766AE; }
 .an-legende-face:first-child, .an-alerte + .an-legende-face { margin-top: 0; }
 .an-pliage { margin: 12px 0 0; font-size: 12.5px; color: #34445e; }
-.an-echelle { overflow: hidden; }
-.an-face { box-sizing: border-box; width: 420mm; height: 297mm; display: grid; grid-template-columns: 1fr 1fr; background: #fff; color: #1E2A44;
+.an-pages { display: flex; flex-wrap: wrap; gap: 20px 18px; }
+.an-echelle { overflow: hidden; position: relative; }
+.an-num-page { position: absolute; bottom: 0; left: 0; margin: 0; font: 700 12.5px "Open Sans", sans-serif; color: #3766AE; }
+.an-face { box-sizing: border-box; width: 210mm; height: 297mm; display: grid; grid-template-columns: 1fr; background: #fff; color: #1E2A44;
   font-size: 10px; transform-origin: 0 0; box-shadow: 0 4px 18px rgba(0,0,0,.14); }
 .an-volet { box-sizing: border-box; height: 297mm; padding: 12mm 12mm 10mm; overflow: hidden; position: relative; display: flex; flex-direction: column; }
-.an-volet + .an-volet { border-left: 1px dashed #c9d3e2; } /* pli central */
 .an-contenu { flex: 1; min-height: 0; overflow: hidden; font-size: var(--an-taille); }
 .an-num { position: absolute; bottom: 4mm; right: 12mm; font-size: 9px; color: #8a97ad; }
 
@@ -82,14 +83,15 @@
 
 /* --- Impression : les deux faces, A4 paysage, sans marge --- */
 @media print {
-  @page { size: A3 landscape; margin: 0; }
+  @page { size: A4 portrait; margin: 0; }
   body.an-impression > *:not(#annuaire) { display: none !important; }
   body.an-impression #annuaire { position: static; display: block; padding: 0; background: none; }
   body.an-impression .an-fenetre { display: block; height: auto; max-width: none; border-radius: 0; box-shadow: none; background: none; }
   body.an-impression .an-barre, body.an-impression .no-print { display: none !important; }
   body.an-impression .an-defile { overflow: visible; padding: 0; }
   body.an-impression, body.an-impression #annuaire, body.an-impression .an-fenetre, body.an-impression .an-defile, body.an-impression .an-corps { background: #fff !important; }
-  body.an-impression .an-echelle { height: auto !important; overflow: visible; break-after: page; }
+  body.an-impression .an-pages { display: block; }
+  body.an-impression .an-echelle { width: auto !important; height: auto !important; overflow: visible; break-after: page; }
   body.an-impression .an-echelle:last-of-type { break-after: auto; }
   body.an-impression .an-face { transform: none !important; box-shadow: none; }
   body.an-impression * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -287,22 +287,22 @@
     return true;
   }
 
-  // Format « livret » comme le dépliant de La Réunion : une feuille A3 paysage recto-verso,
-  // pliée en deux = 4 pages A4. Recto : page 4 (dos) | page 1 (couverture). Verso : page 2 | page 3.
+  // 4 pages A4 dans l'ordre de lecture : 1 couverture, 2 et 3 l'intérieur, 4 le dos.
+  // Pour obtenir le dépliant plié (comme celui de La Réunion), on imprime en mode « Livret ».
   function htmlDepliant(b, d) {
     const nomBassin = (BASSINS.find(x => x.id === b) || BASSINS[0]).nom;
     const date = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    const page = n => `<div class="an-volet"><div class="an-contenu" data-ordre="${n}"></div><span class="an-num">${n}</span></div>`;
+    const feuille = (n, html) => `<div class="an-echelle"><section class="an-face"><div class="an-volet">${html}</div></section><p class="an-num-page no-print">Page ${n}${n === 1 ? ' · couverture' : n === 4 ? ' · dos' : ''}</p></div>`;
+    const contenu = n => `<div class="an-contenu" data-ordre="${n}"></div><span class="an-num">${n}</span>`;
     return `
       ${estDac() && d.sansContact ? `<p class="an-alerte no-print">Espace DAC : <b>${d.sansContact} structure${d.sansContact > 1 ? 's' : ''} sans coordonnées</b> dans ce bassin. À compléter dans la base (onglet Acteurs, colonne « Contact / site »).</p>` : ''}
-      <p class="an-legende-face no-print">Recto : page 4 (dos) à gauche, page 1 (couverture) à droite</p>
-      <div class="an-echelle"><section class="an-face">
-        <div class="an-volet an-volet-dos"><div class="an-contenu" data-ordre="4"></div>${htmlDos(date)}</div>
-        <div class="an-volet">${htmlCouverture(nomBassin)}</div>
-      </section></div>
-      <p class="an-legende-face no-print">Verso : pages 2 et 3 (l’intérieur)</p>
-      <div class="an-echelle"><section class="an-face">${page(2)}${page(3)}</section></div>
-      <p class="an-pliage no-print">Impression : <b>A3 paysage</b>, recto-verso (retourner sur le bord court), échelle 100 %, puis plier en deux. Sans imprimante A3, choisir A4 : le livret sort en format réduit (A5).</p>`;
+      <div class="an-pages">
+        ${feuille(1, htmlCouverture(nomBassin))}
+        ${feuille(2, contenu(2))}
+        ${feuille(3, contenu(3))}
+        ${feuille(4, '<div class="an-contenu" data-ordre="4"></div>' + htmlDos(date))}
+      </div>
+      <p class="an-pliage no-print">Impression : 4 pages A4 dans l’ordre. Pour le dépliant plié en deux comme celui de La Réunion : enregistrez en PDF, puis imprimez en mode <b>« Livret »</b> (Adobe Acrobat Reader ou options de l’imprimante) sur du <b>A3</b>, recto-verso.</p>`;
   }
 
   function afficher() {
@@ -342,11 +342,13 @@
   function mettreALEchelle() {
     if (!fenetre) return;
     const zone = fenetre.querySelector('.an-corps');
+    const largeur = zone.clientWidth >= 700 ? zone.clientWidth / 2 - 10 : zone.clientWidth - 4; // 2 pages par ligne
     zone.querySelectorAll('.an-echelle').forEach(e => {
       const face = e.firstElementChild;
-      const k = Math.min(1, (zone.clientWidth - 4) / face.offsetWidth);
+      const k = Math.min(1, largeur / face.offsetWidth);
       face.style.transform = `scale(${k})`;
-      e.style.height = (face.offsetHeight * k) + 'px';
+      e.style.width = (face.offsetWidth * k) + 'px';
+      e.style.height = (face.offsetHeight * k + 24) + 'px';
     });
   }
   window.addEventListener('resize', mettreALEchelle);
