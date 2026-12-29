@@ -60,7 +60,12 @@
     return NOMS_PRINCIPAUX[tete] || tete;
   };
   // « Contact / site » : les liens deviennent cliquables (affichés sans https://)
-  const contact = t => esc(t).replace(/(https?:\/\/[^\s–,;]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
+  const contact = t => {
+    // « 04 94 14 50 00 (standard CHITS) » : la précision entre parenthèses passe en petit dessous
+    const m = String(t || '').match(/^(.*?)\s*\((.+)\)\s*$/);
+    const lien = x => esc(x).replace(/(https?:\/\/[^\s–,;]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
+    return m ? `${lien(m[1])}<small class="an-detail">${esc(m[2])}</small>` : lien(t);
+  };
 
   // ---------- CCAS et CPTS du bassin ----------
   // Communes par bassin : onglet « Territoires » du Google Sheet. Les communes notées
@@ -70,6 +75,23 @@
     'La Seyne': ['La Seyne-sur-Mer', 'Six-Fours-les-Plages', 'Saint-Mandrier-sur-Mer', 'Ollioules', 'Sanary-sur-Mer', 'Bandol', 'Saint-Cyr-sur-Mer'],
     'Hyères': ['Hyères', 'Carqueiranne', 'La Crau', 'La Londe-les-Maures', 'Bormes-les-Mimosas', 'Le Lavandou', 'Collobrières', 'Pierrefeu-du-Var', 'Cuers']
   };
+  // Téléphones des CCAS : annuaire officiel pour-les-personnes-agees.gouv.fr (CCAS du Var,
+  // source Ma Boussole Aidants, vérifié le 29/12/2026). Riboux : pas de CCAS référencé.
+  const TEL_CCAS = {
+    'Toulon': '04 94 24 65 11', 'La Garde': '04 94 21 81 32', 'La Valette-du-Var': '04 94 61 90 90', 'Le Pradet': '04 94 08 08 58',
+    'Le Revest-les-Eaux': '04 94 98 19 90', 'La Cadière-d’Azur': '04 94 90 10 02', 'Le Beausset': '04 94 98 55 75', 'Le Castellet': '04 94 98 57 90',
+    'Signes': '04 94 25 30 80', 'Évenos': '04 94 98 50 86', 'Belgentier': '04 94 33 13 00', 'La Farlède': '04 94 27 85 84',
+    'Solliès-Pont': '04 94 13 88 90', 'Solliès-Toucas': '04 94 28 90 47', 'Solliès-Ville': '04 94 13 80 30',
+    'La Seyne-sur-Mer': '04 94 96 97 18', 'Six-Fours-les-Plages': '04 94 34 94 50', 'Saint-Mandrier-sur-Mer': '04 94 11 24 56',
+    'Ollioules': '04 94 30 41 25', 'Sanary-sur-Mer': '04 94 88 50 70', 'Bandol': '04 94 29 18 60', 'Saint-Cyr-sur-Mer': '04 94 32 01 79',
+    'Hyères': '04 94 00 78 85', 'Carqueiranne': '04 94 12 34 30', 'La Crau': '04 94 01 56 80', 'La Londe-les-Maures': '04 94 01 55 39',
+    'Bormes-les-Mimosas': '04 94 05 34 50', 'Le Lavandou': '04 94 14 41 45', 'Collobrières': '04 94 13 83 83',
+    'Pierrefeu-du-Var': '04 94 13 53 28', 'Cuers': '04 94 13 50 70'
+  };
+  // Téléphones des CLIC sans numéro dans clic_module.js (annuaire CNSA / livret du CLIC)
+  const TEL_CLIC = { 'clic-vallee-gapeau': '04 94 33 10 62', 'ccas-la-seyne': '04 94 06 97 04' };
+  const TEL_DAC = '04 94 35 32 01';
+
   // CPTS par bassin : même répartition que les cartes (bassin.js)
   const CPTS_BASSIN = {
     'Toulon': ['cpts-toulon-littoral', 'cpts-vallee-gapeau', 'cpts-var-provence-med', 'cpts-lsto'],
@@ -117,14 +139,14 @@
           if (estClic(a) && clicsDuBassin(b).length) {
             if (places.has('liste:clic')) return;
             places.add('liste:clic');
-            clicsDuBassin(b).forEach(c => lignes.push({ id: 'liste:clic' + c.id, nom: c.nom, detail: c.secteur || '', contact: (c.infos && c.infos.tel) || '' }));
+            clicsDuBassin(b).forEach(c => lignes.push({ id: 'liste:clic' + c.id, nom: c.nom, detail: c.secteur || '', contact: (c.infos && c.infos.tel) || TEL_CLIC[c.id] || '' }));
             return;
           }
           if (estCcas(a) || estCpts(a)) {
             const cle = estCcas(a) ? 'liste:ccas' : 'liste:cpts';
             if (places.has(cle)) return;
             places.add(cle);
-            if (estCcas(a)) (COMMUNES[b] || []).forEach(c => lignes.push({ id: cle + c, nom: 'CCAS ' + (/^Le /.test(c) ? 'du ' + c.slice(3) : /^Les /.test(c) ? 'des ' + c.slice(4) : /^[AEIOUYÉÈÊÂÎÔH]/i.test(c) ? 'd’' + c : 'de ' + c), contact: '' }));
+            if (estCcas(a)) (COMMUNES[b] || []).forEach(c => lignes.push({ id: cle + c, nom: 'CCAS ' + (/^Le /.test(c) ? 'du ' + c.slice(3) : /^Les /.test(c) ? 'des ' + c.slice(4) : /^[AEIOUYÉÈÊÂÎÔH]/i.test(c) ? 'd’' + c : 'de ' + c), contact: TEL_CCAS[c] || '' }));
             else (typeof CPTS_DATA_OFFICIAL !== 'undefined' ? CPTS_BASSIN[b] || [] : []).map(id => CPTS_DATA_OFFICIAL[id]).filter(Boolean)
               .forEach(c => lignes.push({ id: cle + c.name, nom: c.name, detail: c.territoire, contact: '' }));
             return;
@@ -192,7 +214,7 @@
         <div class="an-colonnes">${sections}</div>
         <footer class="an-pied">
           <span>Plaquette réalisée à partir du référentiel Parcours PA du DAC Var Ouest · Version ${esc(date)}</span>
-          <span>Une situation complexe ? Contactez le <b>DAC Var Ouest</b>.</span>
+          <span>Une situation complexe ? Contactez le <b>DAC Var Ouest</b> : <b>${TEL_DAC}</b></span>
         </footer>
       </article>`;
   }

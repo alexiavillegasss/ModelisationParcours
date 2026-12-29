@@ -36,7 +36,7 @@
 .an-besoin li { display: flex; justify-content: space-between; gap: 8px; padding: 2.5px 8px; font-size: 11.5px; line-height: 1.35; }
 .an-besoin li:nth-child(odd) { background: #e9edf3; }
 .an-nom { flex: 1; }
-.an-contact { flex: none; max-width: 48%; text-align: right; font-weight: 700; white-space: normal; }
+.an-contact { flex: none; max-width: 40%; white-space: nowrap; text-align: right; font-weight: 700; white-space: normal; }
 .an-contact a { color: #3766AE; }
 .an-verif .an-nom em { color: #b4610e; font-style: italic; font-weight: 600; }
 .an-compact { list-style: none; margin: 4px 0 0; padding: 0; }
