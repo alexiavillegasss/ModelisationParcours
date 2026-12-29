@@ -218,7 +218,6 @@
         <h1>Aides et services pour les personnes âgées</h1>
         <p class="an-bassin">Bassin hospitalier de ${esc(nomBassin)}</p>
         <figure class="an-carte"><img src="${CARTE}" alt="Carte du territoire du DAC Var Ouest"><figcaption>Le territoire du DAC Var Ouest · 84 communes, 3 antennes</figcaption></figure>
-        <p class="an-couv-mode">Repérez la <b>situation</b> de la personne, puis le <b>besoin</b> : vous trouverez la structure à contacter.</p>
         <ul class="an-legende">${MOMENTS.map(m => `<li style="--an-c:${m.couleur}">${esc(m.nom)}</li>`).join('')}</ul>
       </div>`;
   }
