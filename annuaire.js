@@ -226,13 +226,13 @@
     return `
       <div class="an-dos">
         <img class="an-dos-logo" src="assets/logo_dac_complet.png" alt="DAC Var Ouest">
-        <h2>Une situation complexe ?</h2>
-        <p>Le <b>Dispositif d’appui à la coordination (DAC) Var Ouest</b> accompagne les professionnels dans les situations complexes, quel que soit l’âge ou la pathologie de la personne.</p>
-        <p class="an-dos-tel">${esc(TEL_DAC)}</p>
-        <p class="an-dos-site">dac-varouest.fr</p>
-        <div class="an-urgence"><b>Urgence vitale : 15</b><br>Avis médical, soins non programmés : 15 (service d’accès aux soins)</div>
-        <p class="an-dos-pied">Annuaire réalisé à partir du référentiel « Parcours des personnes âgées » du DAC Var Ouest · Version ${esc(date)}</p>
-      </div>`;
+        <div class="an-dos-texte">
+          <h2>Une situation complexe ?</h2>
+          <p>Le <b>DAC Var Ouest</b> (Dispositif d’appui à la coordination) accompagne les professionnels, quel que soit l’âge ou la pathologie de la personne.</p>
+        </div>
+        <div class="an-dos-tel">${esc(TEL_DAC)}<small>dac-varouest.fr</small></div>
+      </div>
+      <p class="an-dos-pied"><b>Urgence vitale : 15</b> · Annuaire réalisé à partir du référentiel « Parcours des personnes âgées » du DAC Var Ouest · Version ${esc(date)}</p>`;
   }
 
   // Liste des « morceaux » à répartir dans les volets
@@ -242,7 +242,7 @@
       s.besoins.forEach((x, i) => {
         const k = s.cle + '|' + i;
         const tete = (i === 0 ? enteteMoment(s) + (s.note ? `<p class="an-note">${s.note}</p>` : '') : '');
-        liste.push({ type: 'besoin', k, couleur: s.couleur, titre: x.titre, tete, lignes: x.lignes });
+        liste.push({ type: 'besoin', k, couleur: s.couleur, moment: s.nom, titre: x.titre, tete, lignes: x.lignes });
       });
     });
     return liste;
@@ -253,15 +253,23 @@
     volets.forEach(v => { v.innerHTML = ''; });
     let n = 0;
     const deborde = () => volets[n].scrollHeight > volets[n].clientHeight + 1;
-    const suivant = () => { n++; return n < volets.length; };
+    let courant = null;
+    // en haut d'une nouvelle page, on rappelle le moment de vie en cours
+    const suivant = (tete) => {
+      n++;
+      if (n >= volets.length) return false;
+      if (!tete && courant) volets[n].insertAdjacentHTML('beforeend', `<p class="an-suite-moment" style="--an-c:${courant.couleur}">${esc(courant.moment)} (suite)</p>`);
+      return true;
+    };
     for (const m of liste) {
       const bloc = (titre, suite, lignes) =>
         `<div class="an-besoin" data-k="${esc(m.k)}" style="--an-c:${m.couleur}">${suite ? '' : m.tete}<h3${suite ? ' class="an-suite"' : ''}>${esc(titre)}${suite ? ' (suite)' : ''}</h3><ul>${lignes.map(li).join('')}</ul></div>`;
+      courant = m;
       // titre + première ligne ensemble
       volets[n].insertAdjacentHTML('beforeend', bloc(m.titre, false, m.lignes.slice(0, 1)));
       if (deborde()) {
         volets[n].lastElementChild.remove();
-        if (!suivant()) return false;
+        if (!suivant(m.tete)) return false;
         volets[n].insertAdjacentHTML('beforeend', bloc(m.titre, false, m.lignes.slice(0, 1)));
         if (deborde()) return false;
       }
@@ -270,7 +278,7 @@
         ul.insertAdjacentHTML('beforeend', li(l));
         if (deborde()) {
           ul.lastElementChild.remove();
-          if (!suivant()) return false;
+          if (!suivant(false)) return false;
           volets[n].insertAdjacentHTML('beforeend', bloc(m.titre, true, [l]));
           if (deborde()) return false;
         }
@@ -279,21 +287,22 @@
     return true;
   }
 
+  // Format « livret » comme le dépliant de La Réunion : une feuille A3 paysage recto-verso,
+  // pliée en deux = 4 pages A4. Recto : page 4 (dos) | page 1 (couverture). Verso : page 2 | page 3.
   function htmlDepliant(b, d) {
     const nomBassin = (BASSINS.find(x => x.id === b) || BASSINS[0]).nom;
     const date = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    const vide = '<div class="an-volet an-contenu"></div>';
+    const page = n => `<div class="an-volet"><div class="an-contenu" data-ordre="${n}"></div><span class="an-num">${n}</span></div>`;
     return `
       ${estDac() && d.sansContact ? `<p class="an-alerte no-print">Espace DAC : <b>${d.sansContact} structure${d.sansContact > 1 ? 's' : ''} sans coordonnées</b> dans ce bassin. À compléter dans la base (onglet Acteurs, colonne « Contact / site »).</p>` : ''}
-      <p class="an-legende-face no-print">Face 1 · extérieur (couverture à gauche)</p>
+      <p class="an-legende-face no-print">Recto : page 4 (dos) à gauche, page 1 (couverture) à droite</p>
       <div class="an-echelle"><section class="an-face">
-        <div class="an-volet">${htmlCouverture(nomBassin)}</div>${vide}${vide}${vide}
+        <div class="an-volet an-volet-dos"><div class="an-contenu" data-ordre="4"></div>${htmlDos(date)}</div>
+        <div class="an-volet">${htmlCouverture(nomBassin)}</div>
       </section></div>
-      <p class="an-legende-face no-print">Face 2 · à imprimer au verso (dos à gauche)</p>
-      <div class="an-echelle"><section class="an-face">
-        <div class="an-volet">${htmlDos(date)}</div>${vide}${vide}${vide}
-      </section></div>
-      <p class="an-pliage no-print">Impression : A4 paysage, recto-verso (retourner sur le bord court), échelle 100 %. Pliage en accordéon, en 4 volets.</p>`;
+      <p class="an-legende-face no-print">Verso : pages 2 et 3 (l’intérieur)</p>
+      <div class="an-echelle"><section class="an-face">${page(2)}${page(3)}</section></div>
+      <p class="an-pliage no-print">Impression : <b>A3 paysage</b>, recto-verso (retourner sur le bord court), échelle 100 %, puis plier en deux. Sans imprimante A3, choisir A4 : le livret sort en format réduit (A5).</p>`;
   }
 
   function afficher() {
@@ -310,19 +319,21 @@
       return;
     }
     corps.innerHTML = htmlDepliant(bassin, d);
-    const volets = [...corps.querySelectorAll('.an-contenu')];
+    const volets = [...corps.querySelectorAll('.an-contenu')].sort((x, y) => x.dataset.ordre - y.dataset.ordre);
     const liste = morceaux(d);
     // on réduit un peu le texte si tout ne tient pas dans les 6 volets
-    let taille = 125;
+    let taille = 150;
     corps.style.setProperty('--an-taille', taille + '%');
-    while (!repartir(volets, liste) && taille > 70) {
+    while (!repartir(volets, liste) && taille > 90) {
       taille -= 5;
       corps.style.setProperty('--an-taille', taille + '%');
     }
-    // volets restés vides : un espace « Mes contacts » à compléter à la main
-    volets.filter(v => !v.children.length).forEach(v => {
-      v.innerHTML = `<div class="an-notes"><h2>Mes contacts</h2><p>Médecin traitant, infirmier, pharmacie, aide à domicile…</p>${'<div class="an-ligne"></div>'.repeat(16)}</div>`;
-    });
+    // place libre en fin de livret : un espace « Mes contacts » à compléter à la main
+    const dernier = volets[volets.length - 1];
+    dernier.insertAdjacentHTML('beforeend', `<div class="an-notes"><h2>Mes contacts</h2><p>Médecin traitant, infirmier, pharmacie, aide à domicile…</p>${'<div class="an-ligne"></div>'.repeat(14)}</div>`);
+    const notes = dernier.lastElementChild;
+    while (dernier.scrollHeight > dernier.clientHeight + 1 && notes.querySelector('.an-ligne')) notes.querySelector('.an-ligne').remove();
+    if (notes.querySelectorAll('.an-ligne').length < 3) notes.remove();
     mettreALEchelle();
     fenetre.querySelector('.an-defile').scrollTop = 0;
   }
