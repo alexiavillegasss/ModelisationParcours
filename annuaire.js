@@ -94,7 +94,7 @@
   const TEL_CLIC = { 'clic-vallee-gapeau': '04 94 33 10 62', 'ccas-la-seyne': '04 94 06 97 04' };
   const TEL_DAC = '04 94 35 32 01';
   // Carte de la couverture (à remplacer par la carte du territoire du DAC Var Ouest si besoin)
-  const CARTE = 'assets/carte_dac_couverture.png';
+  const CARTE = 'assets/carte_dac_var_ouest.jpg';
 
   // Sortie d'hospitalisation : renvoi + structures propres au retour à domicile, ajoutées pour
   // l'annuaire seulement (le référentiel n'est pas modifié). Sources : site de l'HAD Cap Domicile
@@ -217,7 +217,7 @@
         <p class="an-sur">Qui fait quoi ? Qui appeler ?</p>
         <h1>Aides et services pour les personnes âgées</h1>
         <p class="an-bassin">Bassin hospitalier de ${esc(nomBassin)}</p>
-        <figure class="an-carte"><img src="${CARTE}" alt="Carte du territoire du DAC Var Ouest"><figcaption>Le territoire du DAC Var Ouest</figcaption></figure>
+        <figure class="an-carte"><img src="${CARTE}" alt="Carte du territoire du DAC Var Ouest"><figcaption>Le territoire du DAC Var Ouest · 84 communes, 3 antennes</figcaption></figure>
         <p class="an-couv-mode">Repérez la <b>situation</b> de la personne, puis le <b>besoin</b> : vous trouverez la structure à contacter.</p>
         <ul class="an-legende">${MOMENTS.map(m => `<li style="--an-c:${m.couleur}">${esc(m.nom)}</li>`).join('')}</ul>
       </div>`;
