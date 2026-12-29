@@ -62,9 +62,9 @@
   // « Contact / site » : les liens deviennent cliquables (affichés sans https://)
   const contact = t => {
     // « 04 94 14 50 00 (standard CHITS) » : la précision entre parenthèses passe en petit dessous
-    const m = String(t || '').match(/^(.*?)\s*\((.+)\)\s*$/);
+    const m = String(t || '').match(/^(.*?)\s*\(([^()]+)\)\s*$/);
     const lien = x => esc(x).replace(/(https?:\/\/[^\s–,;]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`);
-    return m ? `${lien(m[1])}<small class="an-detail">${esc(m[2])}</small>` : lien(t);
+    return m && m[1].indexOf('(') === -1 ? `${lien(m[1])}<small class="an-detail">${esc(m[2])}</small>` : lien(t);
   };
 
   // ---------- CCAS et CPTS du bassin ----------
