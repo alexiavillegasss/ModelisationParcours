@@ -14,54 +14,80 @@
 .an-defile { flex: 1; overflow-y: auto; padding: 20px; }
 .an-vide { max-width: 560px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 12px; text-align: center; color: #1E2A44; }
 
-/* --- La plaquette --- */
-.an-page { box-sizing: border-box; max-width: 210mm; margin: 0 auto; background: #fff; padding: 14mm 12mm 10mm; color: #1E2A44; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
-.an-entete { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 14px; background: #3766AE; color: #fff; }
-.an-sur { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #F8B52F; }
-.an-entete h1 { margin: 2px 0; font: 800 24px/1.2 "Montserrat", "Open Sans", sans-serif; }
-.an-bassin { margin: 0; font-size: 15px; font-weight: 600; }
-.an-logo { height: 54px; width: auto; background: #fff; border-radius: 8px; padding: 4px 6px; }
-.an-intro { margin: 10px 2px 4px; font-size: 12.5px; color: #34445e; }
-.an-alerte { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #fef5df; color: #7a5600; font-size: 13px; }
-.an-colonnes { margin-top: 10px; } /* une colonne à l'écran, deux à l'impression */
-.an-moment { margin-bottom: 4mm; }
-.an-moment-titre { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: var(--an-c); color: #fff; break-after: avoid; }
-.an-moment-titre img { width: 38px; height: 38px; background: #fff; border-radius: 50%; padding: 4px; box-sizing: border-box; flex: none; }
-.an-moment-titre h2 { margin: 0; font: 800 15px/1.2 "Montserrat", "Open Sans", sans-serif; }
-.an-moment-titre p { margin: 1px 0 0; font-size: 11.5px; opacity: .95; }
-.an-besoin { break-inside: avoid; margin: 0 0 6px; }
-.an-besoin h3 { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 3px; font-size: 12.5px; font-weight: 800; color: #1E2A44; }
-.an-besoin h3::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--an-c); transform: translateY(-1px); }
+/* --- Le dépliant : A4 paysage, 4 volets par face, pli accordéon --- */
+.an-corps { --an-taille: 100%; }
+.an-alerte { max-width: 900px; margin: 0 auto 10px; padding: 8px 12px; border-radius: 8px; background: #fef5df; color: #7a5600; font-size: 13px; }
+.an-legende-face { margin: 14px 0 6px; font: 700 13px "Open Sans", sans-serif; color: #3766AE; }
+.an-legende-face:first-child, .an-alerte + .an-legende-face { margin-top: 0; }
+.an-pliage { margin: 12px 0 0; font-size: 12.5px; color: #34445e; }
+.an-echelle { overflow: hidden; }
+.an-face { box-sizing: border-box; width: 297mm; height: 210mm; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; color: #1E2A44;
+  font-size: 10px; transform-origin: 0 0; box-shadow: 0 4px 18px rgba(0,0,0,.14); }
+.an-volet { box-sizing: border-box; height: 210mm; padding: 7mm 6mm 6mm; overflow: hidden; position: relative; }
+.an-volet + .an-volet { border-left: 1px dashed #c9d3e2; } /* repères de pliage */
+.an-contenu { font-size: var(--an-taille); }
+
+/* Couverture */
+.an-couv { height: 100%; display: flex; flex-direction: column; margin: -7mm -6mm -6mm; padding: 8mm 6mm 6mm; background: #3766AE; color: #fff; }
+.an-couv-logo { align-self: flex-start; height: 15mm; width: auto; background: #fff; border-radius: 6px; padding: 2mm 3mm; }
+.an-sur { margin: 7mm 0 1mm; font-size: 1.05em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #F8B52F; }
+.an-couv h1 { margin: 0; font: 800 2.3em/1.15 "Montserrat", "Open Sans", sans-serif; }
+.an-bassin { margin: 2.5mm 0 0; display: inline-block; align-self: flex-start; padding: 1mm 3mm; border-radius: 20px; background: #fff; color: #3766AE; font-weight: 800; font-size: 1.15em; }
+.an-carte { margin: 5mm 0 0; background: #fff; border-radius: 8px; padding: 2mm; text-align: center; }
+.an-carte img { width: 100%; height: auto; display: block; }
+.an-carte figcaption { font-size: .85em; color: #3766AE; font-weight: 700; margin-top: 1mm; }
+.an-couv-mode { margin: 4mm 0 2mm; font-size: 1.05em; line-height: 1.4; }
+.an-legende { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: 1.5mm; }
+.an-legende li { display: flex; align-items: center; gap: 2mm; font-weight: 700; font-size: 1em; }
+.an-legende li::before { content: ""; width: 3.5mm; height: 3.5mm; border-radius: 50%; background: var(--an-c); border: 1.5px solid #fff; flex: none; }
+
+/* Dos */
+.an-dos { height: 100%; display: flex; flex-direction: column; text-align: center; }
+.an-dos-logo { align-self: center; height: 20mm; width: auto; margin: 6mm 0 8mm; }
+.an-dos h2 { margin: 0 0 3mm; font: 800 1.7em/1.2 "Montserrat", "Open Sans", sans-serif; color: #3766AE; }
+.an-dos p { margin: 0 0 3mm; font-size: 1.1em; line-height: 1.45; }
+.an-dos-tel { margin: 4mm 0 1mm !important; padding: 3mm; border-radius: 10px; background: #3766AE; color: #fff; font: 800 2.1em/1 "Montserrat", "Open Sans", sans-serif !important; }
+.an-dos-site { font-weight: 700; color: #3766AE; }
+.an-urgence { margin: 8mm 0 0; padding: 3mm; border: 2px solid #EA5F45; border-radius: 8px; font-size: 1.05em; line-height: 1.4; color: #1E2A44; }
+.an-urgence b { color: #EA5F45; font-size: 1.2em; }
+.an-dos-pied { margin: auto 0 0 !important; font-size: .85em !important; color: #5b6b85; }
+
+/* Contenu */
+.an-moment-titre { display: flex; align-items: center; gap: 2.5mm; margin: 0 0 1.5mm; padding: 1.5mm 2.5mm; border-radius: 8px; background: var(--an-c); color: #fff; }
+.an-besoin:not(:first-child) .an-moment-titre { margin-top: 3mm; }
+.an-moment-titre img { width: 9mm; height: 9mm; background: #fff; border-radius: 50%; padding: 1mm; box-sizing: border-box; flex: none; }
+.an-moment-titre h2 { margin: 0; font: 800 1.3em/1.15 "Montserrat", "Open Sans", sans-serif; }
+.an-moment-titre p { margin: .5mm 0 0; font-size: .9em; opacity: .95; }
+.an-note { margin: 0 0 1.5mm; padding: 1.5mm 2mm; border-left: 3px solid var(--an-c); background: #f6f8fb; font-size: .95em; line-height: 1.35; color: #34445e; }
+.an-besoin { margin: 0 0 1.5mm; }
+.an-besoin h3 { display: flex; align-items: baseline; gap: 1.5mm; margin: 1.5mm 0 .8mm; font-size: 1.08em; font-weight: 800; color: #1E2A44; }
+.an-besoin h3::before { content: ""; flex: none; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--an-c); }
+.an-besoin h3.an-suite { color: #5b6b85; }
 .an-besoin ul { list-style: none; margin: 0; padding: 0; }
-.an-besoin li { display: flex; justify-content: space-between; gap: 8px; padding: 2.5px 8px; font-size: 11.5px; line-height: 1.35; }
+.an-besoin li { display: flex; justify-content: space-between; gap: 2mm; padding: .6mm 1.8mm; font-size: 1em; line-height: 1.3; }
 .an-besoin li:nth-child(odd) { background: #e9edf3; }
-.an-nom { flex: 1; }
-.an-contact { flex: none; max-width: 40%; white-space: nowrap; text-align: right; font-weight: 700; white-space: normal; }
-.an-contact a { color: #3766AE; }
+.an-nom { flex: 1; min-width: 0; }
+.an-contact { flex: none; max-width: 45%; text-align: right; font-weight: 700; }
+.an-contact a { color: #3766AE; word-break: break-word; }
 .an-verif .an-nom em { color: #b4610e; font-style: italic; font-weight: 600; }
-.an-compact { list-style: none; margin: 4px 0 0; padding: 0; }
-.an-compact li { display: grid; grid-template-columns: 50% 1fr; gap: 8px; padding: 3px 8px; font-size: 11.5px; line-height: 1.35; }
-.an-compact li:nth-child(odd) { background: #e9edf3; }
-.an-compact .an-sous { font-weight: 700; color: #1E2A44; }
-.an-detail { display: block; font-size: 10px; color: #5b6b85; }
-.an-renvoi { margin: 4px 0 0; padding: 6px 8px; border-left: 3px solid var(--an-c); background: #f6f8fb; font-size: 11px; color: #34445e; }
-.an-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 8mm; padding-top: 3mm; border-top: 2px solid #3766AE; font-size: 11px; color: #34445e; }
+.an-detail { display: block; font-size: .85em; color: #5b6b85; }
 
-@media (max-width: 760px) {
-  .an-page { padding: 16px 12px; }
-  .an-entete h1 { font-size: 19px; }
-}
+/* Volet libre : contacts à noter */
+.an-notes h2 { margin: 0 0 1.5mm; font: 800 1.5em/1.2 "Montserrat", "Open Sans", sans-serif; color: #3766AE; }
+.an-notes p { margin: 0 0 4mm; font-size: 1em; color: #5b6b85; }
+.an-ligne { height: 10mm; border-bottom: 1px solid #b9c5d8; }
 
-/* --- Impression : seulement la plaquette, en A4 --- */
+/* --- Impression : les deux faces, A4 paysage, sans marge --- */
 @media print {
-  @page { size: A4; margin: 8mm; }
+  @page { size: A4 landscape; margin: 0; }
   body.an-impression > *:not(#annuaire) { display: none !important; }
   body.an-impression #annuaire { position: static; display: block; padding: 0; background: none; }
   body.an-impression .an-fenetre { display: block; height: auto; max-width: none; border-radius: 0; box-shadow: none; background: none; }
   body.an-impression .an-barre, body.an-impression .no-print { display: none !important; }
   body.an-impression .an-defile { overflow: visible; padding: 0; }
   body.an-impression, body.an-impression #annuaire, body.an-impression .an-fenetre, body.an-impression .an-defile, body.an-impression .an-corps { background: #fff !important; }
-  body.an-impression .an-page { max-width: none; padding: 0; box-shadow: none; }
-  body.an-impression .an-colonnes { column-count: 2; column-gap: 8mm; }
+  body.an-impression .an-echelle { height: auto !important; overflow: visible; break-after: page; }
+  body.an-impression .an-echelle:last-of-type { break-after: auto; }
+  body.an-impression .an-face { transform: none !important; box-shadow: none; }
   body.an-impression * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
