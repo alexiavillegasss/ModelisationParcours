@@ -81,7 +81,7 @@
   // source Ma Boussole Aidants, vérifié le 29/12/2026). Riboux : pas de CCAS référencé.
   const TEL_CCAS = {
     'Toulon': '04 94 24 65 11', 'La Garde': '04 94 21 81 32', 'La Valette-du-Var': '04 94 61 90 90', 'Le Pradet': '04 94 08 08 58',
-    'Le Revest-les-Eaux': '04 94 98 19 90', 'La Cadière-d’Azur': '04 94 90 10 02', 'Le Beausset': '04 94 98 55 75', 'Le Castellet': '04 94 98 57 90',
+    'Le Revest-les-Eaux': '04 94 98 19 90', 'Le Beausset': '04 94 98 55 75', 'Le Castellet': '04 94 98 57 90',
     'Signes': '04 94 25 30 80', 'Évenos': '04 94 98 50 86', 'Belgentier': '04 94 33 13 00', 'La Farlède': '04 94 27 85 84',
     'Solliès-Pont': '04 94 13 88 90', 'Solliès-Toucas': '04 94 28 90 47', 'Solliès-Ville': '04 94 13 80 30',
     'La Seyne-sur-Mer': '04 94 96 97 18', 'Six-Fours-les-Plages': '04 94 34 94 50', 'Saint-Mandrier-sur-Mer': '04 94 11 24 56',
